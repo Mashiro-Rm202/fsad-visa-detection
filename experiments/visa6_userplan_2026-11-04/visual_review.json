@@ -1,0 +1,80 @@
+{
+  "scope": "Five difficult examples fixed by the unchanged source pick_examples rule, based only on baseline rankings at 4-shot seed 0",
+  "selection": [
+    [
+      0.71,
+      "1",
+      "candle",
+      "/home/xzx/fsad_resources/data/visa/candle/test/anomaly/035.JPG"
+    ],
+    [
+      0.64,
+      "1",
+      "cashew",
+      "/home/xzx/fsad_resources/data/visa/cashew/test/anomaly/063.JPG"
+    ],
+    [
+      0.54,
+      "1",
+      "pipe_fryum",
+      "/home/xzx/fsad_resources/data/visa/pipe_fryum/test/anomaly/027.JPG"
+    ],
+    [
+      0.57,
+      "0",
+      "candle",
+      "/home/xzx/fsad_resources/data/visa/candle/test/good/0400.JPG"
+    ],
+    [
+      0.5,
+      "0",
+      "cashew",
+      "/home/xzx/fsad_resources/data/visa/cashew/test/good/367.JPG"
+    ]
+  ],
+  "interpretation": "Visual observations and explicitly labelled hypotheses, not causal proof; no parameter changes based on these test images",
+  "cases": [
+    {
+      "category": "candle",
+      "filename": "035.JPG",
+      "type": "FN",
+      "cause": "low_contrast; coarse_patch_resolution_hypothesis",
+      "notes": "细窄且低对比度的标注区域；热图响应分散到其他正常区域。分辨率/聚合稀释是待验证假设，不能由单张图证明。"
+    },
+    {
+      "category": "cashew",
+      "filename": "063.JPG",
+      "type": "FN",
+      "cause": "tiny_defect; coarse_patch_resolution_hypothesis",
+      "notes": "标注是表面很小的黑点；热图主要表现为较宽的表面响应。以A及672单尺度对照验证细节分辨率假设。"
+    },
+    {
+      "category": "pipe_fryum",
+      "filename": "027.JPG",
+      "type": "FN",
+      "cause": "image_threshold; score_aggregation_hypothesis",
+      "notes": "右下角缺口处已有局部响应，但整图分数仍低于校准阈值；这例不能称为完全没有定位到缺陷。"
+    },
+    {
+      "category": "candle",
+      "filename": "0400.JPG",
+      "type": "FP",
+      "cause": "natural_variation_hypothesis",
+      "notes": "数据标注为正常，多处正常表面产生高响应。自然外观、光照或参考覆盖不足是候选解释，尚未分离验证。"
+    },
+    {
+      "category": "cashew",
+      "filename": "367.JPG",
+      "type": "FP",
+      "cause": "natural_variation_hypothesis",
+      "notes": "数据标注为正常，表面中央及边缘产生较强响应。不能由图像单独确定是光照、纹理还是参考覆盖导致。"
+    }
+  ],
+  "full_comparison_figure_reviewed": true,
+  "focused_curves_reviewed": true,
+  "demo_panels_reviewed": [
+    "candle_normal_0046_NG.jpg",
+    "candle_normal_0869_OK.jpg",
+    "pipe_fryum_defect_085_NG.jpg"
+  ]
+}

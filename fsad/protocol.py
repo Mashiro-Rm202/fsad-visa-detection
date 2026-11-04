@@ -66,14 +66,13 @@ def evaluate_and_save(cfg: Dict, test: List[Sample], scores: Sequence[float], ma
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "metrics.json").write_text(json.dumps(result, indent=2))
     (out_dir / "references.txt").write_text("".join(Path(p).name + "\n" for p in cfg["references"]))
     with open(out_dir / "scores.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["path", "defect_type", "label", "score", "pred"])
         for s, sc in zip(test, scores):
             pred = int(sc > img_thr) if np.isfinite(img_thr) else ""
-            writer.writerow([s.path, s.defect_type, s.label, f"{sc:.6f}", pred])
+            writer.writerow([s.path, s.defect_type, s.label, repr(float(sc)), pred])
     if save_maps:
         np.savez_compressed(out_dir / "maps.npz", maps=maps.astype(np.float16),
                             paths=np.array([s.path for s in test]))
@@ -89,6 +88,11 @@ def evaluate_and_save(cfg: Dict, test: List[Sample], scores: Sequence[float], ma
             panel = make_panel(load_image(s.path), masks[i], maps[i], thr, vmin, vmax)
             name = f"{s.defect_type}_{Path(s.path).stem}_score{scores[i]:.3f}.jpg"
             cv2.imwrite(str(panel_dir / name), cv2.cvtColor(panel, cv2.COLOR_RGB2BGR))
+    # Commit the completion marker only after all outputs were saved. This does
+    # not change predictions or metrics, and makes interruption-safe resuming.
+    pending = out_dir / "metrics.pending.json"
+    pending.write_text(json.dumps(result, indent=2))
+    pending.replace(out_dir / "metrics.json")
     return result
 
 

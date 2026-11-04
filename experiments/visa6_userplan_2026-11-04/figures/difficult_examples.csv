@@ -1,0 +1,6 @@
+category,path,label,difficulty_ref,template_diff_score,template_diff_decision,anomalydino_score,anomalydino_decision,anomalydino_A_res448_672_score,anomalydino_A_res448_672_decision,anomalydino_A_res672_score,anomalydino_A_res672_decision,anomalydino_B_refpca_score,anomalydino_B_refpca_decision,explanation
+candle,/home/xzx/fsad_resources/data/visa/candle/test/anomaly/035.JPG,1,0.710,0.6236,OK,0.1355,OK,0.1294,OK,0.1233,OK,0.1355,OK,细窄且低对比度的标注区域；热图响应分散到其他正常区域。分辨率/聚合稀释是待验证假设，不能由单张图证明。
+cashew,/home/xzx/fsad_resources/data/visa/cashew/test/anomaly/063.JPG,1,0.640,0.5546,OK,0.1242,OK,0.1271,OK,0.1299,OK,0.1242,OK,标注是表面很小的黑点；热图主要表现为较宽的表面响应。以A及672单尺度对照验证细节分辨率假设。
+pipe_fryum,/home/xzx/fsad_resources/data/visa/pipe_fryum/test/anomaly/027.JPG,1,0.540,0.3891,OK,0.1620,OK,0.1450,OK,0.1281,OK,0.1620,OK,右下角缺口处已有局部响应，但整图分数仍低于校准阈值；这例不能称为完全没有定位到缺陷。
+candle,/home/xzx/fsad_resources/data/visa/candle/test/good/0400.JPG,0,0.570,0.3003,OK,0.2528,NG,0.2469,NG,0.2411,NG,0.2528,NG,数据标注为正常，多处正常表面产生高响应。自然外观、光照或参考覆盖不足是候选解释，尚未分离验证。
+cashew,/home/xzx/fsad_resources/data/visa/cashew/test/good/367.JPG,0,0.500,0.5543,OK,0.2081,NG,0.1763,NG,0.1445,OK,0.2081,NG,数据标注为正常，表面中央及边缘产生较强响应。不能由图像单独确定是光照、纹理还是参考覆盖导致。

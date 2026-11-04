@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "source_commit": "aa9b546",
+  "source_hashes_verified": true,
+  "configurations": {
+    "anomalydino": 72,
+    "anomalydino_A_res448_672": 72,
+    "anomalydino_A_res672": 72,
+    "anomalydino_B_refpca": 72,
+    "anomalydino_official": 72,
+    "template_diff": 72,
+    "template_diff_noalign_open3": 72
+  },
+  "new_configurations": 432,
+  "reused_official_re_evaluations": 72,
+  "test_predictions": 80640,
+  "reference_pairs_checked": 504,
+  "control_max_image_auroc_delta": 0.0,
+  "control_max_pixel_auroc_delta": 2.7568056393256768e-08,
+  "user_baseline_vs_reimported_official_max_metric_delta": {
+    "image_auroc": 0.0,
+    "pixel_auroc": 2.7664734614241127e-08,
+    "pixel_ap": 1.548057842470918e-07,
+    "aupro": 3.3538311239311724e-07
+  },
+  "user_baseline_vs_reimported_official_max_image_score_delta": 2.865086902309466e-07,
+  "official_calibration_note": "Imported upstream outputs have no calibrated OK/NG threshold; baseline and variants do."
+}

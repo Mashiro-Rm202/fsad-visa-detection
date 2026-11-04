@@ -1,0 +1,141 @@
+"""Independent, cache-disabled inference benchmark of the unchanged user methods.
+
+Run only after the corrective matrix has stopped using the GPU. Five sorted
+normal and five sorted anomalous images per category are decoded before timing; two calibration
+images warm up each fitted model. Timings cover predict() end to end, including
+preprocessing, feature extraction, scoring and map generation, but not disk I/O.
+"""
+import argparse
+import csv
+import gc
+import json
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from fsad.data import VISA_COURSE, load_category, load_image, load_references
+from fsad.methods import build_method
+from fsad.utils import seed_everything, synchronize
+
+VARIANTS = [
+    ('anomalydino', 'anomalydino', {}),
+    ('anomalydino_A_res448_672', 'anomalydino', {'resolutions': [448, 672]}),
+    ('anomalydino_A_res672', 'anomalydino', {'resolution': 672}),
+    ('anomalydino_B_refpca', 'anomalydino', {'mask_source': 'reference'}),
+    ('template_diff', 'template_diff', {}),
+    ('template_diff_noalign_open3', 'template_diff', {'align': 'none', 'open_size': 3}),
+]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--data-root', required=True)
+    ap.add_argument('--results', type=Path, default=Path('results_supplement'))
+    ap.add_argument('--hub-repo', required=True)
+    args = ap.parse_args()
+    torch.set_num_threads(4)
+    cv2.setNumThreads(4)
+    rows = []
+    out = args.results / 'benchmark'
+    out.mkdir(exist_ok=True)
+    for tag, method, opts in VARIANTS:
+        for cat in VISA_COURSE:
+            seed_everything(0)
+            refs, calib = load_references(str(ROOT / 'splits/visa'), args.data_root, cat, 4, 0)
+            _, test = load_category(args.data_root, cat)
+            ref_images = [load_image(p) for p in refs]
+            warmups = [load_image(p) for p in calib[:2]]
+            selected = [s for s in test if s.label == 0][:5] + [s for s in test if s.label == 1][:5]
+            assert len(selected) == 10
+            images = [load_image(s.path) for s in selected]
+            method_opts = dict(opts, device='cuda' if method == 'anomalydino' else 'cpu')
+            if method == 'anomalydino':
+                method_opts.update(cache=False, hub_repo=args.hub_repo)
+            start = time.perf_counter()
+            model = build_method(method, **method_opts)
+            synchronize(model.device)
+            initialization = time.perf_counter() - start
+            start = time.perf_counter()
+            model.fit(ref_images, category=cat, dataset='visa', ref_keys=refs)
+            synchronize(model.device)
+            fit_seconds = time.perf_counter() - start
+            for image in warmups:
+                model.predict(image)
+            model.reset_stats()
+            durations = []
+            for image in images:
+                synchronize(model.device)
+                start = time.perf_counter()
+                model.predict(image)
+                synchronize(model.device)
+                durations.append(1000 * (time.perf_counter() - start))
+            row = dict(method=tag, category=cat, shots=4, seed=0, images=len(images),
+                       initialization_s=initialization, fit_s=fit_seconds,
+                       predict_mean_ms=float(np.mean(durations)),
+                       predict_median_ms=float(np.median(durations)),
+                       peak_memory_mb=model.memory.peak_mb(),
+                       memory_measure='CUDA allocator peak after warmup' if model.device.type == 'cuda'
+                                      else 'process max RSS upper bound, not resettable',
+                       model_info=model.model_info(),
+                       image_paths=[s.path for s in selected], durations_ms=durations)
+            rows.append(row)
+            (out / 'cold_inference.json').write_text(json.dumps(rows, indent=2))
+            print(f"{tag} {cat}: {row['predict_mean_ms']:.1f} ms/image", flush=True)
+            del model, ref_images, images, warmups
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+    flat = [{k: v for k, v in r.items() if k not in ('model_info', 'image_paths', 'durations_ms')}
+            for r in rows]
+    with (out / 'cold_inference.csv').open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=list(flat[0]))
+        writer.writeheader()
+        writer.writerows(flat)
+    (out / 'protocol.json').write_text(json.dumps(dict(
+        source_commit='aa9b546', cache=False, concurrent_experiment_workers=0,
+        shots=4, seed=0, categories=VISA_COURSE, images_per_category=10,
+        warmup_images_per_category=2, cpu_threads=4,
+        sampling='First five sorted normal and five sorted anomalous test samples in each category; speed sample, not accuracy evaluation',
+        timed_scope='predict() including preprocessing, extraction, scoring, full-resolution map; disk decoding excluded',
+        initialization_and_fit='Measured separately; caches disabled for both fit and prediction',
+        matrix_timing_caveat='Matrix timings include competing jobs and a 60-second scheduling diagnostic; use this independent benchmark for efficiency claims'
+    ), indent=2))
+    summary = args.results / 'summary'
+    summary.mkdir(exist_ok=True)
+    for suffix in ['csv', 'md']:
+        original = summary / f'efficiency.{suffix}'
+        if original.exists():
+            original.replace(summary / f'matrix_efficiency_uncontrolled.{suffix}')
+    lines = ['Independent cache-disabled benchmark, 4-shot seed 0, six categories.', '',
+             'Five normal and five anomalous test images per category, two warmups. '
+             'Disk decoding excluded; all prediction stages included. No competing experiment workers.', '',
+             '| method | mean ms/image | CUDA peak MB |', '|---|---:|---:|']
+    efficiency = []
+    for tag, _, _ in VARIANTS:
+        group = [r for r in rows if r['method'] == tag]
+        ms = float(np.mean([r['predict_mean_ms'] for r in group]))
+        gpu = max(r['peak_memory_mb'] for r in group) if tag.startswith('anomalydino') else None
+        efficiency.append(dict(method=tag, shots=4, seed=0, categories=6, images=60,
+                               predict_mean_ms=ms, cuda_peak_mb=gpu))
+        memory_text = f'{gpu:.1f}' if gpu is not None else 'CPU'
+        lines.append(f'| {tag} | {ms:.2f} | {memory_text} |')
+    lines += ['', 'CUDA peak is the PyTorch allocator peak after warmup, including model and bank. '
+              'CPU RSS in the detailed benchmark is a process-wide upper bound.', '',
+              'Original matrix timing is retained as `matrix_efficiency_uncontrolled.csv/.md`. '
+              'It includes concurrent workers, cached-time replay and a scheduling pause; '
+              'use the independent benchmark above for efficiency comparisons.']
+    (summary / 'efficiency.md').write_text('\n'.join(lines) + '\n')
+    with (summary / 'efficiency_cold.csv').open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=list(efficiency[0]))
+        writer.writeheader()
+        writer.writerows(efficiency)
+
+
+if __name__ == '__main__':
+    main()

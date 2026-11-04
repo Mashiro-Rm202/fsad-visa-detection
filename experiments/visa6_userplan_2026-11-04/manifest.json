@@ -1,0 +1,397 @@
+{
+  "source_commit": "aa9b546",
+  "configurations": 504,
+  "new_configurations": 432,
+  "reused_official_re_evaluations": 72,
+  "test_predictions": 80640,
+  "files": {
+    "audit.json": {
+      "bytes": 981,
+      "sha256": "50f4aef9aadb26fc33f6a12f4696b13cdf362192c793d1d54b7ec136670aec31"
+    },
+    "benchmark/cold_inference.csv": {
+      "bytes": 6032,
+      "sha256": "50e2b891f58b8d7bda868d2573f4c5b0fe22c8e10413b8fe63491326ad3a8ea1"
+    },
+    "benchmark/cold_inference.json": {
+      "bytes": 63877,
+      "sha256": "ce701a2b5689e0ba373c10795776fab9c6d1bce6f21ca17a2cdef3c2b0edf297"
+    },
+    "benchmark/protocol.json": {
+      "bytes": 826,
+      "sha256": "b83e135df0ee83f33a118e93a372e98ffea2628aa232c6bc5784f8cc6bd04348"
+    },
+    "demo_examples/outputs/candle_defect_000_OK.jpg": {
+      "bytes": 137071,
+      "sha256": "ada244ba71d2155d83c3b2d2491cb393c249e8b6e4d4dba7827c3fb71d5fd921"
+    },
+    "demo_examples/outputs/candle_defect_088_NG.jpg": {
+      "bytes": 142662,
+      "sha256": "8de71ef41096727ae95136349d8fc01deef1a227bc286706c90be591cd35637d"
+    },
+    "demo_examples/outputs/candle_normal_0046_NG.jpg": {
+      "bytes": 136585,
+      "sha256": "6e4d8901d045223747d110aff2a774e4e90f4923ffdc3e619bfde6c05a244f5f"
+    },
+    "demo_examples/outputs/candle_normal_0869_OK.jpg": {
+      "bytes": 132100,
+      "sha256": "115c2240904b44ea1bfd6d86fc9759ebb3145b3601f0dfad293d7e9577dc6fcf"
+    },
+    "demo_examples/outputs/capsules_defect_039_OK.jpg": {
+      "bytes": 280732,
+      "sha256": "24c5c97bb0764ff7686ea8ace848566792801406f9486f249b039c4fb888169f"
+    },
+    "demo_examples/outputs/capsules_defect_057_NG.jpg": {
+      "bytes": 275139,
+      "sha256": "a017592387710b739c6dd6976edb8d75ed1f3476ca816ebea8db9cf487a70c0d"
+    },
+    "demo_examples/outputs/capsules_normal_286_OK.jpg": {
+      "bytes": 266517,
+      "sha256": "97744e15a8e881aff1d2bd4a8179645a054a315b799bc04b4f49a80eef1e4011"
+    },
+    "demo_examples/outputs/capsules_normal_333_NG.jpg": {
+      "bytes": 268464,
+      "sha256": "d508ab1894649e2ae3ad19ba9f2d9eb7387eb2bc56fae528c029add5a67bf188"
+    },
+    "demo_examples/outputs/cashew_defect_000_OK.jpg": {
+      "bytes": 245399,
+      "sha256": "45884e4042053896031a7d0d4d524e549d7c252f10d38688662285b4c983e618"
+    },
+    "demo_examples/outputs/cashew_defect_076_NG.jpg": {
+      "bytes": 239356,
+      "sha256": "6b721bad5453ae36904c63eb0f83f67002777e7f656788c681995e61b9331ed9"
+    },
+    "demo_examples/outputs/cashew_normal_023_OK.jpg": {
+      "bytes": 220516,
+      "sha256": "da3d2766ac4d4bde0f60da403a4457f5e751a05884ccf825161268cd9db73873"
+    },
+    "demo_examples/outputs/cashew_normal_367_NG.jpg": {
+      "bytes": 220725,
+      "sha256": "92f7834151801ca483c4ca2db0611b3dde6ad50a051fe90b096e66b4353697ba"
+    },
+    "demo_examples/outputs/chewinggum_defect_033_OK.jpg": {
+      "bytes": 179606,
+      "sha256": "05b7fa1d5f71b0ceb03c99033d13fa8100780e7717834e683ae9cfa046440e18"
+    },
+    "demo_examples/outputs/chewinggum_defect_035_NG.jpg": {
+      "bytes": 178894,
+      "sha256": "9998ffcdfe8b3619f0212d3909c908ea79777651af4eef77300d59626a1a6f66"
+    },
+    "demo_examples/outputs/chewinggum_normal_012_NG.jpg": {
+      "bytes": 175375,
+      "sha256": "8ac8706b545ef0ad3f2f43ff7608efd9bb0684d784de1cab5ade2f4d79af5725"
+    },
+    "demo_examples/outputs/chewinggum_normal_367_OK.jpg": {
+      "bytes": 174999,
+      "sha256": "d9856f0edf1fb62c1cc7fc499ca9628e06b0504caf18502ab930b06f58bbf8de"
+    },
+    "demo_examples/outputs/fryum_defect_028_OK.jpg": {
+      "bytes": 206202,
+      "sha256": "89030c75f59f2225855e68231a08ef3e14149014759fefb4e90209d87a8d5a94"
+    },
+    "demo_examples/outputs/fryum_defect_097_NG.jpg": {
+      "bytes": 205680,
+      "sha256": "73bfc8e3e5f1d5d997f927100f3153355dfe21d791c3d2015612b0b7a315d19f"
+    },
+    "demo_examples/outputs/fryum_normal_239_NG.jpg": {
+      "bytes": 192691,
+      "sha256": "862bacf474bc8357399492a0e7ea8572dac16f3faf8b2da67fbbe4a090cab164"
+    },
+    "demo_examples/outputs/fryum_normal_276_OK.jpg": {
+      "bytes": 212220,
+      "sha256": "673106746f0f9ae7da6843cba56dff4b606cb0ac50f4f7dd3daa94be02d9e5f7"
+    },
+    "demo_examples/outputs/pipe_fryum_defect_027_OK.jpg": {
+      "bytes": 107574,
+      "sha256": "8b8ead8ff109daa048759beae7f588fd56ead76dabd900ff0e858234b502df01"
+    },
+    "demo_examples/outputs/pipe_fryum_defect_085_NG.jpg": {
+      "bytes": 107390,
+      "sha256": "9378b82f5d0f8029cb556c3fe49c602f4319dcee488b5b656fc09d2b7c1625e4"
+    },
+    "demo_examples/outputs/pipe_fryum_normal_013_NG.jpg": {
+      "bytes": 109221,
+      "sha256": "384de0d795d81101c30e4f38d9e2116178d170d9a6d66f8eba19959c9b73ae23"
+    },
+    "demo_examples/outputs/pipe_fryum_normal_276_OK.jpg": {
+      "bytes": 101255,
+      "sha256": "86646d2ee731f723dc003a49ed7d67f7e1311e24b57c6da5e74838fed696b440"
+    },
+    "demo_examples/summary.csv": {
+      "bytes": 3324,
+      "sha256": "78888d53e07dd5775b0a6f3027cf46f7ab4541cbd77804c654f69284c0af27f8"
+    },
+    "environment.json": {
+      "bytes": 1754,
+      "sha256": "036e5dbcc21ea0faf6b4cc5083a6cbdde028119d75c387cbde57b0ad2eaa26f6"
+    },
+    "execution.json": {
+      "bytes": 10588,
+      "sha256": "1287b3ed422244f63729ffa0975ae03d3024fb8b3a640fd3bafed90234018959"
+    },
+    "failure_analysis/failure_cases.csv": {
+      "bytes": 7104,
+      "sha256": "c2b64fee4e6a8cce6296fd8aa326af41fb0ac9c6db3d9b2fd8736194dce4c5f6"
+    },
+    "failure_analysis/panels/anomalydino_candle_FN_anomaly_033.jpg": {
+      "bytes": 78299,
+      "sha256": "d75510709b5ecdb4279adec80db70b3513085326716719386d0ba5fbaf82b332"
+    },
+    "failure_analysis/panels/anomalydino_candle_FN_anomaly_035.jpg": {
+      "bytes": 78091,
+      "sha256": "f026aaa67f2d8c98ee17f311789062b506f922e8f07ddd690328775851c8c89e"
+    },
+    "failure_analysis/panels/anomalydino_candle_FN_anomaly_054.jpg": {
+      "bytes": 77191,
+      "sha256": "27c2cb8ce8b86b4741fc375340dde7a41ee4c1ff9fc899a6f5772ccea0a839be"
+    },
+    "failure_analysis/panels/anomalydino_candle_FP_good_0306.jpg": {
+      "bytes": 81681,
+      "sha256": "72769154de5192387d1906f82bd9b42f93925f21ee1efb69dd128cdf6001af0e"
+    },
+    "failure_analysis/panels/anomalydino_candle_FP_good_0400.jpg": {
+      "bytes": 84639,
+      "sha256": "2c7127e97cbd2a63f96b9c4d70567aa500e358cb4e2f8cbfcb8c63d38ab52292"
+    },
+    "failure_analysis/panels/anomalydino_candle_FP_good_0427.jpg": {
+      "bytes": 82625,
+      "sha256": "6894629d3fadce9ff4d80a6ef20542078e90290929bf8565852b93f49380658a"
+    },
+    "failure_analysis/panels/anomalydino_capsules_FN_anomaly_042.jpg": {
+      "bytes": 132790,
+      "sha256": "975af92a3d4fd9cc4aa03e26248423a87efa0b48975b32aae9a76f8ab04c7047"
+    },
+    "failure_analysis/panels/anomalydino_capsules_FN_anomaly_087.jpg": {
+      "bytes": 136093,
+      "sha256": "c0ec68db60311881b99af194a2a0fdde794ce983c24ecf00886140db651ffd73"
+    },
+    "failure_analysis/panels/anomalydino_capsules_FN_anomaly_088.jpg": {
+      "bytes": 133616,
+      "sha256": "e35fb9eec553fd452282e3f928891c390c3fa38a3e6b10aa960d52581c16df22"
+    },
+    "failure_analysis/panels/anomalydino_capsules_FP_good_427.jpg": {
+      "bytes": 133203,
+      "sha256": "8d29cd6276093a77661b0e9915dd65888cf5d584085be6aab461ebd8fefb2018"
+    },
+    "failure_analysis/panels/anomalydino_cashew_FN_anomaly_051.jpg": {
+      "bytes": 148697,
+      "sha256": "c2113dd6e69de3a4bd161c4e9149976c05e11f5789b5579db3d447a8bafdbe62"
+    },
+    "failure_analysis/panels/anomalydino_cashew_FN_anomaly_063.jpg": {
+      "bytes": 147934,
+      "sha256": "d4d7154a41b9a713e7efea31a40388218a1d59d6c58f9c33d51be325ca1e5a44"
+    },
+    "failure_analysis/panels/anomalydino_cashew_FN_anomaly_075.jpg": {
+      "bytes": 153051,
+      "sha256": "8ef19289655b87823373faa4c5490035e89edbcd8d97d6c86361a82f6592c53b"
+    },
+    "failure_analysis/panels/anomalydino_cashew_FP_good_367.jpg": {
+      "bytes": 142631,
+      "sha256": "955d45ed33a3ef69b3bdd38a1a4ffeb0a5e6113d6ca19d2d6e75364412ee13a6"
+    },
+    "failure_analysis/panels/anomalydino_chewinggum_FN_anomaly_033.jpg": {
+      "bytes": 111938,
+      "sha256": "b3b6c4b6aaa06ddec187a4266fb24b2dd28dbaff5cc9658fc4ab9e22e0343303"
+    },
+    "failure_analysis/panels/anomalydino_chewinggum_FP_good_342.jpg": {
+      "bytes": 115158,
+      "sha256": "e17f36f00a09a697b8dbf25bb2dbba154cf2b5eadfd64844d3adfad2877ebc0a"
+    },
+    "failure_analysis/panels/anomalydino_chewinggum_FP_good_398.jpg": {
+      "bytes": 111729,
+      "sha256": "b72b8ec60301e78355ea9444ec1ac2c6cdc03629705fcecc38e693e3377c42e1"
+    },
+    "failure_analysis/panels/anomalydino_chewinggum_FP_good_467.jpg": {
+      "bytes": 117428,
+      "sha256": "0f1d81fef7ade5faa708223024c0ecf6198c0326c0252c589b3f18e586974ebc"
+    },
+    "failure_analysis/panels/anomalydino_fryum_FN_anomaly_031.jpg": {
+      "bytes": 102694,
+      "sha256": "77e0b21602b1a198e32a15aa9df227624c50626c11de283f437247c239576ca0"
+    },
+    "failure_analysis/panels/anomalydino_fryum_FN_anomaly_090.jpg": {
+      "bytes": 108392,
+      "sha256": "a1ed01f79aa0b627dfc945d99792e4f91105e9c1a2bfde9c56ac48897208e58e"
+    },
+    "failure_analysis/panels/anomalydino_fryum_FN_anomaly_096.jpg": {
+      "bytes": 107457,
+      "sha256": "43cae38136eed2b88012340a132bbbbc3fbbb8f1be8dc9aaa5b94bd5aabbf1b2"
+    },
+    "failure_analysis/panels/anomalydino_fryum_FP_good_239.jpg": {
+      "bytes": 103209,
+      "sha256": "7d979d7e716709db81e54dabae8e3d596da35b72d6c05298163a9a2b697ac6ff"
+    },
+    "failure_analysis/panels/anomalydino_fryum_FP_good_324.jpg": {
+      "bytes": 108252,
+      "sha256": "df81701d16f86c580e111929c865d61c05c0c1f787a8657f05a40ca54118e1bc"
+    },
+    "failure_analysis/panels/anomalydino_fryum_FP_good_337.jpg": {
+      "bytes": 109910,
+      "sha256": "19359fbf3bf8366cccd8b8056ef0d284557bea53660478ed0572f94071c94dfa"
+    },
+    "failure_analysis/panels/anomalydino_pipe_fryum_FN_anomaly_027.jpg": {
+      "bytes": 54210,
+      "sha256": "fb3758a73ce1b473ff79df52f05b7c4de41771faf95be8a5afcaa77570e74aa1"
+    },
+    "failure_analysis/panels/anomalydino_pipe_fryum_FN_anomaly_054.jpg": {
+      "bytes": 54722,
+      "sha256": "e3abe68d57212aea2fbadb3f0b4c420fff3479c045979e6936b065873c4cc87d"
+    },
+    "failure_analysis/panels/anomalydino_pipe_fryum_FN_anomaly_063.jpg": {
+      "bytes": 52575,
+      "sha256": "7038ffdda0d69736b3e9241d4ce1817339bd1e751cbfd4480e2e2a19bf1285a5"
+    },
+    "failure_analysis/panels/anomalydino_pipe_fryum_FP_good_352.jpg": {
+      "bytes": 51777,
+      "sha256": "919ed4e481f97311aa76a0105133e74d9a6fa7e726e0874b0e18f102fc2de6d9"
+    },
+    "failure_analysis/panels/anomalydino_pipe_fryum_FP_good_367.jpg": {
+      "bytes": 52507,
+      "sha256": "096c663290c8108f1d651abf4ac62125a53cb6d2c850681f4b598e6f47c30e05"
+    },
+    "failure_analysis/panels/anomalydino_pipe_fryum_FP_good_400.jpg": {
+      "bytes": 50779,
+      "sha256": "25c6c484c58650e691f29b6c33341419eeb9c8e061436fbac0250e1891b83ed2"
+    },
+    "figures/difficult_examples.csv": {
+      "bytes": 1645,
+      "sha256": "29f85c7c23abe15da6b107e0ecde3896150983932bd052a3c727248a4acaa9d6"
+    },
+    "figures/difficult_examples.png": {
+      "bytes": 10639098,
+      "sha256": "1e660a24ed1d0c863b3d78a0b8ec600af406e0b24d94bfb9b9da2a480fbba245"
+    },
+    "predictions.csv.gz": {
+      "bytes": 1092275,
+      "sha256": "af9d5f174172a815df0a3f5752c85d94bb4e9f9cc6b5c482b58c2e128b34227e"
+    },
+    "provenance.json": {
+      "bytes": 779,
+      "sha256": "3a8f74b112d79e35f90d1df9ae816b183bbbc54cc699004da63613d07f817cca"
+    },
+    "runs.jsonl": {
+      "bytes": 1390068,
+      "sha256": "d45bb94b60a1e89832fe24491c91fcc48207e1db5d4b710bb9dcf8fd076a0477"
+    },
+    "summary/A_672_vs_448.csv": {
+      "bytes": 33193,
+      "sha256": "2e73b09bc789276fa0c242bd65308ef820a0248a96893a83aff129fcf573f176"
+    },
+    "summary/A_fusion_vs_448.csv": {
+      "bytes": 33586,
+      "sha256": "096d74d8393a3a386fecdcd7ebdbed66012724f98cc9ca24e565cb210dd2b13e"
+    },
+    "summary/A_fusion_vs_672.csv": {
+      "bytes": 34201,
+      "sha256": "ee89d67330a469b1a33e9e109f5cfa080d274aaac8c0fae01f126370406af1ec"
+    },
+    "summary/B_reference_pca_vs_448.csv": {
+      "bytes": 33302,
+      "sha256": "c9952cf2153dd5f9cfe2e779ff89cbf31ad4415457e98736edf0d215cc0b4564"
+    },
+    "summary/ECC_vs_noalign_same_opening.csv": {
+      "bytes": 33190,
+      "sha256": "4be66aa8ec9121bd65f621590be23a690cd1b5f182c92ae3761326e8aa7fecd4"
+    },
+    "summary/controlled_comparisons.csv": {
+      "bytes": 475,
+      "sha256": "646eec1b29395b6b56bf0f3e6d1164c6eee29ee9a5114d83876b3f7358e429c7"
+    },
+    "summary/defect_area_cohorts.csv": {
+      "bytes": 61361,
+      "sha256": "848917cb4fa492356d124f0661596514ef11b85fa4453b3fcc07b09308ca92fb"
+    },
+    "summary/delta_vs_anomalydino_official.csv": {
+      "bytes": 2277,
+      "sha256": "adef99cc96fc8de10fb90a47d1a9427da37d0ca66456e2eb9c8540b09df1515a"
+    },
+    "summary/delta_vs_anomalydino_official.md": {
+      "bytes": 3037,
+      "sha256": "5f5ed94762c3e1c081af2eb7ca98d11b3b45ba54d60831bd4999baf78062fcad"
+    },
+    "summary/efficiency.md": {
+      "bytes": 896,
+      "sha256": "bb1e46d997b3553439885dfea8371e59b642bbf64633b815479cea2ef139f6ee"
+    },
+    "summary/efficiency_cold.csv": {
+      "bytes": 419,
+      "sha256": "abb0bc07388648f20ad9092ec8a9cb4b1f4d3b9c893fb94ab5f532629fe5f21c"
+    },
+    "summary/fewshot_aupro_visa.png": {
+      "bytes": 64267,
+      "sha256": "d0702b24e4235a2255ec3d06772b64ab208935e090245d7a361f2000db223a5d"
+    },
+    "summary/fewshot_image_auroc_visa.png": {
+      "bytes": 72635,
+      "sha256": "86fac69cd79cbd4f20521ee87fa0d2f32d43e26d6842b49b405f78fb05e23e0b"
+    },
+    "summary/fewshot_pixel_auroc_visa.png": {
+      "bytes": 66973,
+      "sha256": "8d2683956ca6a5c0b313d941bb363a6b69442a74223884a434db26bbac6e9a7c"
+    },
+    "summary/main_image_auroc.csv": {
+      "bytes": 3262,
+      "sha256": "ff85e4593aa1518add53ebf958e3d2e6652635abab9b4dfba2c7224de02077f6"
+    },
+    "summary/main_image_auroc.md": {
+      "bytes": 4136,
+      "sha256": "259fbba7240c40ca40f8828da69b91e72d10759bcfd42af4e74bd06448d7d770"
+    },
+    "summary/main_pixel_auroc.csv": {
+      "bytes": 3255,
+      "sha256": "502a70831eef08e7c0ee7bc5060107623ad18c570188e3416762ed66f5517eeb"
+    },
+    "summary/main_pixel_auroc.md": {
+      "bytes": 4129,
+      "sha256": "1f75a1b000c0d4e572bbba1dce699c8739f17e3bfa4785268ccad44f6603fbb9"
+    },
+    "summary/matrix_efficiency_uncontrolled.csv": {
+      "bytes": 4348,
+      "sha256": "799e0ffa7530d9ee34827531f29e5a41e78f483ac23f736c72ca8eb02d22f7b2"
+    },
+    "summary/matrix_efficiency_uncontrolled.md": {
+      "bytes": 6365,
+      "sha256": "816155a5b3ec1b8888261a20450a96a8d80350cf1e4673bbc394095794cc596d"
+    },
+    "summary/overall.csv": {
+      "bytes": 3471,
+      "sha256": "587816e52a00f3c1b6aae2476fb92fa0c3f12da7889ddc8450023ea90c7ffac9"
+    },
+    "summary/overall.md": {
+      "bytes": 4276,
+      "sha256": "d2fb0dd60d356b1fbdb50ef2b242b72f2480804309c440c43513f0747ca580e0"
+    },
+    "summary/part3_focused.png": {
+      "bytes": 200882,
+      "sha256": "afe9b56ad8956af176b716d5e264227bdaec91ea3a0770f105fcd8c0f49ad73b"
+    },
+    "summary/per_category.csv": {
+      "bytes": 21766,
+      "sha256": "2983e0ead56148f3633cb1623c795b9a0385d356928d07b0c2a524bee5217580"
+    },
+    "summary/per_category.md": {
+      "bytes": 26210,
+      "sha256": "4c76b666b6394320528d972d60dbd600c51576e1b208c811da80d700dd1d87c2"
+    },
+    "summary/prediction_transitions_4shot_seed0.csv": {
+      "bytes": 441728,
+      "sha256": "3e073d2ea3094c5bbc229204411e0fd8aae0472a7a26b025abfbbcda1c3ade6a"
+    },
+    "summary/prediction_transitions_summary.csv": {
+      "bytes": 2634,
+      "sha256": "23e378a8a59ce90e01e3d7c26dded44960c41830bd9ab52580a0da4e3fd93c50"
+    },
+    "summary/small_area_analysis.csv": {
+      "bytes": 3830,
+      "sha256": "850529bf913f8c2111cfa450ad0bca701e6f2b41df5de079cc857583cb9bb751"
+    },
+    "summary/supplement_analysis.json": {
+      "bytes": 1626,
+      "sha256": "707ad74e6958604d89a93f14b171839a050a835728d0d334536900d2ae2a44ca"
+    },
+    "visual_review.json": {
+      "bytes": 2676,
+      "sha256": "59bb875ebc542ac6c036e74796760fa51a1e3df87585b6edaf84f6b756491538"
+    }
+  }
+}

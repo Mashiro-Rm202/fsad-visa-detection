@@ -1,0 +1,44 @@
+{
+  "source_commit": "aa9b546",
+  "primary_direction_fixed_in_advance": "A_res448_672",
+  "comparisons": [
+    {
+      "comparison": "A_fusion_vs_448",
+      "pairs": 72,
+      "delta_image_auroc_pp": 0.7127777777777777,
+      "delta_pixel_auroc_pp": 0.37351435833691904,
+      "delta_aupro_pp": 1.2329826785557703
+    },
+    {
+      "comparison": "A_672_vs_448",
+      "pairs": 72,
+      "delta_image_auroc_pp": 0.2845370370370376,
+      "delta_pixel_auroc_pp": 0.2140518260918975,
+      "delta_aupro_pp": 1.0134679359630807
+    },
+    {
+      "comparison": "A_fusion_vs_672",
+      "pairs": 72,
+      "delta_image_auroc_pp": 0.42824074074074,
+      "delta_pixel_auroc_pp": 0.15946253224502155,
+      "delta_aupro_pp": 0.2195147425926892
+    },
+    {
+      "comparison": "B_reference_pca_vs_448",
+      "pairs": 72,
+      "delta_image_auroc_pp": -0.05643518518518621,
+      "delta_pixel_auroc_pp": -0.08339222602757294,
+      "delta_aupro_pp": 0.02489792066479328
+    },
+    {
+      "comparison": "ECC_vs_noalign_same_opening",
+      "pairs": 72,
+      "delta_image_auroc_pp": 6.772453703703706,
+      "delta_pixel_auroc_pp": -1.9906517674266024,
+      "delta_aupro_pp": 1.8648467640235475
+    }
+  ],
+  "cohort_definition": "At 448 shorter edge, defect area <= 14*14 pixels (area equivalent, not a claim about geometric patch intersections)",
+  "cohort_scope": "Exploratory 4-shot seed-0 analysis, all available normal test images; category counts disclosed; no parameter tuning",
+  "interpretation": "Compare fusion with both 448 and 672 single-scale before attributing gains to fusion. Negative results must be retained."
+}

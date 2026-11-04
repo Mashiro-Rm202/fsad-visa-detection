@@ -50,3 +50,19 @@
 - 旧要求以 MVTec AD 为主，另外要拍 wild set，相关结果已不再需要。
 - AnomalyCLIP：`checkpoints/9_12_4_multiscale` 在 VisA 上训练（用于测 MVTec）；`9_12_4_multiscale_visa` 在 MVTec 上训练（用于测 VisA）。现在 `--dataset visa` 会自动选择后者。
 - AnomalyCLIP 封装在 MVTec bottle、screw 上与官方 `test.py` 对齐（Image AUROC 完全一致）。
+
+## 2026-11-04：本机 GPU 补跑完成
+
+本次以用户分支 `aa9b546` 为代码基线，直接运行其 A（448+672 融合）、
+B（参考库 PCA）、ECC+opening=3 模板及对照，共 432 个新配置；另将此前
+72 份官方原始输出交给该分支的导入脚本重新评测。504 个配置已通过审计。
+
+A 相对原版的 Image/Pixel AUROC 提高 0.713/0.374 个百分点，相对仅 672
+仍提高 0.428/0.159 个百分点。B 保留为负结果。ECC 的图像 AUROC 提高，
+像素 AUROC 下降；固定五个最难样例中 A 仍全部误判，不能省略这些限制。
+细小缺陷的分层分析为探索证据，不能把 patch 平均当作已经证明的唯一原因。
+
+矩阵运行存在并发和缓存回放，正式效率结论来自矩阵进程退出后的独立
+`cache=False` 测速。环境、源文件哈希、全部预测、逐类差分和已填写的失败
+解释见 [GPU 补跑归档](experiments/visa6_userplan_2026-11-04/README.md)。
+本文件此前“本地没有 GPU”的说明属于早期合成数据测试记录。
