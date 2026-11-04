@@ -1,9 +1,5 @@
 # Python >= 3.10. Install torch first following https://pytorch.org (CUDA build on the 4060 laptop).
 torch>=2.1
-faiss-cpu
-tqdm
-tifffile
-threadpoolctl
 numpy
 scipy
 scikit-learn
@@ -13,6 +9,10 @@ matplotlib
 pandas
 pyyaml
 gradio>=4.0
+# Official AnomalyDINO code (scripts/run_official_anomalydino.sh) only
+faiss-cpu
+tifffile
+tqdm
 # AnomalyCLIP (official code) only
 torchvision
 ftfy

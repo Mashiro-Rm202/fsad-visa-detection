@@ -20,8 +20,6 @@ def get_device(name: str = "auto") -> torch.device:
 
 
 def seed_everything(seed: int) -> None:
-    import cv2
-    cv2.setRNGSeed(int(seed))
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -85,6 +83,19 @@ class StageTimer:
         self.records[stage].append(time.perf_counter() - t0)
         if self.memory is not None:
             self.memory.sample()
+
+    def add(self, stage: str, seconds: float) -> None:
+        """Records a duration measured earlier (e.g. replayed for a cached feature)."""
+        self.records[stage].append(seconds)
+
+    def merge_last(self, stage: str, n: int) -> None:
+        """Replaces the last n records of a stage by their sum (one record per image)."""
+        if n > 1:
+            records = self.records[stage]
+            records[-n:] = [sum(records[-n:])]
+
+    def last(self, stage: str) -> float:
+        return self.records[stage][-1]
 
     def reset(self) -> None:
         self.records.clear()

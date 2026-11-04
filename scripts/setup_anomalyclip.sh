@@ -2,8 +2,9 @@
 # Clone the official AnomalyCLIP repository (code + released prompt checkpoints).
 # The CLIP ViT-L/14@336px backbone (~890 MB) is downloaded automatically on first use.
 #
-# Zero-shot protocol: test MVTec AD with the checkpoint trained on VisA and vice versa.
-# Check the folder names under third_party/AnomalyCLIP/checkpoints/ after cloning.
+# Optional extension of the brief. Zero-shot protocol: VisA is tested with the
+# checkpoint trained on MVTec AD (checkpoints/9_12_4_multiscale_visa); state this
+# training source in the report. No VisA test label is used.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p third_party
@@ -14,8 +15,6 @@ echo "Available checkpoints:"
 find third_party/AnomalyCLIP/checkpoints -name "*.pth" | sort
 cat <<'MSG'
 
-Example (MVTec AD, zero-shot, VisA-trained prompts):
-  python scripts/run.py --data-root data/mvtec_anomaly_detection --dataset mvtec \
-      --categories course_subset --method anomalyclip \
-      --opt checkpoint=third_party/AnomalyCLIP/checkpoints/<visa-trained-folder>/epoch_15.pth
+Example (VisA, zero-shot, MVTec-trained prompts picked automatically from --dataset visa):
+  python scripts/run.py --data-root data/VisA_pytorch/1cls --method anomalyclip --save-maps
 MSG

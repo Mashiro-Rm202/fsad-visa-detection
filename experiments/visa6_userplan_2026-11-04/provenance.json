@@ -1,0 +1,16 @@
+{
+  "branch": "claude/nice-dirac-z091c9",
+  "source_commit": "aa9b546",
+  "unchanged_entrypoint_and_method_hashes": {
+    "fsad/methods/anomalydino.py": "626ad9faea82ad5dfe318eefd3175bcd7250fd4c6d47838cec8b4f846b430ac5",
+    "fsad/methods/template_diff.py": "54cd3596f078d6d09bafef745e85e0bf9c5c7c6cee8a2eee0e1b8a3650f6cc39",
+    "scripts/run.py": "177924c76f2efa3e7af25ecf2ccc67100ed75d3723c85f991364b397102bfc25",
+    "scripts/import_official_anomalydino.py": "1683a6d8f47fa011eb3a65ec693a38144583b99d3f47f122e1cab140dd245aaf"
+  },
+  "reference_pairs_verified": 72,
+  "reused_official_source": "ca0abb9 audited upstream raw patch distances",
+  "new_configurations": 432,
+  "official_re_evaluations": 72,
+  "planned_primary": "A_res448_672",
+  "fixed_before_new_results": true
+}

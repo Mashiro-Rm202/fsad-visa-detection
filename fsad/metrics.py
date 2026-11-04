@@ -30,17 +30,16 @@ def image_metrics(labels: Sequence[int], scores: Sequence[float]) -> Dict[str, f
     }
 
 
-def pixel_metrics(masks: np.ndarray, maps: np.ndarray, pro_limit: float = 0.3,
-                  extra: bool = True) -> Dict[str, float]:
+def pixel_metrics(masks: np.ndarray, maps: np.ndarray, pro_limit: float = 0.3) -> Dict[str, float]:
     """masks: (N, H, W) bool, maps: (N, H, W) float."""
     y, s = masks.ravel(), maps.ravel()
     if not y.any() or y.all():
         return {"pixel_auroc": float("nan"), "pixel_ap": float("nan"), "aupro": float("nan")}
-    result = {"pixel_auroc": float(roc_auc_score(y, s))}
-    if extra:
-        result.update(pixel_ap=float(average_precision_score(y, s)),
-                      aupro=compute_aupro(masks, maps, pro_limit))
-    return result
+    return {
+        "pixel_auroc": float(roc_auc_score(y, s)),
+        "pixel_ap": float(average_precision_score(y, s)),
+        "aupro": compute_aupro(masks, maps, pro_limit),
+    }
 
 
 def compute_pro_curve(masks: np.ndarray, maps: np.ndarray):
@@ -93,7 +92,7 @@ def compute_aupro(masks: np.ndarray, maps: np.ndarray, limit: float = 0.3) -> fl
 
 
 def threshold_at_fpr(normal_scores: Sequence[float], target_fpr: float) -> float:
-    """Normal-score quantile for a nominal FPR target; no test-FPR guarantee."""
+    """Threshold whose false-positive rate on the given normal scores is <= target_fpr."""
     return float(np.quantile(np.asarray(normal_scores, dtype=np.float64), 1.0 - target_fpr))
 
 

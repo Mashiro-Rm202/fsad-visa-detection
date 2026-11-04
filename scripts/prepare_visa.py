@@ -1,10 +1,18 @@
-"""Convert VisA (Zou et al., ECCV 2022) to the MVTec layout using the official 1-class split.
+"""Offline equivalent of spot-diff's utils/prepare_data.py --split-type 1cls.
 
-Input : <visa_root>/split_csv/1cls.csv and <visa_root>/<category>/Data/...
-        (the extracted VisA_20220922.tar)
-Output: <out>/<category>/{train/good, test/good, test/anomaly, ground_truth/anomaly}
+The brief prescribes the official command (run inside github.com/amazon-science/spot-diff):
 
-  python scripts/prepare_visa.py --visa-root data/VisA_20220922 --out data/visa
+  python utils/prepare_data.py --split-type 1cls --data-folder ./VisA \
+      --save-folder ./VisA_pytorch --split-file ./split_csv/1cls.csv
+
+This script writes the same layout from the extracted archive (which also ships
+split_csv/1cls.csv), so either can be used:
+
+  <save>/1cls/<category>/train/good/*.JPG
+  <save>/1cls/<category>/test/{good,bad}/*.JPG
+  <save>/1cls/<category>/ground_truth/bad/<stem>.png     (binarised to 0/255)
+
+  python scripts/prepare_visa.py --visa-root data/VisA --save-folder data/VisA_pytorch
 """
 import argparse
 import csv
@@ -16,32 +24,36 @@ from PIL import Image
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--visa-root", required=True)
-    ap.add_argument("--out", required=True)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--visa-root", required=True, help="extracted VisA archive (contains split_csv/)")
+    ap.add_argument("--save-folder", required=True, help="output; data goes to <save-folder>/1cls")
+    ap.add_argument("--split-file", default=None, help="default: <visa-root>/split_csv/1cls.csv")
+    ap.add_argument("--categories", nargs="*", default=None, help="default: all 12")
     args = ap.parse_args()
-    root, out = Path(args.visa_root), Path(args.out)
+    root, out = Path(args.visa_root), Path(args.save_folder) / "1cls"
+    split_file = Path(args.split_file) if args.split_file else root / "split_csv" / "1cls.csv"
 
     counts = {}
-    with open(root / "split_csv" / "1cls.csv") as f:
+    with open(split_file) as f:
         for row in csv.DictReader(f):
-            cat, split, label = row["object"], row["split"], row["label"]
+            cat, split = row["object"], row["split"]
+            if args.categories and cat not in args.categories:
+                continue
+            label = "good" if row["label"] == "normal" else "bad"
             src = root / row["image"]
-            if label == "normal":
-                dst = out / cat / split / "good" / src.name
-            else:
-                dst = out / cat / "test" / "anomaly" / src.name
-                mask = np.array(Image.open(root / row["mask"]).convert("L")) > 0
-                mask_dst = out / cat / "ground_truth" / "anomaly" / f"{src.stem}_mask.png"
-                mask_dst.parent.mkdir(parents=True, exist_ok=True)
-                Image.fromarray(mask.astype(np.uint8) * 255).save(mask_dst)
+            dst = out / cat / split / label / src.name
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-            key = (cat, split, label)
-            counts[key] = counts.get(key, 0) + 1
+            shutil.copyfile(src, dst)
+            if split == "test" and label == "bad":
+                mask = np.array(Image.open(root / row["mask"]))
+                mask[mask != 0] = 255
+                mask_dst = out / cat / "ground_truth" / "bad" / Path(row["mask"]).name
+                mask_dst.parent.mkdir(parents=True, exist_ok=True)
+                Image.fromarray(mask).save(mask_dst)
+            counts[(cat, split, label)] = counts.get((cat, split, label), 0) + 1
 
     for (cat, split, label), n in sorted(counts.items()):
-        print(f"{cat:12s} {split:5s} {label:8s} {n}")
+        print(f"{cat:12s} {split:5s} {label:4s} {n}")
 
 
 if __name__ == "__main__":
