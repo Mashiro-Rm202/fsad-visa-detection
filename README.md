@@ -2,8 +2,15 @@
 
 This repository follows the **Spring 2027 revised brief** in `docs/project_brief.pdf`.
 The required dataset is VisA, restricted to **candle, capsules, cashew, chewinggum,
-fryum and pipe_fryum**. MVTec, wild capture, autoencoders, AnomalyCLIP and arXiv
-submission are optional in this revision.
+fryum and pipe_fryum**. Autoencoders and AnomalyCLIP are separate optional
+comparisons. This project does not include arXiv submission.
+
+## Contributor workflow
+
+The [23-step Chinese workflow](docs/workflow/README.md) preserves completed tasks
+and describes remaining implementation and experiments. Check the
+[progress tracker](docs/workflow/STATUS.md), [evidence review](docs/workflow/EVIDENCE.md)
+and [shared protocol](docs/workflow/PROTOCOL.md) before starting a task.
 
 ## Completed experiments
 

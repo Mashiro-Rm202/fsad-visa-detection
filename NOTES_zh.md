@@ -1,4 +1,6 @@
-# 团队备忘（不必放进最终报告）
+# 历史团队备忘
+
+> 当前任务以 [工作流](docs/workflow/README.md) 和 [进度表](docs/workflow/STATUS.md) 为准。下文仅供历史溯源，不作为新执行指令，ArXiv 已排除。
 
 > 以下为旧版历史记录。当前要求以 `docs/project_brief.pdf` 和 README 为准：
 > 六类 VisA、固定前 20 张正常校准图、官方 AnomalyDINO 与单一改进。
