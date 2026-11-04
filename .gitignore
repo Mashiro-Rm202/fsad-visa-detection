@@ -1,0 +1,11 @@
+data/
+results*/
+failure_analysis/
+third_party/
+__pycache__/
+*.pyc
+.DS_Store
+*.npz
+*.tar.xz
+*.tar
+*.zip

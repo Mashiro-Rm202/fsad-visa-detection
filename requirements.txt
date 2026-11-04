@@ -1,0 +1,18 @@
+# Python >= 3.10. Install torch first following https://pytorch.org (CUDA build on the 4060 laptop).
+torch>=2.1
+numpy
+scipy
+scikit-learn
+pillow
+opencv-python
+matplotlib
+pandas
+pyyaml
+gradio>=4.0
+# AnomalyCLIP (official code) only
+torchvision
+ftfy
+regex
+thop
+tabulate
+scikit-image
