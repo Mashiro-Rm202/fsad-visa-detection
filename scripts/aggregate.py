@@ -22,6 +22,9 @@ from fsad.data import MVTEC_TEXTURES  # noqa: E402
 
 METRICS = ["image_auroc", "image_ap", "pixel_auroc", "pixel_ap", "aupro", "test_fpr", "test_fnr"]
 EFFICIENCY = ["fit_s", "extract_ms", "score_ms", "peak_mem_mb"]
+DISPLAY_NAMES = {"template_diff": "Template difference", "official_anomalydino": "Official DINO",
+                 "official_anomalydino_foreground_bank": "DINO + reference mask",
+                 "anomalydino": "Local DINO", "autoencoder": "Autoencoder", "anomalyclip": "AnomalyCLIP"}
 
 
 def load_rows(results_dir: Path) -> pd.DataFrame:
@@ -43,10 +46,11 @@ def load_rows(results_dir: Path) -> pd.DataFrame:
 
 def mean_pm_std(df: pd.DataFrame, keys, cols, scale=100.0) -> pd.DataFrame:
     g = df.groupby(keys)[cols]
-    mean, std = g.mean() * scale, g.std().fillna(0) * scale
+    mean, std = g.mean() * scale, g.std() * scale
     out = mean.copy().astype(object)
     for c in cols:
-        out[c] = [f"{m:.1f} ± {s:.1f}" for m, s in zip(mean[c], std[c])]
+        out[c] = [f"{m:.1f} ± {s:.1f}" if pd.notna(s) else f"{m:.1f} (n=1)"
+                  for m, s in zip(mean[c], std[c])]
     return out.reset_index()
 
 
@@ -68,9 +72,10 @@ def plot_curves(df: pd.DataFrame, out: Path, metric: str) -> None:
         fig, ax = plt.subplots(figsize=(4.5, 3.2))
         few = d[d.shots > 0]
         for method, m in few.groupby("method"):
-            ax.errorbar(m.shots, 100 * m["mean"], yerr=100 * m["std"].fillna(0), marker="o", capsize=3, label=method)
+            ax.errorbar(m.shots, 100 * m["mean"], yerr=100 * m["std"].fillna(0), marker="o", capsize=3,
+                        label=DISPLAY_NAMES.get(method, method))
         for method, m in d[d.shots == 0].groupby("method"):  # zero-shot methods: horizontal line
-            ax.axhline(100 * m["mean"].iloc[0], ls="--", lw=1, color="gray", label=f"{method} (0-shot)")
+            ax.axhline(100 * m["mean"].iloc[0], ls="--", lw=1, color="gray", label=f"{DISPLAY_NAMES.get(method, method)} (0-shot)")
         if not few.empty:
             ax.set_xscale("log", base=2)
             ax.set_xticks(sorted(few.shots.unique()), [str(s) for s in sorted(few.shots.unique())])

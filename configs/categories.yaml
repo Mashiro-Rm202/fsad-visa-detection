@@ -1,6 +1,6 @@
-# Category presets for --categories. Replace `course_subset` once the teacher
-# announces the official list (>= 5 object + >= 5 texture categories).
-course_subset: [bottle, cable, hazelnut, screw, transistor, carpet, grid, leather, tile, wood]
+# Required categories in docs/project_brief.pdf (Spring 2027 revision).
+course_subset: [candle, capsules, cashew, chewinggum, fryum, pipe_fryum]
+visa_six: [candle, capsules, cashew, chewinggum, fryum, pipe_fryum]
 
 mvtec_objects: [bottle, cable, capsule, hazelnut, metal_nut, pill, screw, toothbrush, transistor, zipper]
 mvtec_textures: [carpet, grid, leather, tile, wood]

@@ -1,5 +1,9 @@
 # 团队备忘（不必放进最终报告）
 
+> 以下为旧版历史记录。当前要求以 `docs/project_brief.pdf` 和 README 为准：
+> 六类 VisA、固定前 20 张正常校准图、官方 AnomalyDINO 与单一改进。
+> 历史 MVTec 结果未用于 `results_revised`；运行和审计入口为 `scripts/run_revised.py`。
+
 ## 已完成（2026-10-10 初版）
 
 | 模块 | 状态 |

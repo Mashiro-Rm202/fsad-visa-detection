@@ -1,0 +1,7 @@
+method,mean_ms,peak_gpu_mib,mean_bank_mb,categories,images_per_category,shots,feature_cache,includes_feature_extraction,includes_disk_decode
+template_diff,18.472909933310195,0,0.0,6,10,4,False,True,False
+official_anomalydino,164.26737006667432,120.4755859375,59.75,6,10,4,False,True,False
+official_anomalydino_foreground_bank,103.09437830001116,121.4130859375,22.899658203125,6,10,4,False,True,False
+anomalydino,81.80124516666183,455.45751953125,59.75,6,10,4,False,True,False
+anomalyclip,344.53774285000236,2034.9619140625,0.0,6,10,0,False,True,False
+autoencoder,9.07577425002728,25.9140625,0.0,6,10,8,False,True,False

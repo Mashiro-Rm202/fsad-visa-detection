@@ -1,5 +1,9 @@
 # Python >= 3.10. Install torch first following https://pytorch.org (CUDA build on the 4060 laptop).
 torch>=2.1
+faiss-cpu
+tqdm
+tifffile
+threadpoolctl
 numpy
 scipy
 scikit-learn

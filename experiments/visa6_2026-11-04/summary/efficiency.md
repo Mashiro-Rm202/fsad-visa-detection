@@ -1,0 +1,21 @@
+| dataset | method | shots | fit_s | extract_ms | score_ms | peak_mem_mb | bank_mb |
+|---|---|---|---|---|---|---|---|
+| visa | anomalyclip | 0 | 0.0 | 308.05 | 12.22 | 2030.88 | nan |
+| visa | anomalydino | 1 | 0.49 | 57.5 | 49.6 | 182.51 | 14.94 |
+| visa | anomalydino | 2 | 0.53 | 62.51 | 54.84 | 228.63 | 29.88 |
+| visa | anomalydino | 4 | 1.05 | 60.02 | 67.21 | 356.61 | 59.75 |
+| visa | anomalydino | 8 | 2.39 | 71.3 | 102.52 | 532.3 | 119.5 |
+| visa | autoencoder | -1 | 133.41 | nan | 4.86 | 858.98 | nan |
+| visa | autoencoder | 8 | 56.46 | nan | 4.59 | 257.38 | nan |
+| visa | official_anomalydino | 1 | 0.66 | 43.13 | 89.1 | 115.98 | 14.94 |
+| visa | official_anomalydino | 2 | 0.93 | 20.08 | 99.9 | 110.25 | 29.88 |
+| visa | official_anomalydino | 4 | 1.76 | 22.62 | 184.73 | 107.99 | 59.75 |
+| visa | official_anomalydino | 8 | 3.29 | 19.63 | 283.7 | 107.99 | 119.5 |
+| visa | official_anomalydino_foreground_bank | 1 | 0.81 | 35.87 | 64.85 | 116.06 | 5.72 |
+| visa | official_anomalydino_foreground_bank | 2 | 1.21 | 26.46 | 80.85 | 109.68 | 11.41 |
+| visa | official_anomalydino_foreground_bank | 4 | 2.4 | 27.84 | 130.1 | 108.08 | 22.78 |
+| visa | official_anomalydino_foreground_bank | 8 | 4.33 | 25.77 | 182.86 | 108.08 | 45.41 |
+| visa | template_diff | 1 | 0.03 | nan | 13.22 | 1715.43 | nan |
+| visa | template_diff | 2 | 0.05 | nan | 13.77 | 1717.86 | nan |
+| visa | template_diff | 4 | 0.11 | nan | 13.95 | 1718.22 | nan |
+| visa | template_diff | 8 | 0.22 | nan | 14.29 | 1720.35 | nan |

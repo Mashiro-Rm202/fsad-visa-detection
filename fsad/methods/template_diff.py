@@ -11,6 +11,7 @@ from typing import List, Optional, Tuple
 import cv2
 import numpy as np
 from scipy.ndimage import gaussian_filter
+from PIL import Image
 
 from fsad.data import resize_map
 from fsad.methods.base import AnomalyDetector, mean_top1p
@@ -36,11 +37,11 @@ def gradient_magnitude(gray: np.ndarray) -> np.ndarray:
 class TemplateDiff(AnomalyDetector):
     name = "template_diff"
 
-    def __init__(self, device: str = "auto", work_size: int = 256, align: str = "ecc",
+    def __init__(self, device: str = "auto", work_size: int = 448, align: str = "none",
                  motion: str = "affine", n_templates: int = 3, w_abs: float = 0.5,
                  w_ssim: float = 0.5, w_grad: float = 0.0, sigma: float = 4.0,
                  ecc_iters: int = 100):
-        super().__init__(device)
+        super().__init__("cpu")
         assert align in ("ecc", "orb", "none")
         self.work_size, self.align, self.n_templates = work_size, align, n_templates
         self.motion = {"translation": cv2.MOTION_TRANSLATION, "euclidean": cv2.MOTION_EUCLIDEAN,
@@ -51,7 +52,11 @@ class TemplateDiff(AnomalyDetector):
         self.refs = []
 
     def _prep(self, image: np.ndarray):
-        rgb = cv2.resize(image, (self.work_size, self.work_size), interpolation=cv2.INTER_AREA)
+        h, w = image.shape[:2]
+        nh, nw = (self.work_size, int(self.work_size * w / h)) if h <= w else \
+                 (int(self.work_size * h / w), self.work_size)
+        rgb = np.asarray(Image.fromarray(image).resize((nw, nh), Image.BICUBIC))
+        rgb = rgb[:nh - nh % 14, :nw - nw % 14]
         rgb = rgb.astype(np.float32) / 255.0
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         thumb = cv2.resize(gray, (32, 32), interpolation=cv2.INTER_AREA).ravel()
@@ -86,11 +91,14 @@ class TemplateDiff(AnomalyDetector):
         src = np.float32([kp_r[m.queryIdx].pt for m in good])
         dst = np.float32([kp_t[m.trainIdx].pt for m in good])
         H, _ = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)
-        return (H, True) if H is not None else (None, False)
+        return (H, True) if H is not None and np.isfinite(H).all() else (None, False)
 
     def _warp(self, ref_rgb, ref_gray, test_gray):
         """Returns (warped rgb, warped gray, valid mask) of the reference in the test frame."""
         h, w = test_gray.shape
+        if ref_gray.shape != (h, w):
+            ref_rgb = cv2.resize(ref_rgb, (w, h), interpolation=cv2.INTER_LINEAR)
+            ref_gray = cv2.resize(ref_gray, (w, h), interpolation=cv2.INTER_LINEAR)
         ones = np.ones((h, w), np.float32)
         if self.align == "none":
             return ref_rgb, ref_gray, ones > 0

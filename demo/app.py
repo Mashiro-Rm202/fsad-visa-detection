@@ -15,17 +15,19 @@ import gradio as gr
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fsad.data import list_categories, load_category, load_image, sample_references  # noqa: E402
+from fsad.data import COURSE_CATEGORIES, list_categories, load_category, load_image, sample_references  # noqa: E402
 from fsad.methods import build_method  # noqa: E402
 from fsad.metrics import threshold_at_fpr  # noqa: E402
 from fsad.viz import binarize, colorize, draw_contours, overlay  # noqa: E402
 
 ARGS = None
-DEMO_METHODS = ["anomalydino", "template_diff"]
+DEMO_METHODS = ["official_anomalydino", "official_anomalydino_foreground_bank", "template_diff", "anomalydino"]
 
 
 @lru_cache(maxsize=2)
 def get_method(name: str):
+    if name == "official_anomalydino_foreground_bank":
+        return build_method("official_anomalydino", device=ARGS.device, mask_ref_images=True)
     return build_method(name, device=ARGS.device)
 
 
@@ -50,7 +52,7 @@ def analyze(test_image, method_name, source, category, shots, seed, uploads, tar
         if not ARGS.data_root:
             raise gr.Error("Start the demo with --data-root to use dataset references.")
         train_good, _ = load_category(ARGS.data_root, category)
-        refs, val = sample_references(train_good, int(shots), int(seed), n_val=10)
+        refs, val = sample_references(train_good, int(shots), int(seed), n_val=20)
         val_scores, val_pixels = calibrate(method, refs, val, category, ARGS.dataset)
     else:
         paths = [f if isinstance(f, str) else f.name for f in (uploads or [])]
@@ -80,21 +82,21 @@ def analyze(test_image, method_name, source, category, shots, seed, uploads, tar
 
 
 def build_ui():
-    categories = list_categories(ARGS.data_root) if ARGS.data_root else []
+    categories = [c for c in list_categories(ARGS.data_root) if c in COURSE_CATEGORIES] if ARGS.data_root else []
     with gr.Blocks(title="Few-Shot Anomaly Detection") as demo:
         gr.Markdown("# Few-Shot Industrial Anomaly Detection\nUpload a product image; references are "
                     "a few defect-free images from a dataset category or your own uploads.")
         with gr.Row():
             with gr.Column(scale=1):
                 test_image = gr.Image(label="Test image", type="numpy")
-                method = gr.Dropdown(DEMO_METHODS, value="anomalydino", label="Method")
+                method = gr.Dropdown(DEMO_METHODS, value="official_anomalydino_foreground_bank", label="Method")
                 source = gr.Radio(["Dataset category", "Upload references"],
                                   value="Dataset category" if categories else "Upload references",
                                   label="Normal references")
                 category = gr.Dropdown(categories, value=categories[0] if categories else None, label="Category")
                 with gr.Row():
                     shots = gr.Slider(1, 16, value=4, step=1, label="Shots")
-                    seed = gr.Number(value=0, precision=0, label="Seed")
+                    seed = gr.Slider(0, 2, value=0, step=1, label="Seed")
                 uploads = gr.File(file_count="multiple", type="filepath", label="Normal reference images")
                 target_fpr = gr.Slider(0.0, 0.3, value=0.05, step=0.01, label="Target false-positive rate")
                 manual_thr = gr.Number(value=0, label="Manual threshold (0 = calibrated)")
@@ -113,7 +115,7 @@ def build_ui():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-root", default=None)
-    ap.add_argument("--dataset", default="mvtec")
+    ap.add_argument("--dataset", default="visa")
     ap.add_argument("--device", default="auto")
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--share", action="store_true")

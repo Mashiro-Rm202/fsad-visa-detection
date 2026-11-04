@@ -2,8 +2,8 @@
 
 Thin adapter around the official repository so that AnomalyCLIP runs through the
 same data split, resizing and metric code as every other method. Inference
-mirrors the official test.py: ViT-L/14@336px, image size 518, patch features from
-layers [6, 12, 18, 24], DPAM from layer 20, prompt depth 9 / n_ctx 12 / t_n_ctx 4,
+mirrors the released test.sh: ViT-L/14@336px, image size 518, patch features from
+layer [24], DPAM from layer 20, prompt depth 9 / n_ctx 12 / t_n_ctx 4,
 Gaussian sigma 4. Use the checkpoint trained on the *other* dataset (VisA weights
 for MVTec AD, MVTec weights for VisA) to stay zero-shot.
 
@@ -47,7 +47,7 @@ class AnomalyCLIPAD(AnomalyDetector):
 
     def __init__(self, device: str = "auto", checkpoint: str = None, test_dataset: str = "mvtec",
                  repo: str = str(DEFAULT_REPO), clip_cache: str = "~/.cache/clip",
-                 image_size: int = 518, features_list=(6, 12, 18, 24), depth: int = 9,
+                 image_size: int = 518, features_list=(24,), depth: int = 9,
                  n_ctx: int = 12, t_n_ctx: int = 4, feature_map_layer=(0, 1, 2, 3),
                  dpam_layer: int = 20, sigma: float = 4.0):
         super().__init__(device)

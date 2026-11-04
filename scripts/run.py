@@ -1,183 +1,204 @@
-"""Run one method over categories x shots x seeds with a shared protocol.
-
-Protocol (identical for every method):
-  * references: `shots` normal images drawn from train/good with the run seed;
-  * validation: `n_val` other train/good images (disjoint from the references),
-    used ONLY to set the image / pixel thresholds at a target false-positive rate;
-  * test: the official test split; maps are resized to eval_size x eval_size
-    (bilinear) and masks with nearest neighbour before computing metrics.
-
-Example:
-  python scripts/run.py --data-root data/mvtec_anomaly_detection --dataset mvtec \
-      --categories course_subset --method anomalydino --shots 1 2 4 8 --seeds 0 1 2
-"""
+"""Run the revised VisA protocol: sorted 20 calibration files and official refs."""
 import argparse
-import csv
 import json
+import os
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
-import cv2
 import numpy as np
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from fsad.data import list_categories, load_category, load_image, load_mask, resize_map, sample_references  # noqa: E402
-from fsad.methods import METHODS, build_method  # noqa: E402
-from fsad.metrics import image_metrics, operating_point, pixel_metrics, threshold_at_fpr  # noqa: E402
-from fsad.utils import seed_everything  # noqa: E402
-from fsad.viz import make_panel  # noqa: E402
+from fsad.data import PROTOCOL, list_categories, load_category, load_image, resize_map, sample_references
+from fsad.evaluation import finish_run
+from fsad.methods import METHODS, build_method
+from fsad.utils import seed_everything
 
 
 def parse_opts(pairs):
-    """--opt key=value pairs; values are parsed as YAML (numbers, bools, lists, null)."""
     opts = {}
     for pair in pairs or []:
-        key, _, value = pair.partition("=")
+        key, sep, value = pair.partition("=")
+        if not sep:
+            raise ValueError(f"Expected key=value, got {pair!r}")
         opts[key.strip()] = yaml.safe_load(value)
     return opts
 
 
 def resolve_categories(spec, data_root):
-    presets = yaml.safe_load(open(ROOT / "configs" / "categories.yaml"))
+    presets = yaml.safe_load((ROOT / "configs/categories.yaml").read_text())
     if spec == ["all"]:
         return list_categories(data_root)
-    if len(spec) == 1 and spec[0] in presets:
-        return presets[spec[0]]
-    return spec
+    return presets[spec[0]] if len(spec) == 1 and spec[0] in presets else spec
 
 
-def eval_shape(image, eval_size):
-    return image.shape[:2] if eval_size <= 0 else (eval_size, eval_size)
+def official_view(data_root, categories, n_val, root):
+    """Filesystem view excludes calibration files from upstream sorted sampling."""
+    root = root.resolve()
+    for category in categories:
+        source = Path(data_root).resolve() / category
+        train = root / category / "train/good"
+        train.mkdir(parents=True, exist_ok=True)
+        files, _ = load_category(str(Path(data_root).resolve()), category)
+        expected = {Path(p).name for p in sorted(files)[n_val:]}
+        for p in train.iterdir():
+            if p.name not in expected:
+                raise ValueError(f"Stale official dataset view: {p}")
+        for name in expected:
+            dst = train / name
+            target = source / "train/good" / name
+            if not dst.exists():
+                dst.symlink_to(target)
+            elif dst.resolve() != target.resolve():
+                raise ValueError(f"Wrong official dataset link: {dst}")
+        for name in ("test", "ground_truth"):
+            dst = root / category / name
+            if not dst.exists():
+                dst.symlink_to(source / name, target_is_directory=True)
+    return root
+
+
+@contextmanager
+def claim_run(out_dir):
+    """Coordinate independent workers without duplicating an experiment."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lock = out_dir / ".running.json"
+    while True:
+        try:
+            fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w") as f:
+                json.dump({"pid": os.getpid()}, f)
+            break
+        except FileExistsError:
+            try:
+                pid = json.loads(lock.read_text())["pid"]
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                lock.unlink(missing_ok=True)
+                continue
+            except (json.JSONDecodeError, KeyError):
+                pass  # Another worker may still be writing the lock.
+            time.sleep(1)
+    try:
+        yield
+    finally:
+        lock.unlink(missing_ok=True)
 
 
 def run_once(method, args, category, train_good, test, shots, seed, out_dir):
     refs, val = sample_references(train_good, shots, seed, args.n_val)
+    args.current_shots, args.current_seed = shots, seed
     seed_everything(seed)
     method.reset_stats()
-
-    t0 = time.perf_counter()
-    method.fit([load_image(p) for p in refs], category=category, dataset=args.dataset, ref_keys=refs)
-    fit_s = time.perf_counter() - t0
-
-    # Thresholds from normal validation images only.
+    scores, maps = [], []
+    efficiency = {}
+    if hasattr(method, "run_official"):
+        official_scores, efficiency = method.run_official(
+            args.data_root, category, shots, seed, out_dir, args.official_view)
+        for s in test:
+            img = load_image(s.path)
+            key = f"{s.defect_type}/{Path(s.path).name}"
+            raw = out_dir / "raw/anomaly_maps" / f"seed={seed}" / category / "test" / s.defect_type / f"{Path(s.path).stem}.npy"
+            amap = method.dists2map(np.load(raw), img.shape)
+            scores.append(official_scores[key])
+            maps.append(resize_map(amap, (args.eval_size, args.eval_size)))
+        # Calibration uses the same fitted algorithm; test scores above came
+        # from the actual upstream full inference entrypoint.
+        method.fit([load_image(p) for p in refs], category, args.dataset, refs)
+    else:
+        start = time.perf_counter()
+        method.fit([load_image(p) for p in refs], category, args.dataset, refs)
+        efficiency["fit_s"] = time.perf_counter() - start
+        if method.name == "autoencoder":
+            import torch
+            out_dir.mkdir(parents=True, exist_ok=True)
+            torch.save({"model_state": {k: v.detach().cpu() for k, v in method.model.state_dict().items()},
+                        "img_size": method.img_size, "latent": method.latent,
+                        "train_steps": method.steps, "references": refs}, out_dir / "model.pt")
     val_scores, val_pixels = [], []
     for path in val:
-        img = load_image(path)
-        score, amap = method.predict(img, key=path)
+        score, amap = method.predict(load_image(path), key=path)
         val_scores.append(score)
-        val_pixels.append(resize_map(amap, eval_shape(img, args.eval_size)).ravel())
-    if val:
-        val_pixels = np.concatenate(val_pixels)
-        img_thr = threshold_at_fpr(val_scores, args.target_fpr)
-        pix_thr = threshold_at_fpr(val_pixels, args.pixel_fpr)
-        vmin = float(np.median(val_pixels))
-    else:
-        img_thr = pix_thr = float("nan")
-        vmin = None
-
-    scores, maps, masks, images_for_panels = [], [], [], {}
-    for s in test:
-        img = load_image(s.path)
-        score, amap = method.predict(img, key=s.path)
-        shape = eval_shape(img, args.eval_size)
-        scores.append(score)
-        maps.append(resize_map(amap, shape))
-        masks.append(load_mask(s, shape))
-    maps, masks = np.stack(maps), np.stack(masks)
-    labels = np.array([s.label for s in test])
-
-    metrics = image_metrics(labels, scores)
-    metrics.update(pixel_metrics(masks, maps, pro_limit=args.pro_limit))
-    if val:
-        metrics.update(operating_point(labels, scores, img_thr))
-    vmin = float(np.min(maps)) if vmin is None else vmin
-    vmax = float(max(np.quantile(maps, 0.999), pix_thr * 1.5 if np.isfinite(pix_thr) else 0))
-
-    timings = method.timer.summary_ms()
-    result = {
-        "dataset": args.dataset, "category": category, "method": method.name, "tag": args.tag,
-        "shots": shots, "seed": seed, "n_refs": len(refs), "n_val": len(val), "n_test": len(test),
-        "eval_size": args.eval_size, "target_fpr": args.target_fpr, "pixel_fpr": args.pixel_fpr,
-        "pro_limit": args.pro_limit, "image_threshold": img_thr, "pixel_threshold": pix_thr,
-        "vmin": vmin, "vmax": vmax, "metrics": metrics,
-        "efficiency": {"fit_s": fit_s, **timings, "peak_mem_mb": method.memory.peak_mb(),
-                       "device": str(method.device)},
-        "model_info": method.model_info(), "opts": args.opts_dict,
-        "references": refs, "validation": val,
-        "time": time.strftime("%Y-%m-%d %H:%M:%S"),
-    }
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "metrics.json").write_text(json.dumps(result, indent=2))
-    with open(out_dir / "scores.csv", "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["path", "defect_type", "label", "score", "pred"])
-        for s, sc in zip(test, scores):
-            writer.writerow([s.path, s.defect_type, s.label, f"{sc:.6f}", int(sc > img_thr)])
-    if args.save_maps:
-        np.savez_compressed(out_dir / "maps.npz", maps=maps.astype(np.float16),
-                            paths=np.array([s.path for s in test]))
-    if args.save_panels > 0:
-        panel_dir = out_dir / "panels"
-        panel_dir.mkdir(exist_ok=True)
-        per_type = {}
-        for i, s in enumerate(test):
-            if per_type.get(s.defect_type, 0) >= args.save_panels:
-                continue
-            per_type[s.defect_type] = per_type.get(s.defect_type, 0) + 1
-            panel = make_panel(load_image(s.path), masks[i], maps[i], pix_thr, vmin, vmax)
-            name = f"{s.defect_type}_{Path(s.path).stem}_score{scores[i]:.3f}.jpg"
-            cv2.imwrite(str(panel_dir / name), cv2.cvtColor(panel, cv2.COLOR_RGB2BGR))
-    return result
+        val_pixels.append(resize_map(amap, (args.eval_size, args.eval_size)).ravel())
+    if not hasattr(method, "run_official"):
+        for s in test:
+            score, amap = method.predict(load_image(s.path), key=s.path)
+            scores.append(score)
+            maps.append(resize_map(amap, (args.eval_size, args.eval_size)))
+    efficiency.update(method.timer.summary_ms())
+    efficiency["timing_note"] = "Feature caches may be warm; use summary/efficiency_cold.csv for complete inference timing"
+    return finish_run(method, args, category, refs, val, test, scores, maps,
+                      val_scores, val_pixels, efficiency, out_dir)
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data-root", required=True)
-    ap.add_argument("--dataset", default="mvtec", help="mvtec | visa | custom (selects method defaults)")
-    ap.add_argument("--categories", nargs="+", default=["course_subset"],
-                    help="names, a preset from configs/categories.yaml, or 'all'")
+    ap.add_argument("--dataset", default="visa", choices=["visa", "mvtec", "custom"])
+    ap.add_argument("--categories", nargs="+", default=["course_subset"])
     ap.add_argument("--method", required=True, choices=METHODS)
-    ap.add_argument("--shots", nargs="+", type=int, default=[1, 2, 4, 8], help="-1 = all training images")
+    ap.add_argument("--shots", nargs="+", type=int, default=[1, 2, 4, 8])
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
-    ap.add_argument("--n-val", type=int, default=10, help="normal images for threshold selection")
-    ap.add_argument("--target-fpr", type=float, default=0.05, help="image-level FPR of the operating point")
-    ap.add_argument("--pixel-fpr", type=float, default=0.01, help="pixel-level FPR for binary masks")
-    ap.add_argument("--eval-size", type=int, default=256, help="metric resolution; 0 = original size")
+    ap.add_argument("--n-val", type=int, default=20)
+    ap.add_argument("--target-fpr", type=float, default=0.05)
+    ap.add_argument("--pixel-fpr", type=float, default=0.01)
+    ap.add_argument("--eval-size", type=int, default=256)
     ap.add_argument("--pro-limit", type=float, default=0.3)
-    ap.add_argument("--out", default="results")
-    ap.add_argument("--tag", default="", help="suffix to distinguish ablations, e.g. 'layers_8_11'")
+    ap.add_argument("--extra-metrics", action="store_true", help="Also calculate optional pixel AP and AUPRO")
+    ap.add_argument("--out", default="results_revised")
+    ap.add_argument("--tag", default="")
     ap.add_argument("--device", default="auto")
-    ap.add_argument("--opt", nargs="*", help="method options, e.g. --opt resolution=672 masking=false")
-    ap.add_argument("--save-maps", action="store_true", help="store anomaly maps (needed for failure analysis)")
-    ap.add_argument("--save-panels", type=int, default=0, help="qualitative panels per defect type")
+    ap.add_argument("--opt", nargs="*")
+    ap.add_argument("--save-maps", action="store_true")
+    ap.add_argument("--save-panels", type=int, default=0)
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--threads", type=int, default=4)
     args = ap.parse_args()
+    if args.eval_size <= 0:
+        ap.error("Use a positive shared metric resolution")
+    import cv2
+    import torch
+    cv2.setNumThreads(args.threads)
+    torch.set_num_threads(args.threads)
     args.opts_dict = parse_opts(args.opt)
-
+    if args.method == "anomalyclip":
+        args.opts_dict.setdefault("test_dataset", args.dataset)
+    categories = resolve_categories(args.categories, args.data_root)
+    if args.method == "official_anomalydino":
+        args.official_view = official_view(args.data_root, categories, args.n_val,
+                                          Path(args.out) / "_official_data")
     method = build_method(args.method, device=args.device, **args.opts_dict)
     method_dir = method.name + (f"_{args.tag}" if args.tag else "")
     shots_list = [0] if method.zero_shot else args.shots
     seeds = args.seeds[:1] if method.zero_shot else args.seeds
-    print(f"[run] method={method_dir} device={method.device} shots={shots_list} seeds={seeds}")
-
-    for category in resolve_categories(args.categories, args.data_root):
+    print(f"[run] {method_dir} device={method.device} protocol={PROTOCOL}", flush=True)
+    for category in categories:
         train_good, test = load_category(args.data_root, category)
         for shots in shots_list:
             for seed in seeds:
                 out_dir = Path(args.out) / args.dataset / method_dir / category / f"shot{shots}_seed{seed}"
-                if (out_dir / "metrics.json").exists() and not args.overwrite:
-                    print(f"[skip] {out_dir} exists")
+                done = out_dir / "metrics.json"
+                if done.exists() and not args.overwrite:
+                    old = json.loads(done.read_text())
+                    if old.get("protocol") != PROTOCOL or old.get("opts") != args.opts_dict:
+                        raise ValueError(f"Incompatible previous run at {done}")
+                    print(f"[skip] {out_dir}", flush=True)
                     continue
-                r = run_once(method, args, category, train_good, test, shots, seed, out_dir)
-                m, e = r["metrics"], r["efficiency"]
-                print(f"[{category:>12s}] shot={shots:<3d} seed={seed}  "
-                      f"I-AUROC={m['image_auroc']*100:5.1f}  P-AUROC={m['pixel_auroc']*100:5.1f}  "
-                      f"AUPRO={m['aupro']*100:5.1f}  FPR@thr={m.get('test_fpr', float('nan'))*100:5.1f}  "
-                      f"fit={e['fit_s']:.1f}s  score={e.get('score_ms', 0):.1f}ms")
+                with claim_run(out_dir):
+                    if done.exists() and not args.overwrite:
+                        old = json.loads(done.read_text())
+                        if old.get("protocol") != PROTOCOL or old.get("opts") != args.opts_dict:
+                            raise ValueError(f"Incompatible previous run at {done}")
+                        print(f"[skip] {out_dir} completed by another worker", flush=True)
+                        continue
+                    result = run_once(method, args, category, train_good, test, shots, seed, out_dir)
+                m = result["metrics"]
+                print(f"[done] {method_dir} {category} shot={shots} seed={seed} "
+                      f"I-AUROC={100*m['image_auroc']:.2f} P-AUROC={100*m['pixel_auroc']:.2f}", flush=True)
         method.clear_cache()
 
 

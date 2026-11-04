@@ -22,6 +22,8 @@ MVTEC_OBJECTS = ["bottle", "cable", "capsule", "hazelnut", "metal_nut",
 MVTEC_TEXTURES = ["carpet", "grid", "leather", "tile", "wood"]
 VISA_CATEGORIES = ["candle", "capsules", "cashew", "chewinggum", "fryum", "macaroni1",
                    "macaroni2", "pcb1", "pcb2", "pcb3", "pcb4", "pipe_fryum"]
+COURSE_CATEGORIES = ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]
+PROTOCOL = "visa6-sorted20-official-reference-selection-v1"
 
 
 @dataclass
@@ -65,22 +67,29 @@ def load_category(root: str, category: str) -> Tuple[List[str], List[Sample]]:
             if defect_dir.name == "good":
                 test.append(Sample(path, 0, "good", None))
                 continue
-            test.append(Sample(path, 1, defect_dir.name, find_mask(path)))
+            mask = find_mask(path)
+            if mask is None:
+                raise FileNotFoundError(f"Missing ground-truth mask for {path}")
+            test.append(Sample(path, 1, defect_dir.name, mask))
     return train_good, test
 
 
 def sample_references(train_good: List[str], shots: int, seed: int,
                       n_val: int) -> Tuple[List[str], List[str]]:
-    """Draws `shots` reference images and `n_val` disjoint normal validation images.
+    """Reserve sorted calibration files, then use official seed*k:(seed+1)*k.
 
-    The validation normals are used only to pick operating thresholds, so no test
-    label is ever touched. shots = -1 uses every remaining training image.
+    Calibration is fixed across shots/seeds and never enters the memory bank.
+    shots=-1 is an explicitly labelled full-normal optional extension.
     """
-    order = np.random.default_rng(seed).permutation(len(train_good))
-    pool = [train_good[i] for i in order]
-    n_val = min(n_val, max(len(pool) - 1, 0))
+    if seed < 0 or n_val < 0:
+        raise ValueError("seed and n_val must be nonnegative")
+    pool = sorted(train_good)
+    if len(pool) <= n_val:
+        raise ValueError(f"Need more than {n_val} normal training images, got {len(pool)}")
     val, rest = pool[:n_val], pool[n_val:]
-    refs = rest if shots < 0 else rest[:shots]
+    if shots > 0 and len(rest) < (seed + 1) * shots:
+        raise ValueError("Not enough reference images for the official seed/shot selection")
+    refs = rest if shots < 0 else rest[seed * shots:(seed + 1) * shots]
     return refs, val
 
 

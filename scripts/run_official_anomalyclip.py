@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--dataset", default="mvtec", choices=list(CHECKPOINTS))
     ap.add_argument("--categories", nargs="+", required=True)
     ap.add_argument("--save-path", default="results_official/anomalyclip")
+    ap.add_argument("--features-list", nargs="+", type=int, default=[24])
     args = ap.parse_args()
     data_root, save_path = Path(args.data_root).resolve(), Path(args.save_path).resolve()
     write_meta(data_root, args.categories)
@@ -78,7 +79,7 @@ def main():
     sys.argv = ["test.py", "--dataset", args.dataset, "--data_path", str(data_root),
                 "--save_path", str(save_path),
                 "--checkpoint_path", f"checkpoints/{CHECKPOINTS[args.dataset]}/epoch_15.pth",
-                "--features_list", "6", "12", "18", "24", "--image_size", "518",
+                "--features_list", *map(str, args.features_list), "--image_size", "518",
                 "--depth", "9", "--n_ctx", "12", "--t_n_ctx", "4"]
     runpy.run_path("test.py", run_name="__main__")
 

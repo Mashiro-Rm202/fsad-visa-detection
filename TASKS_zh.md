@@ -1,5 +1,8 @@
 # 迁移到 4060 & 接下来的任务（2026-10-14）
 
+> 此清单对应旧任务书，保留供追溯。新版无需执行这里的 MVTec/wild/arXiv 必需项。
+> 新版运行说明见 README，结果位于 `results_revised`，完整性由 `scripts/audit_revised.py` 检查。
+
 截止日期约为 11 月初。进度历史见 `NOTES_zh.md`。
 
 ---

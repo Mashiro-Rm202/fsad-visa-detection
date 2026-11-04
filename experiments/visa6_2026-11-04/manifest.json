@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "experiment_date": "2026-11-04",
+  "protocol": "visa6-sorted20-official-reference-selection-v1",
+  "runs": 306,
+  "configurations": {
+    "anomalyclip": 6,
+    "anomalydino": 72,
+    "autoencoder": 12,
+    "official_anomalydino": 72,
+    "official_anomalydino_foreground_bank": 72,
+    "template_diff": 72
+  },
+  "predictions": 48960,
+  "path_policy": "Image, reference and calibration paths are relative to the converted VisA root",
+  "excluded": [
+    "datasets",
+    "weights",
+    "full-resolution raw outputs",
+    "all maps.npz",
+    "local progress display"
+  ],
+  "files": {
+    "README.md": {
+      "bytes": 5713,
+      "sha256": "24733c56f50ea078fd2f81be8f82ca5570850cf81c96a82c8eceecf46fa78bfa"
+    },
+    "audit.json": {
+      "bytes": 939,
+      "sha256": "0d0072d7277791503a847868eda67f3ff52bea92000ed92df04acaf29516f039"
+    },
+    "demo_run/heatmap.webp": {
+      "bytes": 41318,
+      "sha256": "ea30ecf5fec03287d7fc489194a6b38047342cfa5a458e9e6004ac25d7edb40b"
+    },
+    "demo_run/overlay.webp": {
+      "bytes": 52626,
+      "sha256": "9ab4c3e168b39c236f4005e47db0cefabafe3deb4f12b0016504a047ce83201e"
+    },
+    "demo_run/prediction.webp": {
+      "bytes": 78956,
+      "sha256": "04ad20d13e7c4713c57e366e512065fce15a409cc1f61ac7f3b2d9dbd09866f2"
+    },
+    "demo_run/result.json": {
+      "bytes": 1262,
+      "sha256": "2b9963ebe4b102428d95c21be29df305388f9f95c7593a2131622c1738e1f138"
+    },
+    "demo_smoke.json": {
+      "bytes": 1347,
+      "sha256": "d20b5c8dce8a56f0b787e88336f6a386172c284264bd0758d2a1b2aaf8e28905"
+    },
+    "difficult_examples/01_pipe_fryum_FN_027.jpg": {
+      "bytes": 179344,
+      "sha256": "6e2a4be8c8cfb073cb92454c947d95afce846f42108889c5e19c5f6b1e0f81db"
+    },
+    "difficult_examples/02_cashew_FN_075.jpg": {
+      "bytes": 484252,
+      "sha256": "1648bbcf3dce689b92b2307d55c705ffe3709567b840b0dcba86b8d1e1a72dfa"
+    },
+    "difficult_examples/03_candle_FN_033.jpg": {
+      "bytes": 254225,
+      "sha256": "2a9b939727841c614904290839052d7619659009fcc91c37aee5f8b232e5bdf4"
+    },
+    "difficult_examples/04_capsules_FN_040.jpg": {
+      "bytes": 436312,
+      "sha256": "d1f8c6586d35e38f4d3bd7455c158851ddb686f0270cd8f414488055a657772f"
+    },
+    "difficult_examples/05_fryum_FN_031.jpg": {
+      "bytes": 338613,
+      "sha256": "bfeb878092f8be5325ac5dd8501281dc12bf1a5d4042940bc862ac32d5d0283d"
+    },
+    "difficult_examples/cases.csv": {
+      "bytes": 1717,
+      "sha256": "c78b33739ec7f781c2b79c8a2380c9e789ce6f8bb9ea6cf4120c61f98e213d58"
+    },
+    "environment.json": {
+      "bytes": 5524,
+      "sha256": "c49eeaa07e69668eaf48813124dc2e0873cc2516218aa1f531e700c167762c3e"
+    },
+    "predictions.csv.gz": {
+      "bytes": 633492,
+      "sha256": "44e0f6d34cf7b9bc9dec3bb161155ececd10c509ce6467916d819266106ee0da"
+    },
+    "runs.jsonl": {
+      "bytes": 845711,
+      "sha256": "859ec73bee7deb8bd30f9b2ee5573bde5e335c0269d4208541ba3d317cb8f704"
+    },
+    "summary/RESULTS.md": {
+      "bytes": 1986,
+      "sha256": "d25383c9e3f8899edd2d4c67597daac086053f0da097145dcba5127806dab757"
+    },
+    "summary/analysis.json": {
+      "bytes": 4214,
+      "sha256": "c84580a6c7a6f5b722319436c94fb6f7a43e3f6086024f51fb824f5408c5aed8"
+    },
+    "summary/benchmark_environment.json": {
+      "bytes": 468,
+      "sha256": "7d80a19998ebae672b6f797cb5e879beb85569b596ab90581a78012d7e24a3c1"
+    },
+    "summary/efficiency.csv": {
+      "bytes": 1079,
+      "sha256": "763999fe480151753f6fd119532aa69dfa3601f2c544b20da0c3d355ee5b4f6e"
+    },
+    "summary/efficiency.md": {
+      "bytes": 1512,
+      "sha256": "f62d77ff6d04b22bae08ee40ec2ecd4c9dfa2fa1f3d3830d5c2cb0a4748d6a36"
+    },
+    "summary/efficiency_cold.csv": {
+      "bytes": 619,
+      "sha256": "56b3630e399348bd618402b0c9b5b1d1839031da0b66f8d3ca3ab56e0c729c12"
+    },
+    "summary/efficiency_cold.json": {
+      "bytes": 1866,
+      "sha256": "141f6f7502fb5aa8e36a0030474ae37e273aab57d33967fe95b3ce705e1eaa27"
+    },
+    "summary/efficiency_cold_per_category.csv": {
+      "bytes": 6046,
+      "sha256": "bc67f2b15d8b7fe10c927edb94e5b76e2ee88fe1c397ce5a4ff298a71123b042"
+    },
+    "summary/fewshot_image_auroc_visa.png": {
+      "bytes": 60982,
+      "sha256": "7ef5613d9d956daaa43d746c4b6b7177f18b9bc3c6b0d9e8f84c39d87250b343"
+    },
+    "summary/fewshot_pixel_auroc_visa.png": {
+      "bytes": 56672,
+      "sha256": "a9c3b2941e7063f4d4317e53797b869f3d6bf922e46f6799e3ecdcde845be98f"
+    },
+    "summary/macro_mean_std.csv": {
+      "bytes": 1903,
+      "sha256": "d76a4d3453ac0567bce3c8a8f25ea504360aeee73dbfc94db6bce2ced34ab69b"
+    },
+    "summary/macro_per_seed.csv": {
+      "bytes": 3177,
+      "sha256": "fc3241171ea5f3088045fda88fb9b6331eacacc20c0b135778997be3be391caf"
+    },
+    "summary/overall.csv": {
+      "bytes": 1785,
+      "sha256": "a0540031cdeb1a2e379747d77a8372e2de4e4eac4ab99f7c07714416a9ac281d"
+    },
+    "summary/overall.md": {
+      "bytes": 2223,
+      "sha256": "03a5ed6c02695ebeebbda6764ad00f393a2ea68363ad31684c7c462917d9feb4"
+    },
+    "summary/paired_improvement.csv": {
+      "bytes": 30974,
+      "sha256": "b099df1f12e10c621e5379b6e8759aa81498f68de63bb102bd48d79620a56c3c"
+    },
+    "summary/per_category.csv": {
+      "bytes": 10782,
+      "sha256": "686cca9cccecab54b65ffec806b37c71e61082950adcc6e7806ffdf432ca5835"
+    },
+    "summary/per_category.md": {
+      "bytes": 13120,
+      "sha256": "8446bea731ca085b3565664a75c6f1afbbb21f834ffe5816a095b492b28996ae"
+    },
+    "summary/reimplementation_agreement.csv": {
+      "bytes": 26433,
+      "sha256": "cef34dcdb19664e56b7a8bd7295f65dbfcfcf197b2881265666cb29c129d26b3"
+    },
+    "validation.txt": {
+      "bytes": 99,
+      "sha256": "047991923a29eeafe3687f60b1bb674c0dfcbd6c6b20c32ec18103a4e1a4ccf4"
+    }
+  }
+}

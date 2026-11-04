@@ -20,6 +20,8 @@ def get_device(name: str = "auto") -> torch.device:
 
 
 def seed_everything(seed: int) -> None:
+    import cv2
+    cv2.setRNGSeed(int(seed))
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)

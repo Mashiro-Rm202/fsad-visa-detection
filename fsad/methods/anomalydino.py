@@ -63,7 +63,8 @@ def rotate_image(image: np.ndarray, angle: float) -> np.ndarray:
         return image
     h, w = image.shape[:2]
     rot = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
-    return cv2.warpAffine(image, rot, (w, h), flags=cv2.INTER_LINEAR)
+    return cv2.warpAffine(image, rot, (w, h), flags=cv2.INTER_LINEAR,
+                          borderMode=cv2.BORDER_DEFAULT)
 
 
 class AnomalyDINO(AnomalyDetector):
@@ -83,6 +84,9 @@ class AnomalyDINO(AnomalyDetector):
         self.bank_chunk, self.sigma, self.use_cache = bank_chunk, sigma, cache
         self.cache: Dict = {}
 
+        cached_repo = os.path.join(torch.hub.get_dir(), "facebookresearch_dinov2_main")
+        if hub_repo == "facebookresearch/dinov2" and os.path.isdir(cached_repo):
+            hub_repo = cached_repo
         source = "local" if os.path.isdir(hub_repo) else "github"
         self.model = torch.hub.load(hub_repo, backbone, source=source).eval().to(self.device)
         if self.half:
@@ -133,12 +137,14 @@ class AnomalyDINO(AnomalyDetector):
     def background_mask(raw_feats: torch.Tensor, grid: Tuple[int, int], threshold: float = 10.0) -> np.ndarray:
         """Zero-shot foreground mask from the first PCA component of patch tokens."""
         pc = PCA(n_components=1, svd_solver="randomized", random_state=0) \
-            .fit_transform(raw_feats.numpy()).reshape(grid)
+            .fit_transform(raw_feats.numpy())
         mask = pc > threshold
         gh, gw = grid
-        centre = mask[int(gh * 0.2):int(gh * 0.8), int(gw * 0.2):int(gw * 0.8)]
+        centre = mask.reshape(grid)[int(gh * 0.2):int(gh * 0.8), int(gw * 0.2):int(gw * 0.8)]
         if centre.sum() <= centre.size * 0.35:  # PCA sign is arbitrary: flip if centre is "background"
             mask = -pc > threshold
+        # Upstream applies morphology to the (N,1) patch vector, before reshape.
+        # Preserve this detail for reproduction; spatial 2-D masks are a variant.
         kernel = np.ones((3, 3), np.uint8)
         mask = cv2.dilate(mask.astype(np.uint8), kernel)
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
@@ -171,7 +177,7 @@ class AnomalyDINO(AnomalyDetector):
             sims = q @ self.bank[start:start + self.bank_chunk].T
             top = sims.topk(min(self.knn_k, sims.shape[1]), dim=1).values
             best = top if best is None else torch.cat([best, top], 1).topk(self.knn_k, dim=1).values
-        return (1 - best.mean(dim=1)).float().cpu()
+        return (1 - best.mean(dim=1)).clamp_min(0).float().cpu()
 
     def predict(self, image, key=None):
         feats, raw, grid = self._features(image, key)

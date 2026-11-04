@@ -1,151 +1,189 @@
 # Few-Shot Industrial Visual Anomaly Detection
 
-AIAA 3201 (Introduction to Computer Vision, Fall 2026) — Term Project 2.
+This repository follows the **Spring 2027 revised brief** in `docs/project_brief.pdf`.
+The required dataset is VisA, restricted to **candle, capsules, cashew, chewinggum,
+fryum and pipe_fryum**. MVTec, wild capture, autoencoders, AnomalyCLIP and arXiv
+submission are optional in this revision.
 
-Given only a handful of defect-free reference images, decide whether a test image
-is anomalous (image level) and localise the defect (pixel level). Every method runs
-through one shared protocol so that classical baselines, AnomalyDINO and AnomalyCLIP
-are compared with identical data splits, resolution, thresholds and metric code.
+## Completed experiments
 
-> Report: *arXiv link TBD* · Demo video: *TBD*
+The [2026-11-04 six-category results](experiments/visa6_2026-11-04/README.md)
+include all **306 completed configurations**, 48,960 image predictions,
+per-category tables, seed statistics, independent uncached timings and five
+reviewed difficult examples. See the [change notes](docs/changes_2026-11-04_zh.md)
+for the protocol and implementation changes.
 
-## Repository layout
-
-```
-fsad/
-  data.py               MVTec-layout loader, k-shot reference / validation sampling
-  metrics.py            image AUROC/AP/F1, pixel AUROC/AP, AUPRO (FPR <= 0.3), operating point
-  viz.py                heatmap overlays, thresholded masks, 4-panel figures
-  utils.py              device selection, timing, peak-memory tracking
-  methods/
-    template_diff.py    Part 1a  registration (ECC / ORB+RANSAC) + colour/SSIM difference
-    autoencoder.py      Part 1b  convolutional autoencoder (L1 + SSIM reconstruction error)
-    anomalydino.py      Part 2a  AnomalyDINO re-implementation (DINOv2 patch kNN)
-    anomalyclip.py      Part 2b  wrapper around the official AnomalyCLIP code (zero-shot)
-scripts/
-  run.py                run a method over categories x shots x seeds
-  aggregate.py          tables (mean ± std over seeds) + few-shot curves + efficiency
-  failure_cases.py      export FP / FN panels and a CSV for cause labelling
-  make_synthetic.py     tiny synthetic dataset for smoke tests (no download)
-  prepare_visa.py       convert VisA to the MVTec layout (official 1cls split)
-  setup_anomalyclip.sh  clone official AnomalyCLIP
-  run_official_anomalydino.sh  run the official AnomalyDINO code for the reproduction table
-  run_official_anomalyclip.py  run the official AnomalyCLIP test.py (CPU/MPS-compatible patches)
-demo/app.py             Gradio demo: image -> score, OK/NG, heatmap
-configs/categories.yaml category presets (course subset, MVTec, VisA)
-tests/test_metrics.py   AUPRO checked against a brute-force implementation
-```
-
-## Setup
+Official AnomalyDINO reaches **96.62 +/- 0.69% image AUROC** and
+**98.22 +/- 0.03% pixel AUROC** at 8-shot. Reference-bank foreground filtering
+reduces the bank by 62.22% on average and lowers measured 4-shot latency from
+164.27 to 103.09 ms/image, while mean image AUROC drops by 0.6554 percentage
+points. The negative accuracy result and actual demo false negative are retained.
 
 ```bash
-conda create -n fsad python=3.11 -y && conda activate fsad
-# RTX 4060 laptop: install the CUDA build of torch from https://pytorch.org first
+# Verify all exported file hashes and recompute 306 image AUROCs; no GPU/data required.
+python scripts/verify_published_results.py
+```
+
+## Required comparison
+
+1. Template difference: closest reference by thumbnail distance, RGB/SSIM map.
+2. Official AnomalyDINO: frozen DINOv2 ViT-S/14, shorter edge 448, agnostic
+   preprocessing, eight reference rotations, PCA test foreground mask, exact
+   normalized-L2 FAISS nearest neighbor search on CPU.
+3. Improvement: apply the same PCA foreground mask to reference features as well
+   as test features. This tests whether background patches contaminate the
+   normal memory bank. Keep negative results and explain failure modes.
+
+The foreground-bank study uses the upstream-supported `mask_ref_images` option;
+it is a controlled background-suppression experiment, not a claim of a new PCA
+masking algorithm. Its setting was fixed before the revised test runs.
+
+The official experiment calls the actual upstream
+`src.detection.run_anomaly_detection` from the pinned official source, unchanged.
+The adapter only handles offline model loading, repeatable PCA RNG, frozen
+feature caching, calibration and the shared evaluation protocol. The upstream
+source hashes are checked by `scripts/audit_revised.py`.
+
+Official source: [AnomalyDINO](https://github.com/dammsi/AnomalyDINO),
+commit `b9d1c2648e3a5247437d4d953d907a8f3d994457`.
+[DINOv2](https://github.com/facebookresearch/dinov2) supplies the pretrained backbone.
+The optional [AnomalyCLIP](https://github.com/zqhang/AnomalyCLIP) uses released
+MVTec-trained prompts for evaluation on VisA, without prompt training on VisA.
+
+## Exact protocol
+
+- Preserve VisA's official `split_csv/1cls.csv` train/test split and use every
+  test image and its mask, including normal test images with zero masks.
+- In each category reserve the **first 20 sorted normal training files** for
+  calibration. They never enter any memory bank or fit a model.
+- Remove these 20 files, then follow official reference sampling:
+  `sorted_remaining[seed * k : (seed + 1) * k]`, for k = 1/2/4/8 and seeds 0/1/2.
+  Baseline, official, local reproduction and improvement use identical references.
+  Reference names and calibration names are saved in every `metrics.json`.
+- OK/NG threshold is the 95th percentile of the 20 normal calibration scores.
+  The pixel visualization threshold uses their 99th percentile. These are nominal
+  calibration targets, not guarantees on future false-positive rates.
+- Main methods use the same bicubic 448 px shorter-edge resize and crop to a
+  multiple of 14. Template difference uses RGB values; DINO uses ImageNet
+  normalization. Shared pixel evaluation maps/masks are 256 x 256, with bilinear
+  anomaly-map and nearest-neighbor mask interpolation.
+- Required metrics: image AUROC and pixel AUROC, per category and unweighted
+  category mean. For every shot report mean and sample standard deviation across
+  seeds 0/1/2. Raw scores are not normalized separately per test image.
+- Optional pixel AP/AUPRO can be enabled with `--extra-metrics`; AUPRO uses FPR 0.30.
+- Feature caches accelerate the experiment matrix. **Use the separate uncached
+  benchmark for inference time and peak GPU memory**, not cached run timing.
+  The uncached benchmark uses 8 CPU threads for exact FAISS search, 2 warmups
+  and 10 predecoded images per category. GPU memory is the PyTorch allocator peak.
+
+## Environment
+
+Python >= 3.10 is required. Install a CUDA build of torch/torchvision appropriate
+for the machine, then install the remaining dependencies:
+
+```bash
+conda create -n fsad python=3.11 -y
+conda activate fsad
 pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
-Apple Silicon works through MPS (`--device mps`, picked automatically). DINOv2 weights
-are fetched by `torch.hub` on first use (~85 MB for ViT-S/14).
-
-## Data
-
-| Dataset | Use | Layout |
-|---|---|---|
-| [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) | mandatory, course subset (≥5 objects + ≥5 textures) | already MVTec layout → `data/mvtec_anomaly_detection` |
-| [VisA](https://github.com/amazon-science/spot-diff) | cross-dataset test | `python scripts/prepare_visa.py --visa-root data/VisA_20220922 --out data/visa` |
-| Wild inspection set | mandatory, self-captured | see below → `data/wild` |
-
-Wild set (one everyday object, controlled + shifted conditions, ≥3 artificial defect
-types). Use the same layout, one category per capture condition, e.g.
-
-```
-data/wild/mug_controlled/train/good/*.jpg
-data/wild/mug_controlled/test/good/*.jpg
-data/wild/mug_controlled/test/{scratch,sticker,chip}/*.jpg
-data/wild/mug_controlled/ground_truth/{scratch,sticker,chip}/<stem>_mask.png
-data/wild/mug_shifted/...        (different lighting / viewpoint / background)
-```
-
-Run with `--dataset custom`. Masks can be drawn with any labelling tool (e.g. CVAT, LabelMe → PNG).
-
-## Evaluation protocol
-
-* **References**: `k ∈ {1, 2, 4, 8}` images drawn from `train/good` with seeds `{0, 1, 2}`.
-* **Thresholds**: chosen only on `n_val = 10` *other* normal training images
-  (image threshold at 5% FPR, pixel threshold at 1% FPR). Test labels are never used.
-* **Metrics**: image AUROC / AP / F1-max; pixel AUROC / AP; AUPRO integrated to FPR 0.3
-  with 8-connected regions; test FPR / FNR at the selected operating point.
-  Maps and masks are resized to 256×256 by default (`--eval-size 0` = original size).
-* **Efficiency**: feature-extraction and scoring time per image, fit time, peak
-  accelerator memory (CUDA allocator peak; sampled on MPS), memory-bank size.
-  Features of an image are cached across shots/seeds within a category, so
-  `extract_ms` is measured on cache misses only.
-
-## Usage
+The published run used **WSL2 Debian 13.5 / Python 3.11.15 / RTX 4060 Laptop
+8GB**, torch 2.12.1+cu130 and torchvision 0.27.1+cu130. The complete version
+snapshot is in the experiment evidence directory. Use your own activated environment:
 
 ```bash
-# 0. Smoke test without any download
-python scripts/make_synthetic.py --out data/synthetic
-python scripts/run.py --data-root data/synthetic --dataset custom --categories all \
-    --method anomalydino --shots 1 4 --seeds 0 --n-val 5 --out results_smoke
-
-# Part 1: classical baselines
-python scripts/run.py --data-root data/mvtec_anomaly_detection --method template_diff \
-    --shots 1 2 4 8 --opt align=ecc motion=affine
-python scripts/run.py --data-root data/mvtec_anomaly_detection --method autoencoder \
-    --shots -1 8 --seeds 0 --opt steps=2000     # -1 = all normal training images
-
-# Part 2: AnomalyDINO (few-shot) and AnomalyCLIP (zero-shot)
-python scripts/run.py --data-root data/mvtec_anomaly_detection --method anomalydino \
-    --shots 1 2 4 8 --seeds 0 1 2 --save-maps --save-panels 2
-bash scripts/setup_anomalyclip.sh      # + pip install torchvision ftfy regex thop tabulate scikit-image
-python scripts/run.py --data-root data/mvtec_anomaly_detection --method anomalyclip   # VisA-trained prompts
-bash scripts/run_official_anomalydino.sh data/mvtec_anomaly_detection   # official numbers
-python scripts/run_official_anomalyclip.py --data-root data/mvtec_anomaly_detection --categories bottle screw
-
-# Part 3 hooks (examples): ablate one factor at a time, give each run a --tag
-python scripts/run.py ... --method anomalydino --opt masking=false --tag nomask
-python scripts/run.py ... --method anomalydino --opt "layers=[8,11]" --tag layers_8_11
-python scripts/run.py ... --method anomalydino --opt resolution=672 --tag res672
-
-# Cross-dataset
-python scripts/run.py --data-root data/visa --dataset visa --categories visa_all --method anomalydino
-
-# Tables, curves, failure cases, demo
-python scripts/aggregate.py --results results
-python scripts/failure_cases.py --runs results/mvtec/anomalydino/*/shot4_seed0 --top 3
-python demo/app.py --data-root data/mvtec_anomaly_detection --dataset mvtec
+conda activate fsad
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
 ```
 
-`--categories` accepts names, a preset from `configs/categories.yaml`
-(default `course_subset`) or `all`. Method options are passed as `--opt key=value`
-(YAML-parsed). Existing runs are skipped unless `--overwrite` is given.
+## Data and model setup
 
-## Methods and default settings
+Expected raw and converted VisA layout (the commands below use `data/visa`):
 
-| Method | Key settings |
-|---|---|
-| Template difference | 256 px, ECC affine alignment to the 3 nearest templates (thumbnail L2), 0.5·\|ΔRGB\| + 0.5·(1−SSIM), pixel-wise min over templates, Gaussian σ = 4 px @1024 |
-| Autoencoder | 256 px, 5-level conv AE (latent 128×8×8), L1 + SSIM loss, 2000 steps, shift/brightness augmentation |
-| AnomalyDINO | DINOv2 ViT-S/14, shorter edge 448, `agnostic` preprocessing (8 rotations of references; PCA background masking for capsule, hazelnut, pill, screw, toothbrush), 1-NN cosine distance, score = mean of top 1% patches, σ = 4 |
-| AnomalyCLIP | official ViT-L/14@336px, 518 px, layers 6/12/18/24, DPAM 20, VisA-trained prompts for MVTec |
+```text
+data/VisA_20220922/
+data/visa/<category>/train/good/
+data/visa/<category>/test/{good,anomaly}/
+data/visa/<category>/ground_truth/anomaly/*_mask.png
+```
 
-## Status
+For another machine, obtain [VisA](https://github.com/amazon-science/spot-diff),
+extract the official archive and convert using its 1cls split:
 
-- [x] Shared protocol, metrics (AUPRO verified by `tests/test_metrics.py`), visualisation
-- [x] Template difference, autoencoder, AnomalyDINO — smoke-tested on synthetic data (Apple M4 / MPS)
-- [x] AnomalyCLIP wrapper — matches the official `test.py` on MVTec bottle / screw
-      (image AUROC identical; AUPRO differs by < 1.5 pts because of 256 vs 518 px evaluation)
-- [ ] MVTec AD course subset, official AnomalyDINO reproduction, VisA, wild set
-- [ ] Part 3 direction(s), ablations, failure-case taxonomy, demo video, report
+```bash
+python scripts/prepare_visa.py --visa-root data/VisA_20220922 --out data/visa
+git clone https://github.com/dammsi/AnomalyDINO.git third_party/AnomalyDINO
+git -C third_party/AnomalyDINO checkout b9d1c2648e3a5247437d4d953d907a8f3d994457
+printf '%s\n' b9d1c2648e3a5247437d4d953d907a8f3d994457 > third_party/AnomalyDINO/SOURCE_COMMIT
+```
 
-## References
+DINOv2 uses `~/.cache/torch/hub/facebookresearch_dinov2_main` and
+`~/.cache/torch/hub/checkpoints/dinov2_vits14_pretrain.pth`. The local cache is used
+without querying GitHub when present. Optional AnomalyCLIP needs its repository,
+`~/.cache/clip/ViT-L-14-336px.pt`, and
+`checkpoints/9_12_4_multiscale_visa/epoch_15.pth` for VisA.
 
-MVTec AD (Bergmann et al., CVPR 2019) · PaDiM (Defard et al., ICPRW 2021) ·
-PatchCore (Roth et al., CVPR 2022) · DRAEM (Zavrtanik et al., ICCV 2021) ·
-CutPaste (Li et al., CVPR 2021) · DINOv2 (Oquab et al., TMLR 2024) ·
-AnomalyCLIP (Zhou et al., ICLR 2024) · AnomalyDINO (Damm et al., WACV 2025) ·
-EfficientAD (Batzner et al., WACV 2024) · MVTec AD 2 (Heckler-Kram et al., IJCV 2026) ·
-VisA (Zou et al., ECCV 2022) · Segment Anything (Kirillov et al., ICCV 2023).
-Official code: [AnomalyDINO](https://github.com/dammsi/AnomalyDINO),
-[AnomalyCLIP](https://github.com/zqhang/AnomalyCLIP), [DINOv2](https://github.com/facebookresearch/dinov2).
+## Run everything
+
+```bash
+python tests/test_metrics.py
+python tests/test_protocol.py
+python tests/test_official_details.py
+python scripts/audit_revised.py --resources . --data-only
+
+# 216 required configurations; --required-only omits optional extensions.
+# Default also runs 72 local DINO reproductions, 12 AE fits, 6 CLIP evaluations:
+# 306 configurations total, all re-evaluated under the new data protocol.
+python scripts/run_revised.py --data-root data/visa
+
+python scripts/aggregate.py --results results_revised
+python scripts/benchmark_revised.py --data-root data/visa
+python scripts/audit_revised.py --resources .
+python scripts/analyze_revised.py
+
+# After a full audit, export portable evidence for Git and verify the export.
+python scripts/export_results.py
+python scripts/verify_published_results.py
+```
+
+When running only the required matrix, also pass `--required-only` to
+`benchmark_revised.py` and `audit_revised.py`.
+
+Completed compatible runs are skipped. Use `scripts/run.py --overwrite` only for
+intentional re-evaluation. Logs and per-stage status are in `results_revised/`.
+Each completed run contains metrics, precise scores, maps and qualitative panels.
+The full-shot autoencoder's training count is explicitly saved separately from
+few-shot comparisons; AE uses 256px and CLIP uses 518px as optional extensions.
+
+One category/shot can be run independently:
+
+```bash
+python scripts/run.py --data-root data/visa \
+  --method official_anomalydino --categories candle --shots 1 --seeds 0 \
+  --device cuda --save-maps --save-panels 1
+python scripts/run.py --data-root data/visa \
+  --method official_anomalydino --tag foreground_bank \
+  --opt mask_ref_images=true --device cuda --save-maps --save-panels 1
+```
+
+## Demo and outputs
+
+```bash
+python demo/app.py --data-root data/visa --device cuda
+```
+
+Open the printed local URL (default port 7860), select a category and method, and
+upload a product image. The demo shows anomaly score, OK/NG, heatmap and predicted
+mask. Dataset calibration follows the same fixed 20-file protocol. Custom upload
+calibration is a separate leave-one-out demo mode, not the reported benchmark.
+
+`results_revised/summary/` contains per-category tables, macro mean/std tables,
+few-shot curves, paired improvement deltas and uncached efficiency results.
+`results_revised/difficult_examples/` contains five measured FP/FN examples with
+template/official/improved comparisons; causes must be inspected visually.
+`results_revised/anomaly_demo.zip` packages runnable demo code and representative
+outputs; pretrained weights and datasets are external dependencies.
+
+Datasets, model weights and full anomaly maps are generated or downloaded locally;
+the versioned experiment evidence contains their metrics and representative outputs.

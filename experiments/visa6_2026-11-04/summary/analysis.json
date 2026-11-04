@@ -1,0 +1,91 @@
+{
+  "paired_runs": 72,
+  "improvement": "PCA foreground filtering of reference memory bank",
+  "selection_policy": "Chosen before new test evaluation; no test-based hyperparameter search",
+  "delta_image_auroc_pp": -0.6553703703703699,
+  "delta_pixel_auroc_pp": -0.09013564249354647,
+  "mean_bank_reduction_percent": 62.2233345709565,
+  "image_improved_runs": 12,
+  "image_worse_runs": 58,
+  "reimplementation_max_abs_image_auroc_delta_pp": 0.0,
+  "reimplementation_max_abs_pixel_auroc_delta_pp": 2.756805639325677e-06,
+  "difficult_examples": [
+    {
+      "path": "pipe_fryum/test/anomaly/027.JPG",
+      "defect_type": "anomaly",
+      "label": "1",
+      "score": "0.16195199570872568",
+      "pred": "0",
+      "category": "pipe_fryum",
+      "kind": "FN",
+      "threshold": "0.22305845415050338",
+      "relative_margin": "0.2739481840062766",
+      "panel": "01_pipe_fryum_FN_027.jpg",
+      "notes": "Visual observation: lower-right boundary chip is near a DINO hotspot, but the image score remains below the normal-only threshold. Localization and image-level rejection differ; reference masking does not resolve this."
+    },
+    {
+      "path": "cashew/test/anomaly/075.JPG",
+      "defect_type": "anomaly",
+      "label": "1",
+      "score": "0.13257912769913674",
+      "pred": "0",
+      "category": "cashew",
+      "kind": "FN",
+      "threshold": "0.18179906271398066",
+      "relative_margin": "0.2707381120676087",
+      "panel": "02_cashew_FN_075.jpg",
+      "notes": "Visual hypothesis: tiny low-contrast surface marks are smaller than the coarse patch representation; stronger responses occur on other normal surface regions. Both DINO variants show similar maps."
+    },
+    {
+      "path": "candle/test/anomaly/033.JPG",
+      "defect_type": "anomaly",
+      "label": "1",
+      "score": "0.13532057404518127",
+      "pred": "0",
+      "category": "candle",
+      "kind": "FN",
+      "threshold": "0.17716275412927976",
+      "relative_margin": "0.2361793272504969",
+      "panel": "03_candle_FN_033.jpg",
+      "notes": "Visual observation: the thin central marked region is weak while normal candle edges and other surface regions respond more strongly. Foreground-bank filtering adds no finer spatial detail."
+    },
+    {
+      "path": "capsules/test/anomaly/040.JPG",
+      "defect_type": "anomaly",
+      "label": "1",
+      "score": "0.139360378185908",
+      "pred": "0",
+      "category": "capsules",
+      "kind": "FN",
+      "threshold": "0.17376365234454474",
+      "relative_margin": "0.19798889868187577",
+      "panel": "04_capsules_FN_040.jpg",
+      "notes": "Visual observation: the small marked spot among many reflective capsules is partly localized, but other capsules also produce hotspots and the image score remains below threshold."
+    },
+    {
+      "path": "fryum/test/anomaly/031.JPG",
+      "defect_type": "anomaly",
+      "label": "1",
+      "score": "0.11187867919603983",
+      "pred": "0",
+      "category": "fryum",
+      "kind": "FN",
+      "threshold": "0.13725908041000368",
+      "relative_margin": "0.1849087225278691",
+      "panel": "05_fryum_FN_031.jpg",
+      "notes": "Visual hypothesis: the small marked defect near an inner edge competes with stronger rim and hole-pattern responses. Foreground filtering does not fix the fine-scale ambiguity."
+    }
+  ],
+  "visual_review": "All five comparison panels inspected; error labels are measured and causal explanations are hypotheses.",
+  "optional_ae_observation": "Inspected cashew anomaly_000: reconstruction error is dominated by textured background rather than the marked foreground defects, consistent with poor pixel AUROC.",
+  "uncached_inference_ms": {
+    "template_diff": 18.472909933310195,
+    "official_anomalydino": 164.26737006667432,
+    "official_anomalydino_foreground_bank": 103.09437830001116,
+    "anomalydino": 81.80124516666183,
+    "anomalyclip": 344.53774285000236,
+    "autoencoder": 9.07577425002728
+  },
+  "uncached_runtime_reduction_percent": 37.23989234248635,
+  "demo_observation": "The first sorted anomalous candle input was classified OK. This is a real false negative; the smoke test validates the working API/output contract, not successful defect detection."
+}
