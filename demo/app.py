@@ -6,7 +6,11 @@ official AnomalyDINO rule, and the OK/NG threshold is the 95th percentile of the
 image scores of the first 20 sorted train/good images (calibration only, never
 references). With uploads, the threshold comes from leave-one-out scoring of the uploads.
 
+Methods: the Part 3 model (AnomalyDINO with 448+672 multi-resolution fusion, default),
+AnomalyDINO with the official settings (448) and the Part 1 template difference.
+
   python demo/app.py --data-root data/VisA_pytorch/1cls
+  python demo/app.py --data-root data/VisA_pytorch/1cls --hub-repo ~/.cache/torch/hub/facebookresearch_dinov2_main
 """
 import argparse
 import sys
@@ -23,12 +27,32 @@ from fsad.metrics import threshold_at_fpr  # noqa: E402
 from fsad.viz import binarize, colorize, draw_contours, overlay  # noqa: E402
 
 ARGS = None
-DEMO_METHODS = ["anomalydino", "template_diff"]
+# label -> (method, options); the same presets as the reported experiments
+DEMO_METHODS = {
+    "Part 3: AnomalyDINO + 448/672 fusion": ("anomalydino", {"resolutions": [448, 672]}),
+    "Part 2: AnomalyDINO (official settings, 448)": ("anomalydino", {}),
+    "Part 1: template difference (ECC)": ("template_diff", {}),
+}
+DEFAULT_METHOD = next(iter(DEMO_METHODS))
 
 
-@lru_cache(maxsize=2)
-def get_method(name: str):
-    return build_method(name, device=ARGS.device)
+@lru_cache(maxsize=len(DEMO_METHODS))
+def get_method(label: str):
+    name, opts = DEMO_METHODS[label]
+    opts = dict(opts)
+    if name == "anomalydino" and ARGS.hub_repo:
+        opts["hub_repo"] = str(Path(ARGS.hub_repo).expanduser())
+    return build_method(name, device=ARGS.device, **opts)
+
+
+def random_test_image(category):
+    """Picks a random test image of the category (for live demos); shows its ground truth."""
+    if not ARGS.data_root or not category:
+        raise gr.Error("Start the demo with --data-root and choose a category.")
+    _, test = load_category(ARGS.data_root, category)
+    s = test[np.random.default_rng().integers(len(test))]
+    truth = "defect" if s.label else "normal"
+    return load_image(s.path), f"Ground truth of `{Path(s.path).name}`: **{truth}** ({s.defect_type})"
 
 
 def calibrate(method, refs, normals, category, dataset):
@@ -77,6 +101,7 @@ def analyze(test_image, method_name, source, category, shots, seed, uploads, per
     decision = "NG (anomalous)" if score > img_thr else "OK (normal)"
     summary = (f"### {decision}\n\n| | value |\n|---|---|\n| anomaly score | {score:.4f} |\n"
                f"| image threshold | {img_thr:.4f} |\n| method | {method_name} |\n"
+               f"| references | {int(shots) if source == 'Dataset category' else 'uploads'} |\n"
                f"| calibration normals | {len(val_scores)} |\n"
                f"| threshold rule | {'manual' if manual_thr and manual_thr > 0 else f'{percentile:g}th percentile'} |")
     return summary, overlay(test_image[..., :3], amap, vmin, vmax), colorize(amap, vmin, vmax), \
@@ -91,7 +116,10 @@ def build_ui():
         with gr.Row():
             with gr.Column(scale=1):
                 test_image = gr.Image(label="Test image", type="numpy")
-                method = gr.Dropdown(DEMO_METHODS, value="anomalydino", label="Method")
+                with gr.Row():
+                    pick = gr.Button("Random test image of the category")
+                truth = gr.Markdown()
+                method = gr.Dropdown(list(DEMO_METHODS), value=DEFAULT_METHOD, label="Method")
                 source = gr.Radio(["Dataset category", "Upload references"],
                                   value="Dataset category" if categories else "Upload references",
                                   label="Normal references")
@@ -109,6 +137,7 @@ def build_ui():
                     over = gr.Image(label="Heatmap overlay")
                     heat = gr.Image(label="Anomaly map")
                     mask = gr.Image(label="Predicted defect region")
+        pick.click(random_test_image, [category], [test_image, truth])
         run.click(analyze, [test_image, method, source, category, shots, seed, uploads, percentile, manual_thr],
                   [summary, over, heat, mask])
     return demo
@@ -119,6 +148,7 @@ if __name__ == "__main__":
     ap.add_argument("--data-root", default=None)
     ap.add_argument("--dataset", default="visa")
     ap.add_argument("--device", default="auto")
+    ap.add_argument("--hub-repo", default=None, help="local DINOv2 torch.hub directory (offline use)")
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--share", action="store_true")
     ARGS = ap.parse_args()

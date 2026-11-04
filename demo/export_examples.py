@@ -50,7 +50,7 @@ def pick(rows, thr, per_category, rng):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", default="results/visa")
-    ap.add_argument("--method", default="anomalydino", help="method directory (with tag)")
+    ap.add_argument("--method", default="anomalydino_A_res448_672", help="method directory (with tag); default: Part 3 model")
     ap.add_argument("--categories", nargs="+", default=["course_subset"])
     ap.add_argument("--shots", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
