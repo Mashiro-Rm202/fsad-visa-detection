@@ -28,10 +28,20 @@
 - 官方代码的计时包括特征提取、掩码和 kNN，但没有记录显存。我们的 `infer_ms` 是各阶段耗时之和，命中特征缓存时按第一次实测的提取时间计入。
 - 官方评测在原图分辨率下计算，我们默认 256×256。报告里的公平对比表统一使用我们的评测代码；复现表使用官方评测代码。
 
+## 2026-11-04（续）：Part 3 候选和报告脚本
+
+- Part 3 的 A、B 两个方向都做成了 `--method anomalydino` 的开关，默认全部关闭（行为与官方一致）。默认路径修改后又和官方代码对比了一次，仍然逐位一致。
+  - A：`layers=[8,11]`（多层特征拼接，掩码固定用最后一层）、`resolutions=[448,672]`（每个分辨率各建一个 memory bank，热力图上采样后取平均或最大值融合）。
+  - B：`mask_source=reference`（PCA 用参考图拟合一次，极性也在参考图上确定，避免单张测试图的分解被缺陷或背景变化翻转）、`mask_threshold=otsu`、`mask_ref_images=true`、`mask_min_fg=0.1`（掩码保留的 patch 太少时视为失效，不做掩码）。
+- 官方代码补丁新增了每个类别的峰值显存记录（`peak_memory_seed=*.csv`），导入脚本会读取。
+- `aggregate.py` 新增 `reproduction.md` 和 `delta_vs_<baseline>.md`（成对差值，并核对参考图是否相同）。
+- 新增 `scripts/make_figures.py`（困难样例的多方法对比图，带放大）、`demo/export_examples.py`（Demo 代表性输出和打包）、`scripts/run_all.sh`（一键运行）。
+- 已知限制：导入的官方结果没有对校准图打分，所以没有 OK/NG 阈值。FP/FN 失败案例改用我们未改动的复现版导出（它和官方一致）。
+
 ## Part 3 候选（结合 VisA 特点）
 
-- **B 背景抑制**：VisA 的 capsules、fryum、pipe_fryum 背景和摆放变化较大。现有的 PCA 掩码只作用于测试图，可以试 `mask_ref_images=true`（对 memory bank 也做掩码），或者换成更好的前景分割（例如 SAM）。
-- **A 多尺度**：`--opt "layers=[8,11]"` 已经可以运行；candle、chewinggum 有不少细小缺陷，448 分辨率下 14 px 的 patch 偏粗，可以试多分辨率融合。
+- **B 背景抑制**（已实现为开关）：VisA 的 capsules、fryum、pipe_fryum 背景和摆放变化较大。如果参考图 PCA 仍然不够好，下一步可以换成 SAM 前景分割。
+- **A 多尺度**（已实现为开关）：candle、chewinggum 有不少细小缺陷，448 分辨率下 14 px 的 patch 偏粗。
 - **E memory bank 压缩**：8-shot × 8 个旋转后 memory bank 较大，可以做 coreset 或聚类，再报告精度、速度和显存的权衡。
 - **F 选择性预测**：只用 20 张校准图定阈值时，测试集 FPR 波动可能很大，可以作为这个方向的动机。
 

@@ -10,3 +10,4 @@ __pycache__/
 *.tar
 *.zip
 splits/visa_rule/
+anomaly_demo/

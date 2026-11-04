@@ -46,9 +46,14 @@ def read_timings(run_dir: Path, seed: int, category: str):
         rows = [r for r in csv.DictReader(f) if r["Object"] == category]
     if not rows:
         return {}
+    peak = float("nan")  # written by the patched official code (peak_memory_seed=<s>.csv)
+    peak_file = run_dir / f"peak_memory_seed={seed}.csv"
+    if peak_file.exists():
+        with open(peak_file) as f:
+            peak = next((float(r["Peak_GPU_MB"]) for r in csv.DictReader(f) if r["Object"] == category), peak)
     return {"fit_s": float(rows[0]["MemoryBank_Time"]),
             "infer_ms": 1000 * float(np.mean([float(r["Inference_Time"]) for r in rows])),
-            "peak_mem_mb": float("nan"), "device": "cuda (official code, faiss on CPU)",
+            "peak_mem_mb": peak, "device": "cuda (official code, faiss on CPU)",
             "note": "official timer: feature extraction + masking + kNN per test image"}
 
 

@@ -23,22 +23,26 @@ fsad/
   utils.py              device selection, timing, peak-memory tracking
   methods/
     template_diff.py    Part 1   closest-template difference (ECC / ORB alignment, |dRGB| + SSIM, morphology)
-    anomalydino.py      Part 2/3 AnomalyDINO re-implementation (matches the official code, see below)
+    anomalydino.py      Part 2/3 AnomalyDINO re-implementation (matches the official code) + Part 3 switches
     anomalyclip.py      optional zero-shot AnomalyCLIP wrapper (official code + MVTec-trained prompts)
     autoencoder.py      optional convolutional autoencoder
 scripts/
+  run_all.sh            every experiment in order (official, baseline, ours, Part 3 candidates, tables, figures)
   prepare_visa.py       offline equivalent of spot-diff's prepare_data.py --split-type 1cls
   run_official_anomalydino.sh   required reproduction with the official code (pinned + patched)
   patches/anomalydino_visa_course.patch  six categories, calibration exclusion, reference lists
   import_official_anomalydino.py  evaluate the official outputs with our metric code
   make_splits.py        write calibration / reference lists from the rule (to check the official ones)
   run.py                run one of our methods over categories x shots x seeds
-  aggregate.py          per-category + six-category-mean tables (mean ± std over seeds), curves, efficiency
+  aggregate.py          per-category + six-category-mean tables (mean ± std over seeds), curves, efficiency,
+                        reproduction table, paired differences of every variant to official AnomalyDINO
   failure_cases.py      FP / FN panels and a CSV for picking and explaining difficult examples
+  make_figures.py       difficult examples: input / mask / every method's heatmap, full image + zoom
   make_synthetic.py     tiny synthetic dataset for smoke tests (no download)
   setup_anomalyclip.sh, run_official_anomalyclip.py   optional AnomalyCLIP
 splits/visa/            calibration + reference file names written by the official run (commit them)
 demo/app.py             Gradio demo: image -> score, OK/NG, heatmap
+demo/export_examples.py representative demo outputs (+ video) -> anomaly_demo.zip
 configs/categories.yaml course_subset = the six VisA categories
 tests/                  AUPRO vs. brute force; calibration / reference protocol
 ```
@@ -105,6 +109,14 @@ fair comparison table). On a test run the two agree exactly when `--eval-size 0`
 
 ## Usage
 
+Everything below in one command (restartable; existing runs are skipped):
+
+```bash
+bash scripts/run_all.sh data/VisA_pytorch/1cls
+```
+
+Step by step:
+
 ```bash
 # 0. Smoke test without any download
 python scripts/make_synthetic.py --out data/synthetic
@@ -125,8 +137,8 @@ python scripts/run.py --data-root data/VisA_pytorch/1cls --method template_diff 
 # 3. Our AnomalyDINO (unchanged = official) and Part 3 variants, same references
 python scripts/run.py --data-root data/VisA_pytorch/1cls --method anomalydino \
     --refs-from splits/visa --save-maps --save-panels 2
-python scripts/run.py ... --method anomalydino --opt "layers=[8,11]" --tag layers_8_11   # example
-python scripts/run.py ... --method anomalydino --opt mask_ref_images=true --tag maskref  # example
+python scripts/run.py ... --method anomalydino --tag A_res448_672 --opt "resolutions=[448,672]"
+python scripts/run.py ... --method anomalydino --tag B_refpca --opt mask_source=reference
 
 # Optional: AnomalyCLIP (zero-shot, MVTec-trained prompts), autoencoder
 bash scripts/setup_anomalyclip.sh
@@ -136,8 +148,14 @@ python scripts/run.py --data-root data/VisA_pytorch/1cls --method autoencoder --
 # Tables, curves, difficult examples, demo
 python scripts/aggregate.py --results results
 python scripts/failure_cases.py --runs results/visa/anomalydino/*/shot4_seed0 --top 3
+python scripts/make_figures.py --methods template_diff anomalydino_official anomalydino_B_refpca --shots 4 --seed 0
 python demo/app.py --data-root data/VisA_pytorch/1cls
+python demo/export_examples.py --method anomalydino --shots 4 --video demo.mp4 --zip anomaly_demo.zip
 ```
+
+Main outputs in `results/summary/`: `main_image_auroc.md`, `main_pixel_auroc.md` (per category +
+six-category mean, mean ± std over seeds), `reproduction.md`, `delta_vs_anomalydino_official.md`
+(paired differences on identical references), `efficiency.md`, `fewshot_*.png`.
 
 `--categories` accepts names, a preset from `configs/categories.yaml` (default
 `course_subset`) or `all`. Method options are passed as `--opt key=value`
@@ -158,13 +176,28 @@ Our AnomalyDINO re-implementation was checked against the patched official code 
 synthetic VisA-layout dataset with an identical (random-weight) backbone: image and
 pixel AUROC agree exactly for every shot / seed, with masking and rotation on or off.
 
+### Part 3 candidates (switches of `--method anomalydino`, all off by default)
+
+Only one direction goes into the report; the other is kept as a negative/ablation result.
+Settings are fixed in advance (no tuning on test labels); every variant uses the official references.
+
+| Direction | Switch (`--opt`) | Idea |
+|---|---|---|
+| A multi-scale | `layers=[8,11]` | concatenate normalised tokens of an intermediate and the last block (finer, less semantic features) |
+| A multi-scale | `resolutions=[448,672]` (`ms_fuse=mean\|max`) | one memory bank per resolution, fuse the upsampled distance maps: smaller defects cover more patches at 672 |
+| B background | `mask_source=reference` (`mask_threshold=otsu`) | fit the foreground PCA once on the references instead of on every image, so a defect or background change cannot flip the mask of one test image |
+| B background | `mask_ref_images=true` | drop background patches from the memory bank too |
+| B background | `mask_min_fg=0.1` | treat a mask that keeps < 10% of the patches as a masking failure and do not mask |
+| (ablation) | `masking=false` | how much the PCA masking contributes on VisA |
+
 ## Status
 
 - [x] VisA protocol: calibration split, official reference rule, split files, shared evaluation
 - [x] Official AnomalyDINO pinned + patched; import into our metric code (smoke-tested on CPU)
 - [x] Template difference, AnomalyDINO, demo — smoke-tested on synthetic data
-- [ ] Real VisA runs: official AnomalyDINO, template difference, efficiency on the RTX 4060
-- [ ] Part 3 improvement + controlled ablations, five difficult examples, demo video, report
+- [x] Part 3 candidates A and B, reproduction / paired-difference tables, figure and demo export scripts
+- [ ] Real VisA runs (`scripts/run_all.sh`) on the RTX 4060
+- [ ] Choose the Part 3 direction from the failure analysis, five difficult examples, demo video, report
 
 ## References
 

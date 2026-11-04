@@ -88,6 +88,12 @@ class StageTimer:
         """Records a duration measured earlier (e.g. replayed for a cached feature)."""
         self.records[stage].append(seconds)
 
+    def merge_last(self, stage: str, n: int) -> None:
+        """Replaces the last n records of a stage by their sum (one record per image)."""
+        if n > 1:
+            records = self.records[stage]
+            records[-n:] = [sum(records[-n:])]
+
     def last(self, stage: str) -> float:
         return self.records[stage][-1]
 

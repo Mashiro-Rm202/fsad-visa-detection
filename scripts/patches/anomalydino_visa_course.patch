@@ -1,8 +1,16 @@
 diff --git a/run_anomalydino.py b/run_anomalydino.py
-index 20a8b33..cc686af 100644
+index 20a8b33..572b162 100644
 --- a/run_anomalydino.py
 +++ b/run_anomalydino.py
-@@ -48,6 +48,8 @@ def parse_args():
+@@ -5,6 +5,7 @@ import yaml
+ from tqdm import trange
+ 
+ import csv
++import torch
+ 
+ from src.utils import get_dataset_info 
+ from src.detection import run_anomaly_detection
+@@ -48,6 +49,8 @@ def parse_args():
      parser.add_argument("--warmup_iters", type=int, default=25, help="Number of warmup iterations, relevant when benchmarking inference time.")
  
      parser.add_argument("--tag", help="Optional tag for the saving directory.")
@@ -11,7 +19,24 @@ index 20a8b33..cc686af 100644
  
      args = parser.parse_args()
      return args
-@@ -138,7 +140,9 @@ if __name__=="__main__":
+@@ -106,6 +109,7 @@ if __name__=="__main__":
+                 continue
+             else:
+                 measurements_file = results_dir + f"/measurements_seed={seed}.csv"
++                peak_memory_mb = {}  # AIAA3201: peak GPU memory per object (not recorded by the original code)
+                 with open(measurements_file, 'w', newline='') as file:
+                     writer = csv.writer(file)
+                     writer.writerow(["Object", "Sample", "Anomaly_Score", "MemoryBank_Time", "Inference_Time"])
+@@ -122,6 +126,8 @@ if __name__=="__main__":
+                             img_tensor, grid_size = model.prepare_image(f"{args.data_root}/{object_name}/train/good/{first_image}")
+                             features = model.extract_features(img_tensor)
+                                          
++                        if torch.cuda.is_available():
++                            torch.cuda.reset_peak_memory_stats()
+                         anomaly_scores, time_memorybank, time_inference = run_anomaly_detection(
+                                                                                 model,
+                                                                                 object_name,
+@@ -138,8 +144,13 @@ if __name__=="__main__":
                                                                                  rotation = rotation_default[object_name],
                                                                                  seed = seed,
                                                                                  save_patch_dists = args.eval_clf, # save patch distances for detection evaluation
@@ -20,8 +45,25 @@ index 20a8b33..cc686af 100644
 +                                                                                n_calib = args.n_calib,
 +                                                                                ref_list_dir = args.ref_list_dir)
                          
++                        if torch.cuda.is_available():
++                            peak_memory_mb[object_name] = torch.cuda.max_memory_allocated() / 2**20
++
                          # write anomaly scores and inference times to file
                          for counter, sample in enumerate(anomaly_scores.keys()):
+                             anomaly_score = anomaly_scores[sample]
+@@ -147,6 +158,12 @@ if __name__=="__main__":
+                             writer.writerow([object_name, sample, f"{anomaly_score:.5f}", f"{time_memorybank:.5f}", f"{inference_time:.5f}"])
+                         # print(f"Mean inference time ({object_name}): {sum(time_inference.values())/len(time_inference):.5f} s/sample")                        
+ 
++                with open(results_dir + f"/peak_memory_seed={seed}.csv", 'w', newline='') as file:
++                    writer = csv.writer(file)
++                    writer.writerow(["Object", "Peak_GPU_MB"])
++                    for object_name, mb in peak_memory_mb.items():
++                        writer.writerow([object_name, f"{mb:.1f}"])
++
+                 # read inference times from file
+                 with open(measurements_file, 'r') as file:
+                     reader = csv.reader(file)
 diff --git a/src/detection.py b/src/detection.py
 index 4989a10..7950a08 100644
 --- a/src/detection.py

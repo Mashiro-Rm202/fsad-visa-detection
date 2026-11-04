@@ -12,6 +12,13 @@ Outputs (in --out, default <results>/summary):
   per_category.csv / .md   long format, every metric
   efficiency.csv / .md     per-image inference time (feature extraction included),
                            fit time, peak GPU memory, memory-bank size
+  reproduction.csv / .md   official code + official evaluation vs. official code + our
+                           evaluation vs. our re-implementation (Part 2 reproduction)
+  delta_vs_<baseline>.csv / .md
+                           every other method minus the baseline (default: official
+                           AnomalyDINO), paired per category and seed on identical
+                           references; mean ± std over seeds of the six-category mean
+                           difference, and the number of categories that improve
   fewshot_<metric>.png     metric vs. number of shots, one line per method
 """
 import argparse
@@ -50,6 +57,11 @@ def load_rows(results_dir: Path) -> pd.DataFrame:
                "resolution": info.get("resolution", info.get("image_size", info.get("work_size_wh", ""))),
                "bank_mb": info.get("bank_mb")}
         row["resolution"] = str(row["resolution"])
+        row["refs"] = "|".join(sorted(Path(p).name for p in r.get("references", [])))
+        official = info.get("official_eval", {})  # only for the imported official AnomalyDINO runs
+        row["off_image_auroc"] = official.get("classification_AUROC")
+        row["off_pixel_auroc"] = official.get("seg_AUROC")
+        row["off_aupro"] = official.get("seg_AUPRO")
         row.update({k: r["metrics"].get(k) for k in METRICS})
         row.update({k: r["efficiency"].get(k) for k in EFFICIENCY})
         rows.append(row)
@@ -112,6 +124,58 @@ def main_table(df: pd.DataFrame, categories, metric: str) -> pd.DataFrame:
     return table
 
 
+def six_mean(df: pd.DataFrame, keys, metric: str) -> pd.Series:
+    """Category mean per seed, then "mean ± std" over seeds, indexed by `keys`."""
+    per_seed = df.groupby(keys + ["seed"])[metric].mean().reset_index()
+    g = per_seed.groupby(keys)[metric]
+    return pd.Series([fmt(m, s) for m, s in zip(g.mean(), g.std())], index=g.mean().index)
+
+
+def reproduction_table(df: pd.DataFrame, official: str, ours: str) -> pd.DataFrame:
+    off = df[df.method == official]
+    if off.empty or off["off_image_auroc"].isna().all():
+        return pd.DataFrame()
+    cols = {
+        "I-AUROC official code + official eval": (off, "off_image_auroc"),
+        "I-AUROC official code + our eval": (off, "image_auroc"),
+        "I-AUROC our re-impl + our eval": (df[df.method == ours], "image_auroc"),
+        "P-AUROC official code + official eval": (off, "off_pixel_auroc"),
+        "P-AUROC official code + our eval": (off, "pixel_auroc"),
+        "P-AUROC our re-impl + our eval": (df[df.method == ours], "pixel_auroc"),
+        "AUPRO official code + official eval": (off, "off_aupro"),
+    }
+    table = pd.DataFrame(index=sorted(off.shots.unique()))
+    for name, (sub, metric) in cols.items():
+        series = six_mean(sub, ["shots"], metric) if not sub.empty and sub[metric].notna().any() else pd.Series(dtype=object)
+        table[name] = [series.get(k, "–") for k in table.index]
+    return table.rename_axis("shots").reset_index()
+
+
+def delta_table(df: pd.DataFrame, baseline: str, categories) -> pd.DataFrame:
+    """Paired differences to the baseline on identical (category, shots, seed, references)."""
+    base = df[df.method == baseline].set_index(["dataset", "category", "shots", "seed"])
+    rows = []
+    for (dataset, method, shots), g in df[df.method != baseline].groupby(["dataset", "method", "shots"]):
+        g = g.set_index(["dataset", "category", "shots", "seed"])
+        common = g.index.intersection(base.index)
+        if len(common) == 0:
+            continue
+        same_refs = bool((g.loc[common, "refs"] == base.loc[common, "refs"]).all())
+        row = {"dataset": dataset, "method": method, "shots": shots, "pairs": len(common),
+               "same_references": same_refs}
+        for metric in MAIN_METRICS:
+            d = (g.loc[common, metric] - base.loc[common, metric]).rename("d").reset_index()
+            per_seed = d.groupby("seed")["d"].agg(["mean", "count"])
+            per_cat = d.groupby("category")["d"].mean()
+            row[f"Δ{metric}"] = fmt(per_seed["mean"].mean(), per_seed["mean"].std()) + \
+                ("" if per_seed["count"].min() == len(categories) else " *")
+            row[f"{metric} improved cats"] = f"{int((per_cat > 0).sum())}/{len(per_cat)}"
+        b_ms, m_ms = base.loc[common, "infer_ms"].mean(), g.loc[common, "infer_ms"].mean()
+        row["infer_ms (method / baseline)"] = f"{m_ms:.1f} / {b_ms:.1f}" if pd.notna(m_ms) and pd.notna(b_ms) else "–"
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def plot_curves(df: pd.DataFrame, out: Path, metric: str) -> None:
     per_seed = df.groupby(["dataset", "method", "shots", "seed"])[metric].mean().reset_index()
     stats = per_seed.groupby(["dataset", "method", "shots"])[metric].agg(["mean", "std"]).reset_index()
@@ -140,6 +204,9 @@ def main():
     ap.add_argument("--out", default=None, help="default: <results>/summary")
     ap.add_argument("--categories", nargs="+", default=["course_subset"],
                     help="categories averaged in the summary (preset, names, or 'all')")
+    ap.add_argument("--baseline", default="anomalydino_official",
+                    help="method that every other method is compared with in delta_vs_<baseline>")
+    ap.add_argument("--reimpl", default="anomalydino", help="our unchanged re-implementation")
     args = ap.parse_args()
     results = Path(args.results)
     out = Path(args.out) if args.out else results / "summary"
@@ -173,6 +240,18 @@ def main():
           "Per test image: infer_ms = all inference stages incl. feature extraction "
           "(cached features are charged their first measured extraction time); "
           "fit_s = memory-bank / model fit; peak_mem_mb = max CUDA allocator peak over runs")
+
+    repro = reproduction_table(df, args.baseline, args.reimpl)
+    if not repro.empty:
+        write(repro, out, "reproduction", "Part 2 reproduction: six-category mean, mean ± std over seeds (%). "
+              "Official eval runs at the original resolution, ours at --eval-size.")
+    baseline = args.baseline if (df.method == args.baseline).any() else args.reimpl
+    delta = delta_table(df, baseline, categories)
+    if not delta.empty:
+        write(delta, out, f"delta_vs_{baseline}",
+              f"Difference to {baseline} (percentage points), paired per category and seed; "
+              f"same_references must be True for a fair comparison (* = some categories missing)")
+        print(f"delta_vs_{baseline}.md:\n" + to_markdown(delta))
 
     for metric in ("image_auroc", "pixel_auroc", "aupro"):
         if metric in metrics:

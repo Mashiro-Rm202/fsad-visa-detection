@@ -28,55 +28,55 @@
   ```
   检查输出的 6 类训练图数量是否为 900、542、450、453、450、450。
 
-## 二、Part 2：官方 AnomalyDINO 复现（必做，最先跑）
+## 二、一键运行（4060）
 
-- [ ] 运行：
+代码已经全部写好，跑这一条就会按顺序完成所有实验（中断后可以重跑，已完成的部分会自动跳过）：
+
+```bash
+bash scripts/run_all.sh data/VisA_pytorch/1cls
+```
+
+依次执行：官方 AnomalyDINO（生成参考图列表）→ 核对参考图 → 模板差分 → 我们未改动的 AnomalyDINO → Part 3 的 A/B 候选（共 8 个变体）→ 汇总表 → 失败案例、对比图、Demo 输出。想顺带跑 AnomalyCLIP，就加上 `WITH_ANOMALYCLIP=1`。
+
+跑完后按顺序检查：
+
+- [ ] **参考图**：第 2 步应打印 `references identical`。然后把 `splits/visa/` 提交到仓库。
+- [ ] **复现**：看 `results/summary/reproduction.md`。
+  - “官方代码 + 官方评测”和“官方代码 + 我们的评测”的 Image AUROC 应该完全相同。
+  - “我们的复现”应该和官方几乎一致（GPU 浮点误差在 0.1 以内）。
+  - 如果差得多，先不要看 Part 3 的结果，把差异发给我排查。
+- [ ] **主表**：`main_image_auroc.md`、`main_pixel_auroc.md`。Mean 后面带 `*` 表示有类别缺失。
+- [ ] **效率**：`efficiency.md`。官方代码的峰值显存来自补丁新增的 `peak_memory_seed=*.csv`。
+
+## 三、确定 Part 3 方向
+
+要求是“先找到一个具体的失败模式，再给出一个有依据的改进”。建议按下面的顺序做，避免变成“在测试集上挑最好的变体”：
+
+- [ ] 先看官方结果的失败案例（`failure_analysis/anomalydino/`，以及 `figures/` 里的对比图），把错误归类，例如：
+  - 小缺陷被 14 px 的 patch 平均掉了 → 对应方向 A；
+  - PCA 掩码失效、背景或摆放变化导致误报 → 对应方向 B；
+  - `B_nomask` 和默认设置的差距可以说明掩码在 VisA 上有多重要。
+- [ ] 根据观察到的主要失败模式选定一个方向，写清楚理由。然后看 `delta_vs_anomalydino_official.md`。
+  - 这张表是同类别、同种子、同一组参考图下的成对差值；`same_references` 必须为 True。
+  - 表里还有“提升了几个类别”和推理耗时的对比。
+- [ ] 报告里放选定方向的主结果，以及它各个开关的消融。另一个方向可以作为补充或负结果，简短说明即可。
+- [ ] 如果没有提升：用对比图和失败案例解释原因（例如掩码修好了但缺陷本身太小）。要求明确允许这种结论。
+- [ ] 如果想调整某个变体的参数，只能依据校准图或训练图来判断，不能看测试集指标。
+
+## 四、报告素材
+
+- [ ] 困难样例：`figures/difficult_examples_shot4.png`（每个样例一行全图、一行放大）。对应的 CSV 里有 `explanation` 列，逐个填写错误原因。也可以用 `--images` 手动指定这 5 个样例。
+- [ ] Part 1 分析：在 `results/visa/template_diff/*/shot*_seed0/panels/` 和对比图里，找出由位姿、背景或光照变化导致的误报。
+- [ ] few-shot 曲线：`results/summary/fewshot_*.png`。
+- [ ] 流程图（手画）：模板差分、AnomalyDINO、Part 3 的改动。
+
+## 五、提交物
+
+- [ ] Demo：`python demo/app.py --data-root data/VisA_pytorch/1cls`，录屏，然后打包：
   ```bash
-  bash scripts/run_official_anomalydino.sh data/VisA_pytorch/1cls
+  python demo/export_examples.py --method anomalydino --shots 4 --video demo.mp4 --zip anomaly_demo.zip
   ```
-  脚本会自动 clone 官方仓库、固定到 `b9d1c26` 并打补丁，然后跑 6 类 × 1/2/4/8 shots × 3 个种子。参考图文件名写到 `splits/visa/`。
-- [ ] 检查参考图：`diff -r splits/visa splits/visa_rule` 应该没有任何输出。然后把 `splits/visa/` 提交到仓库。
-- [ ] 用我们的评测代码评测官方结果：
-  ```bash
-  python scripts/import_official_anomalydino.py --data-root data/VisA_pytorch/1cls --save-maps
-  ```
-  终端会把我们的 I-AUROC 和官方评测打印在一起。Image AUROC 应该完全相同；Pixel AUROC 只会因为评测分辨率（256 和原图）不同而略有差别。
-- [ ] 复现表：官方 `results_VisA/.../metrics_seed=*.json` 的数值和 AnomalyDINO 论文里的 VisA 结果对比（论文使用的是全部 12 类，比较时要注明这一点）。
-
-## 三、Part 1：模板差分（必做）
-
-- [ ] 运行：
-  ```bash
-  python scripts/run.py --data-root data/VisA_pytorch/1cls --method template_diff --refs-from splits/visa --save-maps --save-panels 2
-  ```
-- [ ] 消融（可选，每项用 `--tag` 区分）：`--opt align=none --tag noalign`、`--opt n_templates=3 --tag top3`、`--opt open_size=0 --tag nomorph`。
-- [ ] 分析：挑出由位姿、背景或光照变化导致误报的样例，作为报告里 Part 1 的分析内容。
-
-## 四、Part 3：一个改进（必做）
-
-- [ ] 先跑未改动的复现版，确认它和官方结果一致：
-  ```bash
-  python scripts/run.py --data-root data/VisA_pytorch/1cls --method anomalydino --refs-from splits/visa --save-maps
-  ```
-  在合成数据上我们的复现和官方代码已经逐位一致；在真实 VisA 上应该基本一致（DINOv2 在 GPU 上可能有微小的浮点差异）。
-- [ ] 选一个方向，先从官方结果的失败案例里找出具体的失败模式，再决定。候选方向见 `NOTES_zh.md`。
-- [ ] 每个改动用 `--tag` 单独跑，所有对照都必须使用 `--refs-from splits/visa`。
-- [ ] 如果主指标没有提升，用对照实验和失败案例解释原因。
-
-## 五、汇总、定性分析、效率
-
-- [ ] `python scripts/aggregate.py --results results`，主表是 `results/summary/main_image_auroc.md` 和 `main_pixel_auroc.md`。如果 Mean 后面带 `*`，说明有类别缺失，需要补跑。
-- [ ] 效率表 `results/summary/efficiency.md`：`infer_ms` 包含特征提取。官方代码的计时来自它自己的 `measurements_seed=*.csv`，没有记录显存，需要时可用 `nvidia-smi` 补测。
-- [ ] 困难样例：
-  ```bash
-  python scripts/failure_cases.py --runs results/visa/anomalydino/*/shot4_seed0 --top 3
-  ```
-  从中挑 5 个有代表性的样例，在 CSV 的 `cause` 列里填写原因。
-
-## 六、提交物
-
-- [ ] Demo：`python demo/app.py --data-root data/VisA_pytorch/1cls`，录屏，然后把视频和代表性输出打包成 `anomaly_demo.zip`。
-- [ ] 报告：CVPR 模板 6–8 页，包含流程图、对比图和放大图，摘要末尾放 GitHub 链接。
-- [ ] GitHub 仓库公开，README 写清楚依赖、数据准备、权重、运行命令和代表性结果图。
+- [ ] 报告：CVPR 模板 6–8 页，包含流程图、对比图和放大图，摘要末尾放 GitHub 链接，引用 Reading List 全部论文。
+- [ ] GitHub 仓库公开，README 里补上代表性结果图。
 - [ ] Presentation slides。
-- [ ] （可选）arXiv、AnomalyCLIP（`--method anomalyclip`，使用 MVTec 训练的 prompt，报告里要写明训练数据来源）。
+- [ ] （可选）arXiv。
