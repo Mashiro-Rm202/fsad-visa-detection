@@ -42,8 +42,8 @@ def pick(rows, thr, per_category, rng):
         wrong = [r for r in rs if (float(r["score"]) > thr) != (label == "1")]
         right = [r for r in rs if r not in wrong]
         k = per_category // 2 if label == "0" else per_category - per_category // 2
-        take = wrong[:1] + list(rng.permutation(right))[: max(k - min(len(wrong), 1), 0)]
-        out += take[:k]
+        order = wrong[:1] + [right[i] for i in rng.permutation(len(right))] + wrong[1:]
+        out += order[:k]
     return out
 
 

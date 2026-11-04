@@ -35,6 +35,7 @@ import yaml  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 METRICS = ["image_auroc", "image_ap", "image_f1max", "pixel_auroc", "pixel_ap", "aupro", "test_fpr", "test_fnr"]
 MAIN_METRICS = ["image_auroc", "pixel_auroc"]
+TOL = 0.001  # 0.1 percentage point
 EFFICIENCY = ["infer_ms", "extract_ms", "score_ms", "align_ms", "fit_s", "peak_mem_mb"]
 
 
@@ -169,7 +170,8 @@ def delta_table(df: pd.DataFrame, baseline: str, categories) -> pd.DataFrame:
             per_cat = d.groupby("category")["d"].mean()
             row[f"Δ{metric}"] = fmt(per_seed["mean"].mean(), per_seed["mean"].std()) + \
                 ("" if per_seed["count"].min() == len(categories) else " *")
-            row[f"{metric} improved cats"] = f"{int((per_cat > 0).sum())}/{len(per_cat)}"
+            # categories that move by more than 0.1 point (smaller changes are numerical noise)
+            row[f"{metric} cats +/-"] = f"+{int((per_cat > TOL).sum())} / -{int((per_cat < -TOL).sum())} of {len(per_cat)}"
         b_ms, m_ms = base.loc[common, "infer_ms"].mean(), g.loc[common, "infer_ms"].mean()
         row["infer_ms (method / baseline)"] = f"{m_ms:.1f} / {b_ms:.1f}" if pd.notna(m_ms) and pd.notna(b_ms) else "–"
         rows.append(row)
