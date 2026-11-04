@@ -49,15 +49,23 @@ $py scripts/run.py "${common[@]}" --out "$out" --method anomalydino --device cud
     --tag A_norot672 --opt "${A[@]}" extra_res_rotation=false
 $py scripts/run.py "${common[@]}" --out "$out" --method anomalydino --device cuda \
     --tag A_half --opt "${A[@]}" half=true
+$py scripts/run.py "${common[@]}" --out "$out" --method anomalydino --device cuda \
+    --tag A_coreset10 --opt "${A[@]}" coreset=0.1
+
+echo "== R3b (GPU): the other half of direction A — multi-layer features at 448 =="
+$py scripts/run.py "${common[@]}" --out "$out" --method anomalydino --device cuda \
+    --tag layers8_11 --opt 'layers=[8,11]' "hub_repo=$hub"
 
 echo "== R4 (CPU, long): template baseline with the ECC acceptance check =="
 $py scripts/run.py "${common[@]}" --out "$out" --method template_diff --device cpu \
     --tag ecc_check --opt align_check=true
+$py scripts/run.py "${common[@]}" --out "$out" --method template_diff --device cpu \
+    --tag orb --opt align=orb motion=homography
 
 echo "== R5 (GPU, nothing else running): cache-disabled timing of the cheaper variants =="
 $py scripts/benchmark_supplement.py --data-root "$data_root" --results "$out" --hub-repo "$hub" \
     --only anomalydino anomalydino_A_res448_672 anomalydino_A_norot672 anomalydino_A_half \
-           anomalydino_A_norot672_half
+           anomalydino_A_norot672_half anomalydino_A_coreset10
 
 echo "== R6: paired bootstrap of every round-2 run against its round-1 counterpart =="
 $py scripts/paired_bootstrap.py --results "$round1/visa" "$out/visa" --out "$out/round2_bootstrap" \
@@ -66,6 +74,11 @@ $py scripts/paired_bootstrap.py --results "$round1/visa" "$out/visa" --out "$out
     --pair anomalydino_A_norot672:anomalydino_A_res448_672 \
     --pair anomalydino_A_norot672:anomalydino \
     --pair anomalydino_A_half:anomalydino_A_res448_672 \
+    --pair anomalydino_A_coreset10:anomalydino_A_res448_672 \
+    --pair anomalydino_A_coreset10:anomalydino \
+    --pair anomalydino_layers8_11:anomalydino \
+    --pair anomalydino_layers8_11:anomalydino_A_res448_672 \
+    --pair template_diff_orb:template_diff \
     --pair template_diff_ecc_check:template_diff \
     --pair template_diff_ecc_check:template_diff_noalign_open3
 $py scripts/aggregate.py --results "$out" --baseline anomalydino --out "$out/summary_tables"

@@ -35,6 +35,7 @@ VARIANTS = [
     ('anomalydino_A_half', 'anomalydino', {'resolutions': [448, 672], 'half': True}),
     ('anomalydino_A_norot672_half', 'anomalydino',
      {'resolutions': [448, 672], 'extra_res_rotation': False, 'half': True}),
+    ('anomalydino_A_coreset10', 'anomalydino', {'resolutions': [448, 672], 'coreset': 0.1}),
 ]
 
 

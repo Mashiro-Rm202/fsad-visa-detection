@@ -39,6 +39,9 @@ Part 3 switches (all off by default; pass with --opt, give each run a --tag):
                            Targets defects that are localised but covered by too few patches.
     extra_res_rotation=false  build the memory banks of the 2nd+ resolution without the 8
                            rotations (8x smaller bank, cheaper kNN); the 448 bank keeps them.
+    coreset=0.1            keep this fraction of every memory bank, chosen by greedy k-centre
+                           selection on randomly projected features (PatchCore-style coreset;
+                           direction E). Cuts kNN time and bank memory.
 """
 import os
 from typing import Dict, List, Optional, Sequence, Tuple, Union
@@ -123,7 +126,8 @@ class AnomalyDINO(AnomalyDetector):
                  mask_morph: str = "official", resolutions: Optional[Sequence[int]] = None,
                  ms_fuse: str = "mean", mask_source: str = "image",
                  mask_threshold: Union[float, str] = 10.0, mask_min_fg: float = 0.0,
-                 score_agg: str = "top1p", score_topk: int = 3, extra_res_rotation: bool = True):
+                 score_agg: str = "top1p", score_topk: int = 3, extra_res_rotation: bool = True,
+                 coreset: float = 1.0, coreset_dim: int = 128):
         super().__init__(device)
         self.backbone_name, self.preprocess = backbone, preprocess
         self.resolutions = [int(r) for r in resolutions] if resolutions else [int(resolution)]
@@ -140,6 +144,8 @@ class AnomalyDINO(AnomalyDetector):
         self.mask_source, self.mask_threshold, self.mask_min_fg = mask_source, mask_threshold, mask_min_fg
         assert score_agg in ("top1p", "max", "topk")
         self.score_agg, self.score_topk, self.extra_res_rotation = score_agg, int(score_topk), extra_res_rotation
+        assert 0 < coreset <= 1
+        self.coreset, self.coreset_dim = float(coreset), int(coreset_dim)
         self.cache: Dict = {}
 
         source = "local" if os.path.isdir(hub_repo) else "github"
@@ -263,7 +269,27 @@ class AnomalyDINO(AnomalyDetector):
                             feats = feats[torch.from_numpy(self.background_mask(raw, grid, res))]
                         bank.append(feats)
                 self.banks[res] = F.normalize(torch.cat(bank), dim=-1).to(self.device)
+                if self.coreset < 1:
+                    self.banks[res] = self.banks[res][self._coreset_indices(self.banks[res])]
         self.bank = self.banks[self.resolutions[0]]
+
+    @torch.no_grad()
+    def _coreset_indices(self, bank: torch.Tensor) -> torch.Tensor:
+        """Greedy k-centre (farthest-point) selection of round(coreset * N) patches.
+        Distances are computed on a fixed Gaussian random projection to coreset_dim
+        dimensions (Johnson-Lindenstrauss), as in PatchCore; deterministic (seed 0)."""
+        n = bank.shape[0]
+        m = max(1, int(round(self.coreset * n)))
+        g = torch.Generator(device="cpu").manual_seed(0)
+        proj = torch.randn(bank.shape[1], self.coreset_dim, generator=g).to(bank) / self.coreset_dim ** 0.5
+        z = bank.float() @ proj.float()
+        chosen = torch.empty(m, dtype=torch.long, device=bank.device)
+        chosen[0] = 0
+        dist = torch.linalg.norm(z - z[0], dim=1)
+        for i in range(1, m):
+            chosen[i] = torch.argmax(dist)
+            dist = torch.minimum(dist, torch.linalg.norm(z - z[chosen[i]], dim=1))
+        return chosen
 
     @torch.no_grad()
     def _knn_distance(self, query: torch.Tensor, bank: Optional[torch.Tensor] = None) -> torch.Tensor:
@@ -320,5 +346,5 @@ class AnomalyDINO(AnomalyDetector):
                 "mask_fallbacks": int(getattr(self, "mask_fallbacks", 0)),
                 "rotation": bool(getattr(self, "rotation", False)), "ms_fuse": self.ms_fuse,
                 "score_agg": self.score_agg, "score_topk": self.score_topk,
-                "extra_res_rotation": self.extra_res_rotation,
+                "extra_res_rotation": self.extra_res_rotation, "coreset": self.coreset,
                 "bank_patches": n, "feature_dim": c, "bank_mb": float(n * c * 4 / 2**20)}
