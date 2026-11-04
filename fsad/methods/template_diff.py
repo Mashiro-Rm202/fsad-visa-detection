@@ -1,10 +1,20 @@
-"""Part 1a: registration to the closest normal templates + hand-crafted difference.
+"""Part 1 (required baseline): closest-template difference.
 
-For each test image the `n_templates` most similar references (thumbnail L2) are
-aligned to it with ECC or ORB+RANSAC homography. Each aligned template yields a
-difference map (absolute colour difference, 1 - SSIM, optional gradient
-difference); the pixel-wise minimum over templates is smoothed and used as the
-anomaly map, so a pixel is anomalous only if *no* template explains it.
+Brief, Part 1: use the same normal references as AnomalyDINO at the same input
+resolution, compare each test image with the closest template, compute colour /
+SSIM / gradient differences, and use smoothing and morphology to get regions.
+
+  * every image is resized like AnomalyDINO's input: shorter edge = `resolution`
+    (448), aspect ratio kept; test images take the size of the first reference;
+  * the `n_templates` (default 1) closest references by 32x32 thumbnail L2 are
+    aligned to the test image with ECC (default affine) or ORB + RANSAC homography;
+  * difference = w_abs * |dRGB| + w_ssim * (1 - SSIM) [+ w_grad * |d gradient|];
+    with several templates, the pixel-wise minimum is kept (a pixel is anomalous
+    only if no template explains it);
+  * morphology: grey-level opening (`open_size`) removes thin residual edges left
+    by small misalignments, then a Gaussian (sigma given at 1024 px) smooths the
+    map. Binary regions for figures / the demo are cleaned again with opening,
+    closing and small-component removal (fsad.viz.binarize).
 """
 from typing import List, Optional, Tuple
 
@@ -36,22 +46,30 @@ def gradient_magnitude(gray: np.ndarray) -> np.ndarray:
 class TemplateDiff(AnomalyDetector):
     name = "template_diff"
 
-    def __init__(self, device: str = "auto", work_size: int = 256, align: str = "ecc",
-                 motion: str = "affine", n_templates: int = 3, w_abs: float = 0.5,
-                 w_ssim: float = 0.5, w_grad: float = 0.0, sigma: float = 4.0,
+    def __init__(self, device: str = "auto", resolution: int = 448, align: str = "ecc",
+                 motion: str = "affine", n_templates: int = 1, w_abs: float = 0.5,
+                 w_ssim: float = 0.5, w_grad: float = 0.0, open_size: int = 3, sigma: float = 4.0,
                  ecc_iters: int = 100):
         super().__init__(device)
         assert align in ("ecc", "orb", "none")
-        self.work_size, self.align, self.n_templates = work_size, align, n_templates
+        self.resolution, self.align, self.n_templates = resolution, align, n_templates
         self.motion = {"translation": cv2.MOTION_TRANSLATION, "euclidean": cv2.MOTION_EUCLIDEAN,
                        "affine": cv2.MOTION_AFFINE, "homography": cv2.MOTION_HOMOGRAPHY}[motion]
         self.w_abs, self.w_ssim, self.w_grad = w_abs, w_ssim, w_grad
-        self.sigma = sigma * work_size / 1024  # sigma is given at ~1024 px, like the other methods
+        self.open_size = open_size
+        self.sigma = sigma * resolution / 1024  # sigma is given at ~1024 px, like the other methods
         self.ecc_iters = ecc_iters
         self.refs = []
+        self.size_wh = None
+
+    def _target_size(self, h: int, w: int) -> Tuple[int, int]:
+        """(width, height) with the shorter edge = resolution, like AnomalyDINO's Resize(int)."""
+        if h <= w:
+            return int(self.resolution * w / h), self.resolution
+        return self.resolution, int(self.resolution * h / w)
 
     def _prep(self, image: np.ndarray):
-        rgb = cv2.resize(image, (self.work_size, self.work_size), interpolation=cv2.INTER_AREA)
+        rgb = cv2.resize(image, self.size_wh, interpolation=cv2.INTER_AREA)
         rgb = rgb.astype(np.float32) / 255.0
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         thumb = cv2.resize(gray, (32, 32), interpolation=cv2.INTER_AREA).ravel()
@@ -59,6 +77,7 @@ class TemplateDiff(AnomalyDetector):
 
     def fit(self, ref_images, category="", dataset="", ref_keys=None):
         with self.timer("fit"):
+            self.size_wh = self._target_size(*ref_images[0].shape[:2])
             self.refs = [self._prep(img) for img in ref_images]
             if self.align == "orb":
                 self.orb = cv2.ORB_create(1000)
@@ -125,9 +144,15 @@ class TemplateDiff(AnomalyDetector):
                     d += self.w_grad * np.abs(gradient_magnitude(gray) - gradient_magnitude(ref_gray))
                 d[~valid] = 0.0
                 diffs.append(d)
-            amap = gaussian_filter(np.min(diffs, axis=0), sigma=self.sigma)
+            amap = np.min(diffs, axis=0).astype(np.float32)
+            if self.open_size > 1:
+                kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (self.open_size, self.open_size))
+                amap = cv2.morphologyEx(amap, cv2.MORPH_OPEN, kernel)
+            amap = gaussian_filter(amap, sigma=self.sigma)
             score = mean_top1p(amap)
         return score, resize_map(amap, image.shape[:2])
 
     def model_info(self):
-        return {"n_templates_stored": len(self.refs), "align": self.align}
+        return {"n_templates_stored": len(self.refs), "align": self.align,
+                "n_templates": self.n_templates, "work_size_wh": list(self.size_wh or ()),
+                "open_size": self.open_size}

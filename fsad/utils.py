@@ -84,6 +84,13 @@ class StageTimer:
         if self.memory is not None:
             self.memory.sample()
 
+    def add(self, stage: str, seconds: float) -> None:
+        """Records a duration measured earlier (e.g. replayed for a cached feature)."""
+        self.records[stage].append(seconds)
+
+    def last(self, stage: str) -> float:
+        return self.records[stage][-1]
+
     def reset(self) -> None:
         self.records.clear()
 

@@ -1,0 +1,103 @@
+diff --git a/run_anomalydino.py b/run_anomalydino.py
+index 20a8b33..cc686af 100644
+--- a/run_anomalydino.py
++++ b/run_anomalydino.py
+@@ -48,6 +48,8 @@ def parse_args():
+     parser.add_argument("--warmup_iters", type=int, default=25, help="Number of warmup iterations, relevant when benchmarking inference time.")
+ 
+     parser.add_argument("--tag", help="Optional tag for the saving directory.")
++    parser.add_argument("--n_calib", type=int, default=0, help="Reserve the first n_calib sorted normal training images for calibration (never used as references).")
++    parser.add_argument("--ref_list_dir", type=str, default=None, help="Write calibration/reference file names to <ref_list_dir>/{calibration,shot<k>_seed<s>}/<object>.txt.")
+ 
+     args = parser.parse_args()
+     return args
+@@ -138,7 +140,9 @@ if __name__=="__main__":
+                                                                                 rotation = rotation_default[object_name],
+                                                                                 seed = seed,
+                                                                                 save_patch_dists = args.eval_clf, # save patch distances for detection evaluation
+-                                                                                save_tiffs = args.eval_segm)      # save anomaly maps as tiffs for segmentation evaluation
++                                                                                save_tiffs = args.eval_segm,      # save anomaly maps as tiffs for segmentation evaluation
++                                                                                n_calib = args.n_calib,
++                                                                                ref_list_dir = args.ref_list_dir)
+                         
+                         # write anomaly scores and inference times to file
+                         for counter, sample in enumerate(anomaly_scores.keys()):
+diff --git a/src/detection.py b/src/detection.py
+index 4989a10..7950a08 100644
+--- a/src/detection.py
++++ b/src/detection.py
+@@ -27,7 +27,9 @@ def run_anomaly_detection(
+         faiss_on_cpu = False,
+         seed = 0,
+         save_patch_dists = True,
+-        save_tiffs = False):
++        save_tiffs = False,
++        n_calib = 0,
++        ref_list_dir = None):
+     """
+     Main function to evaluate the anomaly detection performance of a given object/product.
+ 
+@@ -46,6 +48,8 @@ def run_anomaly_detection(
+     - seed: The seed value for deterministic sampling in few-shot setting. Default is 0.
+     - save_patch_dists: Whether to save the patch distances. Default is True. Required to eval detection.
+     - save_tiffs: Whether to save the anomaly maps as TIFF files. Default is False. Required to eval segmentation.
++    - n_calib: The first n_calib normal training files (sorted) are reserved for calibration and never used as references.
++    - ref_list_dir: If given, write the calibration and reference file names to this directory.
+     """
+ 
+     assert knn_metric in ["L2", "L2_normalized"]
+@@ -68,12 +72,23 @@ def run_anomaly_detection(
+     vis_backgroud = []
+ 
+     img_ref_folder = f"{data_root}/{object_name}/train/good/"
++    # AIAA3201 project brief: reserve the first n_calib sorted files for calibration and
++    # exclude them before sampling references.
++    all_ref_files = sorted(os.listdir(img_ref_folder))
++    calib_samples, ref_pool = all_ref_files[:n_calib], all_ref_files[n_calib:]
+     if n_ref_samples == -1:
+         # full-shot setting
+-        img_ref_samples = sorted(os.listdir(img_ref_folder))
++        img_ref_samples = ref_pool
+     else:
+         # few-shot setting, pick samples in deterministic fashion according to seed
+-        img_ref_samples = sorted(os.listdir(img_ref_folder))[seed*n_ref_samples:(seed + 1)*n_ref_samples]
++        img_ref_samples = ref_pool[seed*n_ref_samples:(seed + 1)*n_ref_samples]
++
++    if ref_list_dir is not None:
++        # save the file names so that the baseline and the improvement reuse the same references
++        for sub, names in (("calibration", calib_samples), (f"shot{n_ref_samples}_seed{seed}", img_ref_samples)):
++            os.makedirs(f"{ref_list_dir}/{sub}", exist_ok=True)
++            with open(f"{ref_list_dir}/{sub}/{object_name}.txt", "w") as f:
++                f.writelines(name + "\n" for name in names)
+ 
+     if len(img_ref_samples) < n_ref_samples:
+         print(f"Warning: Not enough reference samples for {object_name}! Only {len(img_ref_samples)} samples available.")
+diff --git a/src/post_eval.py b/src/post_eval.py
+index 78ddb08..f693c40 100644
+--- a/src/post_eval.py
++++ b/src/post_eval.py
+@@ -411,7 +411,8 @@ def get_objects_from_dataset(dataset):
+     if dataset == "MVTec":
+         objects = ["bottle", "cable", "capsule", "carpet", "grid", "hazelnut", "leather", "metal_nut", "pill", "screw", "tile", "toothbrush", "transistor", "wood", "zipper"]
+     elif dataset == "VisA":
+-        objects = ["candle", "capsules", "cashew", "chewinggum", "fryum", "macaroni1", "macaroni2", "pcb1", "pcb2", "pcb3", "pcb4", "pipe_fryum"]
++        # AIAA3201 project brief: must match get_dataset_info in src/utils.py.
++        objects = ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]
+     return objects
+     
+ 
+diff --git a/src/utils.py b/src/utils.py
+index dd16e94..6dd369f 100644
+--- a/src/utils.py
++++ b/src/utils.py
+@@ -142,7 +142,9 @@ def get_dataset_info(dataset, preprocess, data_path=None):
+             masking_default = {o: False for o in objects}
+ 
+     elif dataset == "VisA":
+-        objects = ["candle", "capsules", "cashew", "chewinggum", "fryum", "macaroni1", "macaroni2", "pcb1", "pcb2", "pcb3", "pcb4", "pipe_fryum"]
++        # AIAA3201 project brief: only these six VisA categories are evaluated.
++        # (all 12: candle, capsules, cashew, chewinggum, fryum, macaroni1, macaroni2, pcb1, pcb2, pcb3, pcb4, pipe_fryum)
++        objects = ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]
+         object_anomalies = {"candle": ["bad"],
+                             "capsules": ["bad"],
+                             "cashew": ["bad"],

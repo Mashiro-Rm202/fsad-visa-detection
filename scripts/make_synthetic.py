@@ -74,7 +74,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="data/synthetic")
     ap.add_argument("--size", type=int, default=256)
-    ap.add_argument("--n-train", type=int, default=24)
+    ap.add_argument("--n-train", type=int, default=48, help="> 20 calibration + 24 for 8-shot x 3 seeds")
     ap.add_argument("--n-test-good", type=int, default=10)
     ap.add_argument("--n-test-defect", type=int, default=6)
     args = ap.parse_args()

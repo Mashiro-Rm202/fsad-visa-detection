@@ -1,47 +1,42 @@
-# 团队备忘（不必放进最终报告）
+# 团队备忘（不放进最终报告）
 
-## 已完成（2026-10-10 初版）
+## 2026-11-04：要求改版，代码迁移到 VisA
 
-| 模块 | 状态 |
+新版要求（`docs/project_brief.pdf`）改为只使用 VisA 的六个类别，校准和参考图的选法也规定得更严格了，详见 `TASKS_zh.md`。代码改动如下：
+
+| 模块 | 改动 |
 |---|---|
-| 统一评测流程 `scripts/run.py`（k-shot 采样、只用正常验证图定阈值、指标、保存热力图） | ✅ 合成数据跑通 |
-| 指标：Image AUROC/AP/F1、Pixel AUROC/AP、AUPRO@0.3、阈值处 FPR/FNR | ✅ AUPRO 与暴力实现逐值一致 |
-| Part 1a 配准+差分（ECC/ORB 对齐、颜色差+SSIM、多模板取最小） | ✅ 合成数据跑通 |
-| Part 1b 卷积自编码器 | ✅ 跑通；Mac 上训练慢，正式实验放 4060 |
-| Part 2a AnomalyDINO 复现（参数对齐官方代码） | ✅ 合成数据跑通，M4 上约 76ms/图 |
-| Part 2b AnomalyCLIP 封装 | ✅ 10/14 在 bottle、screw 上与官方 test.py 对齐（image AUROC 完全一致） |
-| 汇总表格/曲线 `aggregate.py`、失败案例导出 `failure_cases.py` | ✅ |
-| Gradio demo `demo/app.py`（分数、OK/NG、热力图） | ✅ |
-| VisA 格式转换 `prepare_visa.py` | ✅ 用模拟目录测过 |
+| `fsad/data.py` | 固定校准集：排序后前 20 张。参考图按官方规则 `pool[seed*k:(seed+1)*k]` 选取；新增读写 `splits/` 参考图列表的功能。原来“按种子随机抽 10 张验证图”的做法已删除。 |
+| `fsad/protocol.py`（新） | 评测和保存的公共代码，供 `run.py` 和官方结果导入脚本共用。 |
+| `scripts/run.py` | 默认 `--dataset visa`、6 个类别；新增 `--refs-from`、`--n-calib 20`、`--calib-percentile 95`；效率指标新增 `infer_ms`（包含特征提取）。 |
+| 官方 AnomalyDINO | `run_official_anomalydino.sh` 把官方仓库固定到 `b9d1c26`，并打上 `scripts/patches/anomalydino_visa_course.patch`：只保留 6 类、排除校准图、导出参考图列表。 |
+| `scripts/import_official_anomalydino.py`（新） | 读取官方保存的 patch 距离，按官方方式重建热力图，然后用我们的指标代码评测。 |
+| 模板差分 | 分辨率改为短边 448，和 AnomalyDINO 一致；默认只和最近的 1 个模板比较；加入灰度开运算。 |
+| 我们的 AnomalyDINO | 修复两处与官方不一致的地方：①旋转时的边界填充改为 reflect-101；②背景掩码的膨胀和闭运算改为和官方一样作用在扁平的 (N,1) 数组上（相当于只在水平方向做 1 维操作）。原来的 2D 版本保留为 `--opt mask_morph=2d`。 |
+| `aggregate.py` | 主表格式为“每类 + 6 类不加权平均”，每格是 3 个种子的均值 ± 标准差；有类别缺失时 Mean 后面加 `*`。 |
+| Demo | 阈值改为固定 20 张校准图分数的第 95 百分位。 |
 
-注意：合成数据太简单，上面的数字只说明代码能跑，**不代表真实效果**。
+**验证情况**（本地没有 GPU，也下不了 DINOv2 权重，所以用随机权重的替身骨干网络、在合成的 VisA 目录结构数据上测试）：
 
-## 下一步
+- 打补丁后的官方代码可以在 CPU 上跑通（替换了 cuda 相关调用），只评测 6 类，导出的参考图列表和 `make_splits.py` 的输出逐个文件一致。
+- 导入脚本在原分辨率下评测，Image AUROC 和 Pixel AUROC 与官方评测代码的结果完全一致。
+- 我们的 AnomalyDINO 和官方代码在 1/2-shot × 2 个种子上 Image AUROC 和 Pixel AUROC 逐位一致（无掩码/无旋转、仅旋转、仅掩码、agnostic 四种设置都测过）。修复之前，掩码设置下有几个点的差距。
+- 以上测试**不代表真实效果**，真实数值要在 4060 上跑 VisA 才能得到。
 
-1. 下载 MVTec AD → `data/mvtec_anomaly_detection/`（官网要填表同意协议，需要你们自己下）。
-2. 向助教确认 “teacher-specified subset” 的具体类别，改 `configs/categories.yaml` 里的 `course_subset`。
-3. 先跑 AnomalyDINO（Mac 就行）：
-   `python scripts/run.py --data-root data/mvtec_anomaly_detection --method anomalydino --save-maps --save-panels 2`
-4. 跑官方 AnomalyDINO（`scripts/run_official_anomalydino.sh`），和我们的复现数字对比，写进报告。
-5. 4060 上跑 autoencoder 和 AnomalyCLIP。
-6. 拍 wild set，按 README 里的目录放好，用 `--dataset custom`。
+注意：
+- 官方代码的 `--no-save_examples` 选项本身有 bug（不会创建示例图目录，`create_sample_plots` 会报错），不要使用这个选项。我们的脚本没有使用。
+- 官方代码的计时包括特征提取、掩码和 kNN，但没有记录显存。我们的 `infer_ms` 是各阶段耗时之和，命中特征缓存时按第一次实测的提取时间计入。
+- 官方评测在原图分辨率下计算，我们默认 256×256。报告里的公平对比表统一使用我们的评测代码；复现表使用官方评测代码。
 
-## 分工建议
+## Part 3 候选（结合 VisA 特点）
 
-- A：Part 1（template_diff 调参、autoencoder）+ wild set 拍摄与标注 + demo 视频
-- B：Part 2（AnomalyDINO 官方/复现对比、AnomalyCLIP）+ Part 3
-- 一起：失败案例分类（至少 20 个）、报告、arXiv、slides
+- **B 背景抑制**：VisA 的 capsules、fryum、pipe_fryum 背景和摆放变化较大。现有的 PCA 掩码只作用于测试图，可以试 `mask_ref_images=true`（对 memory bank 也做掩码），或者换成更好的前景分割（例如 SAM）。
+- **A 多尺度**：`--opt "layers=[8,11]"` 已经可以运行；candle、chewinggum 有不少细小缺陷，448 分辨率下 14 px 的 patch 偏粗，可以试多分辨率融合。
+- **E memory bank 压缩**：8-shot × 8 个旋转后 memory bank 较大，可以做 coreset 或聚类，再报告精度、速度和显存的权衡。
+- **F 选择性预测**：只用 20 张校准图定阈值时，测试集 FPR 波动可能很大，可以作为这个方向的动机。
 
-## Part 3 候选
+## 旧版记录（MVTec 阶段，2026-10，仅供参考）
 
-- **B 背景抑制**：现有 `masking` 选项就是起点，可以换成 SAM 前景 mask，或者对 memory bank 也做 mask（`mask_ref_images=true`）。
-- **D 融合**：AnomalyCLIP 分数 + AnomalyDINO 距离，在正常验证图上做标准化后加权或门控。
-- **A 多尺度**：`--opt "layers=[8,11]"` 已经能跑，可以再加多分辨率融合。
-- **F 选择性预测**：合成数据上已经观察到，只用少量正常图定阈值时 FPR 波动很大，可以作为 motivation。
-
-## 10/14 更新
-
-- MVTec AD 已解压到 `data/mvtec_anomaly_detection`（15 类，train 3629 张、test 1725 张）；压缩包仍保留在项目根目录，已加入 .gitignore。
-- AnomalyCLIP：`checkpoints/9_12_4_multiscale` 是在 VisA 上训练的，测 MVTec 用；`_visa` 是在 MVTec 上训练的，测 VisA 用。代码会自动选择。
-- AnomalyCLIP 在 bottle 上 pixel AUROC 只有 82.5，官方代码也是 82.5。我印象中论文约 90，未核对论文原文，写报告前要查论文附录确认。
-- 真实数据初测（AnomalyDINO，seed 0）：bottle 1-shot I-AUROC 99.9；screw 1-shot 87.4 → 4-shot 91.0。
+- 旧要求以 MVTec AD 为主，另外要拍 wild set，相关结果已不再需要。
+- AnomalyCLIP：`checkpoints/9_12_4_multiscale` 在 VisA 上训练（用于测 MVTec）；`9_12_4_multiscale_visa` 在 MVTec 上训练（用于测 VisA）。现在 `--dataset visa` 会自动选择后者。
+- AnomalyCLIP 封装在 MVTec bottle、screw 上与官方 `test.py` 对齐（Image AUROC 完全一致）。

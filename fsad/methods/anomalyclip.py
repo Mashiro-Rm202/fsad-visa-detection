@@ -5,7 +5,8 @@ same data split, resizing and metric code as every other method. Inference
 mirrors the official test.py: ViT-L/14@336px, image size 518, patch features from
 layers [6, 12, 18, 24], DPAM from layer 20, prompt depth 9 / n_ctx 12 / t_n_ctx 4,
 Gaussian sigma 4. Use the checkpoint trained on the *other* dataset (VisA weights
-for MVTec AD, MVTec weights for VisA) to stay zero-shot.
+for MVTec AD, MVTec weights for VisA) to stay zero-shot; scripts/run.py passes
+test_dataset=--dataset, so VisA runs use the MVTec-trained prompts.
 
 Setup: bash scripts/setup_anomalyclip.sh  (clones the repo into third_party/).
 The checkpoint is picked from `test_dataset` unless `checkpoint` is given.
@@ -45,7 +46,7 @@ class AnomalyCLIPAD(AnomalyDetector):
     name = "anomalyclip"
     zero_shot = True
 
-    def __init__(self, device: str = "auto", checkpoint: str = None, test_dataset: str = "mvtec",
+    def __init__(self, device: str = "auto", checkpoint: str = None, test_dataset: str = "visa",
                  repo: str = str(DEFAULT_REPO), clip_cache: str = "~/.cache/clip",
                  image_size: int = 518, features_list=(6, 12, 18, 24), depth: int = 9,
                  n_ctx: int = 12, t_n_ctx: int = 4, feature_map_layer=(0, 1, 2, 3),

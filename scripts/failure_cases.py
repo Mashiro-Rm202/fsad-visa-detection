@@ -1,15 +1,18 @@
-"""Export false positives / false negatives at the operating threshold for manual analysis.
+"""Export false positives / false negatives at the calibrated OK/NG threshold.
 
 Requires runs produced with --save-maps. For each run directory the worst FP
 (normal images scored above the threshold) and FN (defective images scored
-below it) are rendered as 4-panel figures, and listed in failure_cases.csv with
-an empty `cause` column to fill in by hand. Suggested causes:
+below it) are rendered as [input | GT | heatmap | prediction] panels and listed in
+failure_cases.csv with an empty `cause` column to fill in by hand. Pick the five
+representative difficult examples for the report from these (brief, Section 6.2:
+explain actual errors; do not manufacture a fixed number of failures).
+Suggested causes:
 
-  tiny_defect, low_contrast, pose_misalignment, lighting_change,
-  background_clutter, natural_texture_variation, logical_anomaly, label_noise
+  tiny_defect, low_contrast, coarse_patch_resolution, pose_misalignment,
+  lighting_change, background_clutter, natural_variation, mask_failure, label_noise
 
 Example:
-  python scripts/failure_cases.py --runs results/mvtec/anomalydino/*/shot4_seed0 --top 5
+  python scripts/failure_cases.py --runs results/visa/anomalydino/*/shot4_seed0 --top 3
 """
 import argparse
 import csv

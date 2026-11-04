@@ -7,8 +7,11 @@ Applies runtime patches only, without editing third_party/AnomalyCLIP:
   * restrict the hard-coded class list to --categories
 It also writes the meta.json the official loader expects.
 
-  python scripts/run_official_anomalyclip.py --data-root data/mvtec_anomaly_detection \
-      --categories bottle screw --save-path results_official/anomalyclip
+Optional extension of the brief. For VisA the checkpoint trained on MVTec AD
+(9_12_4_multiscale_visa) is used, so no VisA label is seen during training:
+
+  python scripts/run_official_anomalyclip.py --data-root data/VisA_pytorch/1cls --dataset visa \
+      --categories candle capsules cashew chewinggum fryum pipe_fryum --save-path results_official/anomalyclip
 """
 import argparse
 import functools
@@ -22,12 +25,15 @@ from pathlib import Path
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from fsad.data import find_mask  # noqa: E402
+
 REPO = ROOT / "third_party" / "AnomalyCLIP"
 CHECKPOINTS = {"mvtec": "9_12_4_multiscale", "visa": "9_12_4_multiscale_visa"}
 
 
 def write_meta(data_root: Path, categories):
-    """Same format as generate_dataset_json/mvtec.py, for the chosen categories only."""
+    """Same format as the official generate_dataset_json scripts, for the chosen categories only."""
     info = {"train": {}, "test": {}}
     for cls in categories:
         for phase in ("train", "test"):
@@ -35,7 +41,10 @@ def write_meta(data_root: Path, categories):
             for specie in sorted(os.listdir(data_root / cls / phase)):
                 abnormal = specie != "good"
                 for name in sorted(os.listdir(data_root / cls / phase / specie)):
-                    mask = f"{cls}/ground_truth/{specie}/{Path(name).stem}_mask.png" if abnormal else ""
+                    mask = ""
+                    if abnormal:  # MVTec: <stem>_mask.png, VisA (1cls): <stem>.png
+                        found = find_mask(str(data_root / cls / phase / specie / name))
+                        mask = str(Path(found).relative_to(data_root)) if found else ""
                     items.append({"img_path": f"{cls}/{phase}/{specie}/{name}", "mask_path": mask,
                                   "cls_name": cls, "specie_name": specie, "anomaly": int(abnormal)})
             info[phase][cls] = items
@@ -45,7 +54,7 @@ def write_meta(data_root: Path, categories):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-root", required=True)
-    ap.add_argument("--dataset", default="mvtec", choices=list(CHECKPOINTS))
+    ap.add_argument("--dataset", default="visa", choices=list(CHECKPOINTS))
     ap.add_argument("--categories", nargs="+", required=True)
     ap.add_argument("--save-path", default="results_official/anomalyclip")
     args = ap.parse_args()

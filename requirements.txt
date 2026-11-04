@@ -9,6 +9,10 @@ matplotlib
 pandas
 pyyaml
 gradio>=4.0
+# Official AnomalyDINO code (scripts/run_official_anomalydino.sh) only
+faiss-cpu
+tifffile
+tqdm
 # AnomalyCLIP (official code) only
 torchvision
 ftfy

@@ -6,7 +6,9 @@ Defaults follow the official code (github.com/dammsi/AnomalyDINO):
   * memory bank of reference patches, optionally augmented with 8 rotations
     (0, 45, ..., 315 degrees);
   * zero-shot PCA background masking of test patches (first principal component
-    > 10, polarity checked on the image centre, then 3x3 dilation + closing);
+    > 10, polarity checked on the image centre, then 3x3 dilation + closing applied,
+    like the official code, to the flattened patch column);
+  * rotations use reflect-101 borders (cv2.BORDER_DEFAULT) like the official code;
   * nearest-neighbour cosine distance per test patch, image score = mean of the
     top-1% patch distances, anomaly map = bilinear upsampling to the input size
     followed by a Gaussian blur with sigma = 4.
@@ -63,7 +65,8 @@ def rotate_image(image: np.ndarray, angle: float) -> np.ndarray:
         return image
     h, w = image.shape[:2]
     rot = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
-    return cv2.warpAffine(image, rot, (w, h), flags=cv2.INTER_LINEAR)
+    # Same border handling as the official code (cv2.BORDER_DEFAULT = reflect-101).
+    return cv2.warpAffine(image, rot, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_DEFAULT)
 
 
 class AnomalyDINO(AnomalyDetector):
@@ -74,13 +77,16 @@ class AnomalyDINO(AnomalyDetector):
                  masking: Optional[bool] = None, rotation: Optional[bool] = None,
                  mask_ref_images: bool = False, layers: Optional[Sequence[int]] = None,
                  knn_k: int = 1, half: bool = False, hub_repo: str = "facebookresearch/dinov2",
-                 bank_chunk: int = 32768, sigma: float = 4.0, cache: bool = True):
+                 bank_chunk: int = 32768, sigma: float = 4.0, cache: bool = True,
+                 mask_morph: str = "official"):
         super().__init__(device)
         self.backbone_name, self.resolution, self.preprocess = backbone, resolution, preprocess
         self.masking_override, self.rotation_override = masking, rotation
         self.mask_ref_images, self.layers, self.knn_k = mask_ref_images, layers, knn_k
         self.half = half and self.device.type == "cuda"
         self.bank_chunk, self.sigma, self.use_cache = bank_chunk, sigma, cache
+        assert mask_morph in ("official", "2d")
+        self.mask_morph = mask_morph
         self.cache: Dict = {}
 
         source = "local" if os.path.isdir(hub_repo) else "github"
@@ -120,25 +126,34 @@ class AnomalyDINO(AnomalyDetector):
         return feats, last, grid
 
     def _features(self, image: np.ndarray, key: Optional[str], angle: float = 0):
+        """Cached per (image, angle). On a cache hit the extraction time measured the
+        first time is replayed, so per-image inference time always includes it."""
         cache_key = (key, angle)
         if self.use_cache and key is not None and cache_key in self.cache:
-            return self.cache[cache_key]
+            out, seconds = self.cache[cache_key]
+            self.timer.add("extract", seconds)
+            return out
         with self.timer("extract"):
             out = self._extract(rotate_image(image, angle))
         if self.use_cache and key is not None:
-            self.cache[cache_key] = out
+            self.cache[cache_key] = (out, self.timer.last("extract"))
         return out
 
-    @staticmethod
-    def background_mask(raw_feats: torch.Tensor, grid: Tuple[int, int], threshold: float = 10.0) -> np.ndarray:
-        """Zero-shot foreground mask from the first PCA component of patch tokens."""
-        pc = PCA(n_components=1, svd_solver="randomized", random_state=0) \
-            .fit_transform(raw_feats.numpy()).reshape(grid)
+    def background_mask(self, raw_feats: torch.Tensor, grid: Tuple[int, int], threshold: float = 10.0) -> np.ndarray:
+        """Zero-shot foreground mask from the first PCA component of patch tokens.
+
+        mask_morph="official" reproduces the official code exactly: dilation and closing
+        run on the flattened (N, 1) patch column, i.e. only along the raster order
+        (horizontal neighbours, wrapping at row ends). "2d" applies them on the patch grid.
+        """
+        pc = PCA(n_components=1, svd_solver="randomized", random_state=0).fit_transform(raw_feats.numpy())
         mask = pc > threshold
         gh, gw = grid
-        centre = mask[int(gh * 0.2):int(gh * 0.8), int(gw * 0.2):int(gw * 0.8)]
+        centre = mask.reshape(grid)[int(gh * 0.2):int(gh * 0.8), int(gw * 0.2):int(gw * 0.8)]
         if centre.sum() <= centre.size * 0.35:  # PCA sign is arbitrary: flip if centre is "background"
             mask = -pc > threshold
+        if self.mask_morph == "2d":
+            mask = mask.reshape(grid)
         kernel = np.ones((3, 3), np.uint8)
         mask = cv2.dilate(mask.astype(np.uint8), kernel)
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
@@ -191,7 +206,7 @@ class AnomalyDINO(AnomalyDetector):
     def model_info(self):
         n, c = self.bank.shape if hasattr(self, "bank") else (0, 0)
         return {"backbone": self.backbone_name, "resolution": self.resolution,
-                "masking": bool(getattr(self, "masking", False)),
+                "masking": bool(getattr(self, "masking", False)), "mask_morph": self.mask_morph,
                 "rotation": bool(getattr(self, "rotation", False)),
                 "bank_patches": int(n), "feature_dim": int(c),
                 "bank_mb": float(n * c * 4 / 2**20)}
