@@ -43,16 +43,25 @@ def gradient_magnitude(gray: np.ndarray) -> np.ndarray:
     return np.sqrt(gx ** 2 + gy ** 2)
 
 
+def ncc(a: np.ndarray, b: np.ndarray) -> float:
+    """Zero-mean normalised cross-correlation (the quantity ECC maximises)."""
+    a, b = a.ravel() - a.mean(), b.ravel() - b.mean()
+    return float((a * b).sum() / (np.sqrt((a * a).sum() * (b * b).sum()) + 1e-12))
+
+
 class TemplateDiff(AnomalyDetector):
     name = "template_diff"
 
     def __init__(self, device: str = "auto", resolution: int = 448, align: str = "ecc",
                  motion: str = "affine", n_templates: int = 1, w_abs: float = 0.5,
                  w_ssim: float = 0.5, w_grad: float = 0.0, open_size: int = 3, sigma: float = 4.0,
-                 ecc_iters: int = 100):
+                 ecc_iters: int = 100, align_check: bool = False):
         super().__init__(device)
         assert align in ("ecc", "orb", "none")
         self.resolution, self.align, self.n_templates = resolution, align, n_templates
+        # align_check: keep a warp only if it raises the zero-mean normalised correlation
+        # with the test image; otherwise fall back to the unaligned template.
+        self.align_check, self.align_stats = align_check, {"warped": 0, "rejected": 0, "failed": 0}
         self.motion = {"translation": cv2.MOTION_TRANSLATION, "euclidean": cv2.MOTION_EUCLIDEAN,
                        "affine": cv2.MOTION_AFFINE, "homography": cv2.MOTION_HOMOGRAPHY}[motion]
         self.w_abs, self.w_ssim, self.w_grad = w_abs, w_ssim, w_grad
@@ -78,6 +87,7 @@ class TemplateDiff(AnomalyDetector):
     def fit(self, ref_images, category="", dataset="", ref_keys=None):
         with self.timer("fit"):
             self.size_wh = self._target_size(*ref_images[0].shape[:2])
+            self.align_stats = {"warped": 0, "rejected": 0, "failed": 0}
             self.refs = [self._prep(img) for img in ref_images]
             if self.align == "orb":
                 self.orb = cv2.ORB_create(1000)
@@ -116,6 +126,7 @@ class TemplateDiff(AnomalyDetector):
         if self.align == "ecc":
             warp, ok = self._align_ecc(ref_gray, test_gray)
             if not ok:
+                self.align_stats["failed"] += 1
                 return ref_rgb, ref_gray, ones > 0
             flags = cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP
             fn = cv2.warpPerspective if warp.shape[0] == 3 else cv2.warpAffine
@@ -123,10 +134,15 @@ class TemplateDiff(AnomalyDetector):
         else:
             H, ok = self._align_orb(ref_gray, test_gray)
             if not ok:
+                self.align_stats["failed"] += 1
                 return ref_rgb, ref_gray, ones > 0
             warped = [cv2.warpPerspective(x, H, (w, h), flags=cv2.INTER_LINEAR)
                       for x in (ref_rgb, ref_gray, ones)]
         valid = cv2.erode(warped[2], np.ones((5, 5), np.uint8)) > 0.99
+        if self.align_check and ncc(test_gray[valid], warped[1][valid]) <= ncc(test_gray, ref_gray):
+            self.align_stats["rejected"] += 1
+            return ref_rgb, ref_gray, ones > 0
+        self.align_stats["warped"] += 1
         return warped[0], warped[1], valid
 
     def predict(self, image, key=None):
@@ -155,4 +171,5 @@ class TemplateDiff(AnomalyDetector):
     def model_info(self):
         return {"n_templates_stored": len(self.refs), "align": self.align,
                 "n_templates": self.n_templates, "work_size_wh": list(self.size_wh or ()),
-                "open_size": self.open_size}
+                "open_size": self.open_size, "align_check": self.align_check,
+                "align_stats": dict(self.align_stats)}

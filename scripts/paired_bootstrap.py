@@ -1,0 +1,137 @@
+"""Paired bootstrap over test images for image-AUROC differences between two methods.
+
+The 72 (category, shots, seed) pairs of a comparison are not independent samples:
+all seeds of a category share the same test images. The uncertainty that matters is
+the finite test set. For every bootstrap round the test images of each category are
+resampled once (stratified by label) and the SAME indices are used for both methods
+and for all seeds and shots, so the difference is paired. Each round gives the
+six-category mean difference per shot (averaged over seeds) and overall.
+
+Input: predictions.csv.gz of an experiment record (per-image scores of every run).
+
+  python scripts/paired_bootstrap.py --record experiments/visa6_userplan_2026-11-04 \
+      --pair anomalydino_A_res448_672:anomalydino --pair anomalydino_A_res448_672:anomalydino_A_res672
+"""
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+def auroc(labels: np.ndarray, scores: np.ndarray) -> np.ndarray:
+    """Mann-Whitney AUROC; scores (..., n) share one label vector (n,). Ties count 1/2."""
+    pos, neg = scores[..., labels == 1], scores[..., labels == 0]
+    greater = (pos[..., :, None] > neg[..., None, :]).mean(axis=(-1, -2))
+    ties = (pos[..., :, None] == neg[..., None, :]).mean(axis=(-1, -2))
+    return greater + 0.5 * ties
+
+
+def collect(roots):
+    frames = []
+    for root in roots:
+        for f in Path(root).glob("*/*/shot*_seed*/scores.csv"):
+            shots, seed = (int(x) for x in f.parent.name.replace("shot", "").split("_seed"))
+            df = pd.read_csv(f)
+            df["method"], df["category"], df["shots"], df["seed"] = f.parents[2].name, f.parents[1].name, shots, seed
+            frames.append(df)
+    if not frames:
+        raise SystemExit(f"No scores.csv under {roots}")
+    return pd.concat(frames, ignore_index=True)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--record", default="experiments/visa6_userplan_2026-11-04")
+    ap.add_argument("--predictions", default=None, help="per-image predictions file (default: <record>/predictions.csv.gz)")
+    ap.add_argument("--results", nargs="+", default=None,
+                    help="instead of a predictions file: <out>/<dataset> folders of scripts/run.py; "
+                         "scores.csv of every run is collected (method = run folder name)")
+    ap.add_argument("--pair", action="append", required=True, help="METHOD:BASELINE (method directory names)")
+    ap.add_argument("--rounds", type=int, default=2000)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", default=None, help="default: <record>/summary/paired_bootstrap.{csv,md}")
+    args = ap.parse_args()
+    record = Path(args.record)
+    pred = collect(args.results) if args.results else pd.read_csv(args.predictions or record / "predictions.csv.gz")
+    pred["image"] = pred["path"].map(lambda p: "/".join(Path(p).parts[-3:]))
+    rng = np.random.default_rng(args.seed)
+
+    rows = []
+    for pair in args.pair:
+        method, base = pair.split(":")
+        sub = pred[pred.method.isin([method, base])]
+        if sub.method.nunique() != 2:
+            raise SystemExit(f"{pair}: methods not found in {record}")
+        cats = sorted(sub.category.unique())
+        shots = sorted(sub.shots.unique())
+        seeds = sorted(sub.seed.unique())
+        # scores[cat] : array (2 methods, shots, seeds, n_images), same image order everywhere
+        data = {}
+        for cat in cats:
+            c = sub[sub.category == cat]
+            images = sorted(c.image.unique())
+            labels = c.drop_duplicates("image").set_index("image").loc[images, "label"].to_numpy()
+            arr = np.full((2, len(shots), len(seeds), len(images)), np.nan)
+            for mi, m in enumerate((method, base)):
+                for si, k in enumerate(shots):
+                    for di, s in enumerate(seeds):
+                        r = c[(c.method == m) & (c.shots == k) & (c.seed == s)].set_index("image")
+                        if len(r) != len(images):
+                            raise SystemExit(f"{m} {cat} shot{k} seed{s}: {len(r)} of {len(images)} images")
+                        arr[mi, si, di] = r.loc[images, "score"].to_numpy()
+            data[cat] = (labels, arr)
+
+        def macro_diff(index_by_cat):
+            per_cat = []
+            for cat in cats:
+                labels, arr = data[cat]
+                idx = index_by_cat[cat]
+                a = auroc(labels[idx], arr[..., idx])          # (2, shots, seeds)
+                per_cat.append(a[0] - a[1])
+            d = np.mean(per_cat, axis=0)                        # (shots, seeds), six-category mean
+            return d.mean(axis=1), np.array([np.mean(per_cat, axis=(1, 2))])[0]
+
+        full = {cat: np.arange(len(data[cat][0])) for cat in cats}
+        point_shot, point_cat = macro_diff(full)
+        boot_shot, boot_cat = [], []
+        for _ in range(args.rounds):
+            idx = {}
+            for cat in cats:
+                labels = data[cat][0]
+                pos, neg = np.flatnonzero(labels == 1), np.flatnonzero(labels == 0)
+                idx[cat] = np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))])
+            s, c = macro_diff(idx)
+            boot_shot.append(s)
+            boot_cat.append(c)
+        boot_shot, boot_cat = np.array(boot_shot), np.array(boot_cat)
+
+        def row(scope, point, samples):
+            lo, hi = np.percentile(samples, [2.5, 97.5])
+            p = 2 * min((samples <= 0).mean(), (samples >= 0).mean())
+            return {"comparison": f"{method} vs {base}", "scope": scope, "delta_pp": 100 * point,
+                    "ci95_low_pp": 100 * lo, "ci95_high_pp": 100 * hi,
+                    "p_two_sided": max(p, 1 / args.rounds)}
+
+        for si, k in enumerate(shots):
+            rows.append(row(f"{k}-shot, {len(cats)}-cat mean", point_shot[si], boot_shot[:, si]))
+        rows.append(row(f"all shots, {len(cats)}-cat mean", point_shot.mean(), boot_shot.mean(axis=1)))
+        for ci, cat in enumerate(cats):
+            rows.append(row(f"{cat} (all shots)", point_cat[ci], boot_cat[:, ci]))
+
+    out = pd.DataFrame(rows)
+    target = Path(args.out) if args.out else record / "summary" / "paired_bootstrap"
+    out.to_csv(target.with_suffix(".csv"), index=False)
+    lines = [f"Image-AUROC difference (percentage points), paired bootstrap over test images "
+             f"({args.rounds} rounds, stratified by label, same resample for both methods, all seeds "
+             f"and shots). p = two-sided bootstrap p-value (floor 1/rounds).", "",
+             "| comparison | scope | Δ (pp) | 95% CI | p |", "|---|---|---:|---|---:|"]
+    for r in rows:
+        lines.append(f"| {r['comparison']} | {r['scope']} | {r['delta_pp']:+.2f} | "
+                     f"[{r['ci95_low_pp']:+.2f}, {r['ci95_high_pp']:+.2f}] | {r['p_two_sided']:.4f} |")
+    target.with_suffix(".md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

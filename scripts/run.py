@@ -15,6 +15,7 @@ Example:
       --shots 1 2 4 8 --seeds 0 1 2 --refs-from splits/visa
 """
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -46,6 +47,34 @@ def get_references(args, category, train_good, shots, seed):
         return refs, calib, f"file:{args.refs_from}"
     refs, calib = sample_references(train_good, shots, seed, args.n_calib)
     return refs, calib, "rule:official_anomalydino"
+
+
+def score_normals_only(method, args, category, train_good, shots, seed, out_dir):
+    """--calib-only: re-fit an existing run and score only normal TRAINING images: the 20
+    calibration files and, optionally, `--extra-normals` further normals that are neither
+    references nor calibration files (evenly spaced over the sorted pool). Writes
+    calibration_scores.json next to metrics.json, which is left unchanged; the recomputed
+    threshold is checked against the stored one. No test image is touched."""
+    meta = json.loads((out_dir / "metrics.json").read_text())
+    refs, calib, _ = get_references(args, category, train_good, shots, seed)
+    if [Path(p).name for p in refs] != [Path(p).name for p in meta["references"]]:
+        raise SystemExit(f"{out_dir}: references differ from the stored run")
+    seed_everything(seed)
+    method.fit([load_image(p) for p in refs], category=category, dataset=args.dataset, ref_keys=refs)
+    used = {Path(p).name for p in refs} | {Path(p).name for p in calib}
+    pool = [p for p in sorted(train_good, key=lambda q: Path(q).name) if Path(p).name not in used]
+    n = min(args.extra_normals, len(pool))
+    extra = [pool[int(i)] for i in np.linspace(0, len(pool) - 1, n)] if n > 0 else []
+    scores = {}
+    for group, paths in (("calibration", calib), ("extra_normals", extra)):
+        scores[group] = {Path(p).name: float(method.predict(load_image(p), key=p)[0]) for p in paths}
+    thr = float(np.percentile(list(scores["calibration"].values()), args.calib_percentile))
+    out = {"method": meta["method"], "tag": meta["tag"], "category": category, "shots": shots, "seed": seed,
+           "image_threshold_recomputed": thr, "image_threshold_stored": meta["image_threshold"],
+           "threshold_matches": bool(np.isclose(thr, meta["image_threshold"], rtol=1e-5, atol=1e-7)),
+           **scores}
+    (out_dir / "calibration_scores.json").write_text(json.dumps(out, indent=2))
+    return out
 
 
 def run_once(method, args, category, train_good, test, shots, seed, out_dir):
@@ -115,6 +144,11 @@ def main():
     ap.add_argument("--save-maps", action="store_true", help="store anomaly maps (needed for failure analysis)")
     ap.add_argument("--save-panels", type=int, default=0, help="qualitative panels per defect type")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--calib-only", action="store_true",
+                    help="for EXISTING runs: score only the calibration (and --extra-normals) training "
+                         "normals and write calibration_scores.json; test images are not used")
+    ap.add_argument("--extra-normals", type=int, default=0,
+                    help="with --calib-only: also score this many other non-reference training normals")
     args = ap.parse_args()
     args.opts_dict = parse_opts(args.opt)
 
@@ -133,6 +167,18 @@ def main():
         for shots in shots_list:
             for seed in seeds:
                 out_dir = Path(args.out) / args.dataset / method_dir / category / f"shot{shots}_seed{seed}"
+                if args.calib_only:
+                    if not (out_dir / "metrics.json").exists():
+                        print(f"[skip] {out_dir}: no finished run")
+                        continue
+                    if (out_dir / "calibration_scores.json").exists() and not args.overwrite:
+                        print(f"[skip] {out_dir} has calibration_scores.json")
+                        continue
+                    c = score_normals_only(method, args, category, train_good, shots, seed, out_dir)
+                    print(f"[{category:>12s}] shot={shots:<3d} seed={seed}  calibration re-scored, "
+                          f"threshold matches stored: {c['threshold_matches']}, "
+                          f"extra normals: {len(c['extra_normals'])}")
+                    continue
                 if (out_dir / "metrics.json").exists() and not args.overwrite:
                     print(f"[skip] {out_dir} exists")
                     continue

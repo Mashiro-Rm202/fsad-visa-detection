@@ -37,7 +37,8 @@ Pixel AUROC (normal test images included with all-zero masks), same layout:
 
 * **Part 3 vs. official** (72 pairs with identical references): image AUROC +0.71, pixel AUROC
   +0.37, AUPRO +1.23 points; image AUROC improves in 58 of 72 pairs and in every category on
-  average. Against a single-scale 672 px control it still gains +0.43, so the fusion matters,
+  average. A paired bootstrap over test images gives +0.71 [95 % CI +0.41, +1.04] overall and a
+  positive lower bound at every shot ([paired_bootstrap.md](experiments/visa6_userplan_2026-11-04/summary/paired_bootstrap.md)). Against a single-scale 672 px control it still gains +0.43, so the fusion matters,
   not only the higher resolution. The direction was fixed before these runs; no setting was
   tuned on test labels.
 * **Cost**: 3.3× the latency and 2.6× the GPU memory of the official model
@@ -121,6 +122,10 @@ python utils/prepare_data.py --split-type 1cls --data-folder ./VisA --save-folde
 DINOv2 ViT-S/14 weights (~85 MB) are fetched by `torch.hub`; pass a local hub directory
 with `--opt hub_repo=...` (experiments) or `--hub-repo` (demo) to run offline. The official
 AnomalyDINO code needs CUDA; neighbour search runs on the CPU (`--faiss_on_cpu`).
+
+Follow-up experiments on the weak points (score aggregation, calibration gap, cheaper Part 3,
+template alignment check) are planned in [`docs/round2_plan.md`](docs/round2_plan.md) and run by
+`scripts/run_round2.sh`.
 
 ## Reproducing the experiments
 

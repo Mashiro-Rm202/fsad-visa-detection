@@ -30,6 +30,11 @@ VARIANTS = [
     ('anomalydino_B_refpca', 'anomalydino', {'mask_source': 'reference'}),
     ('template_diff', 'template_diff', {}),
     ('template_diff_noalign_open3', 'template_diff', {'align': 'none', 'open_size': 3}),
+    # round 2: cheaper variants of the Part 3 model (run with --only ... and a separate --results)
+    ('anomalydino_A_norot672', 'anomalydino', {'resolutions': [448, 672], 'extra_res_rotation': False}),
+    ('anomalydino_A_half', 'anomalydino', {'resolutions': [448, 672], 'half': True}),
+    ('anomalydino_A_norot672_half', 'anomalydino',
+     {'resolutions': [448, 672], 'extra_res_rotation': False, 'half': True}),
 ]
 
 
@@ -38,13 +43,15 @@ def main():
     ap.add_argument('--data-root', required=True)
     ap.add_argument('--results', type=Path, default=Path('results_supplement'))
     ap.add_argument('--hub-repo', required=True)
+    ap.add_argument('--only', nargs='*', default=None, help='benchmark only these variant tags')
     args = ap.parse_args()
+    variants = [v for v in VARIANTS if args.only is None or v[0] in args.only]
     torch.set_num_threads(4)
     cv2.setNumThreads(4)
     rows = []
     out = args.results / 'benchmark'
     out.mkdir(exist_ok=True)
-    for tag, method, opts in VARIANTS:
+    for tag, method, opts in variants:
         for cat in VISA_COURSE:
             seed_everything(0)
             refs, calib = load_references(str(ROOT / 'splits/visa'), args.data_root, cat, 4, 0)
@@ -117,7 +124,7 @@ def main():
              'Disk decoding excluded; all prediction stages included. No competing experiment workers.', '',
              '| method | mean ms/image | CUDA peak MB |', '|---|---:|---:|']
     efficiency = []
-    for tag, _, _ in VARIANTS:
+    for tag, _, _ in variants:
         group = [r for r in rows if r['method'] == tag]
         ms = float(np.mean([r['predict_mean_ms'] for r in group]))
         gpu = max(r['peak_memory_mb'] for r in group) if tag.startswith('anomalydino') else None

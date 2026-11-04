@@ -33,6 +33,12 @@ Part 3 switches (all off by default; pass with --opt, give each run a --tag):
     mask_ref_images=true   also drop background patches from the memory bank.
     mask_min_fg=0.1        if a mask keeps less than this fraction of patches, treat
                            it as a masking failure and do not mask that image.
+  Follow-ups of direction A (round 2)
+    score_agg=max|topk     image score from the patch distances: max, or mean of the
+                           `score_topk` largest (default top1p = mean of the top 1%, official).
+                           Targets defects that are localised but covered by too few patches.
+    extra_res_rotation=false  build the memory banks of the 2nd+ resolution without the 8
+                           rotations (8x smaller bank, cheaper kNN); the 448 bank keeps them.
 """
 import os
 from typing import Dict, List, Optional, Sequence, Tuple, Union
@@ -116,7 +122,8 @@ class AnomalyDINO(AnomalyDetector):
                  bank_chunk: int = 32768, sigma: float = 4.0, cache: bool = True,
                  mask_morph: str = "official", resolutions: Optional[Sequence[int]] = None,
                  ms_fuse: str = "mean", mask_source: str = "image",
-                 mask_threshold: Union[float, str] = 10.0, mask_min_fg: float = 0.0):
+                 mask_threshold: Union[float, str] = 10.0, mask_min_fg: float = 0.0,
+                 score_agg: str = "top1p", score_topk: int = 3, extra_res_rotation: bool = True):
         super().__init__(device)
         self.backbone_name, self.preprocess = backbone, preprocess
         self.resolutions = [int(r) for r in resolutions] if resolutions else [int(resolution)]
@@ -131,6 +138,8 @@ class AnomalyDINO(AnomalyDetector):
         assert not (mask_threshold == "otsu" and mask_source == "image"), "otsu needs mask_source=reference"
         self.mask_morph, self.ms_fuse = mask_morph, ms_fuse
         self.mask_source, self.mask_threshold, self.mask_min_fg = mask_source, mask_threshold, mask_min_fg
+        assert score_agg in ("top1p", "max", "topk")
+        self.score_agg, self.score_topk, self.extra_res_rotation = score_agg, int(score_topk), extra_res_rotation
         self.cache: Dict = {}
 
         source = "local" if os.path.isdir(hub_repo) else "github"
@@ -246,8 +255,9 @@ class AnomalyDINO(AnomalyDetector):
                     first = [self._features(img, key, 0, res) for img, key in zip(ref_images, ref_keys)]
                     self.ref_pca[res] = self._fit_reference_pca([f[1] for f in first], [f[2] for f in first])
                 bank = []
+                res_angles = angles if (res == self.resolutions[0] or self.extra_res_rotation) else (0,)
                 for img, key in zip(ref_images, ref_keys):
-                    for angle in angles:
+                    for angle in res_angles:
                         feats, raw, grid = self._features(img, key, angle, res)
                         if self.masking and self.mask_ref_images:
                             feats = feats[torch.from_numpy(self.background_mask(raw, grid, res))]
@@ -279,13 +289,21 @@ class AnomalyDINO(AnomalyDetector):
                 dist = self._knn_distance(f, self.banks[res]).numpy()
                 if self.masking:
                     dist[~self.background_mask(raw, grid, res)] = 0.0
-                scores.append(mean_top1p(dist))
+                scores.append(self._aggregate(dist))
                 maps.append(cv2.resize(dist.reshape(grid).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR))
             fuse = np.mean if self.ms_fuse == "mean" else np.max
             score = float(fuse(scores))
             amap = maps[0] if len(maps) == 1 else fuse(np.stack(maps), axis=0)
             amap = gaussian_filter(amap, sigma=self.sigma)
         return score, amap
+
+    def _aggregate(self, dist: np.ndarray) -> float:
+        """Image score from patch distances (masked patches are 0 and never selected)."""
+        if self.score_agg == "max":
+            return float(dist.max())
+        if self.score_agg == "topk":
+            return float(np.sort(dist.ravel())[-self.score_topk:].mean())
+        return mean_top1p(dist)
 
     def clear_cache(self):
         self.cache.clear()
@@ -301,4 +319,6 @@ class AnomalyDINO(AnomalyDetector):
                 "mask_ref_images": self.mask_ref_images, "mask_min_fg": self.mask_min_fg,
                 "mask_fallbacks": int(getattr(self, "mask_fallbacks", 0)),
                 "rotation": bool(getattr(self, "rotation", False)), "ms_fuse": self.ms_fuse,
+                "score_agg": self.score_agg, "score_topk": self.score_topk,
+                "extra_res_rotation": self.extra_res_rotation,
                 "bank_patches": n, "feature_dim": c, "bank_mb": float(n * c * 4 / 2**20)}

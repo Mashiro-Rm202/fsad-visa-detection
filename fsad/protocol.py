@@ -63,6 +63,7 @@ def evaluate_and_save(cfg: Dict, test: List[Sample], scores: Sequence[float], ma
         "metrics": metrics, "efficiency": cfg["efficiency"], "model_info": cfg["model_info"],
         "opts": cfg["opts"], "ref_source": cfg.get("ref_source", ""),
         "references": cfg["references"], "calibration": cfg["calibration"],
+        "calibration_scores": [float(x) for x in calib_scores],
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
