@@ -1,0 +1,74 @@
+[
+  {
+    "method": "template_diff",
+    "mean_ms": 18.472909933310195,
+    "peak_gpu_mib": 0,
+    "mean_bank_mb": 0.0,
+    "categories": 6,
+    "images_per_category": 10,
+    "shots": 4,
+    "feature_cache": false,
+    "includes_feature_extraction": true,
+    "includes_disk_decode": false
+  },
+  {
+    "method": "official_anomalydino",
+    "mean_ms": 164.26737006667432,
+    "peak_gpu_mib": 120.4755859375,
+    "mean_bank_mb": 59.75,
+    "categories": 6,
+    "images_per_category": 10,
+    "shots": 4,
+    "feature_cache": false,
+    "includes_feature_extraction": true,
+    "includes_disk_decode": false
+  },
+  {
+    "method": "official_anomalydino_foreground_bank",
+    "mean_ms": 103.09437830001116,
+    "peak_gpu_mib": 121.4130859375,
+    "mean_bank_mb": 22.899658203125,
+    "categories": 6,
+    "images_per_category": 10,
+    "shots": 4,
+    "feature_cache": false,
+    "includes_feature_extraction": true,
+    "includes_disk_decode": false
+  },
+  {
+    "method": "anomalydino",
+    "mean_ms": 81.80124516666183,
+    "peak_gpu_mib": 455.45751953125,
+    "mean_bank_mb": 59.75,
+    "categories": 6,
+    "images_per_category": 10,
+    "shots": 4,
+    "feature_cache": false,
+    "includes_feature_extraction": true,
+    "includes_disk_decode": false
+  },
+  {
+    "method": "anomalyclip",
+    "mean_ms": 344.53774285000236,
+    "peak_gpu_mib": 2034.9619140625,
+    "mean_bank_mb": 0.0,
+    "categories": 6,
+    "images_per_category": 10,
+    "shots": 0,
+    "feature_cache": false,
+    "includes_feature_extraction": true,
+    "includes_disk_decode": false
+  },
+  {
+    "method": "autoencoder",
+    "mean_ms": 9.07577425002728,
+    "peak_gpu_mib": 25.9140625,
+    "mean_bank_mb": 0.0,
+    "categories": 6,
+    "images_per_category": 10,
+    "shots": 8,
+    "feature_cache": false,
+    "includes_feature_extraction": true,
+    "includes_disk_decode": false
+  }
+]

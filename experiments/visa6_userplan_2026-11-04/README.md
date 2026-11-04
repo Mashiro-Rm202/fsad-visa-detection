@@ -100,4 +100,4 @@ PYTHON=/home/xzx/miniconda3/envs/py311/bin/python bash scripts/run_supplement.sh
 
 [runs.jsonl](runs.jsonl)保留全部指标、参考图、阈值和运行信息；[predictions.csv.gz](predictions.csv.gz)保留 80,640 条预测；[manifest.json](manifest.json)记录归档文件的 SHA-256。24 张[代表性导出](demo_examples/summary.csv)包含正确和错误案例，是保存结果的展示，不是交互录屏。
 
-完整 maps、数据、权重和 ZIP 保留本机 `D:\project_run\.worktrees\user-plan\results_supplement`，不上传大文件。此前 main/`ca0abb9` 的实验保留为历史证据，本次以用户分支实现与本目录的补跑为准。
+完整 maps、数据、权重和 ZIP 保留本机 `D:\project_run\.worktrees\user-plan\results_supplement`，不上传大文件。此前 main/`ca0abb9` 的实验已移到 [历史目录](../history/main_ca0abb9_2026-11-04/README.md)，本次以用户分支实现与本目录的补跑为准。

@@ -12,6 +12,7 @@ are optional extensions.
 
 > GPU 补跑与结果说明：[504 个配置、配对消融、失败分析及独立测速](experiments/visa6_userplan_2026-11-04/README.md)。
 > 本次直接使用用户分支 `aa9b546`；正式课程报告和交互录屏仍单独准备。
+> 早期独立实现（`ca0abb9`）的结果和 23 步工作流程文档已移到 [历史目录](experiments/history/main_ca0abb9_2026-11-04/README.md)，仅作存档。
 
 ## Repository layout
 
@@ -198,7 +199,8 @@ Settings are fixed in advance (no tuning on test labels); every variant uses the
 - [x] Template difference, AnomalyDINO, demo — smoke-tested on synthetic data
 - [x] Part 3 candidates A and B, reproduction / paired-difference tables, figure and demo export scripts
 - [x] Real VisA corrective core matrix on the RTX 4060: 432 new configurations + 72 official-output re-evaluations; audited, with the user's A/B and ECC implementation
-- [ ] Choose the Part 3 direction from the failure analysis, five difficult examples, demo video, report
+- [x] Part 3 direction: A (448+672 fusion), pre-registered; +0.71 image / +0.37 pixel AUROC vs. 448 (58/72 pairs better), 3.3x latency
+- [ ] Demo video, report (see `TASKS_zh.md` for the remaining steps and next directions)
 
 ## References
 

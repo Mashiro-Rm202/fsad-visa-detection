@@ -1,0 +1,34 @@
+{
+  "protocol": "visa6-sorted20-official-reference-selection-v1",
+  "data_counts": {
+    "candle/test/anomaly": 100,
+    "candle/test/good": 100,
+    "candle/train/good": 900,
+    "capsules/test/anomaly": 100,
+    "capsules/test/good": 60,
+    "capsules/train/good": 542,
+    "cashew/test/anomaly": 100,
+    "cashew/test/good": 50,
+    "cashew/train/good": 450,
+    "chewinggum/test/anomaly": 100,
+    "chewinggum/test/good": 50,
+    "chewinggum/train/good": 453,
+    "fryum/test/anomaly": 100,
+    "fryum/test/good": 50,
+    "fryum/train/good": 450,
+    "pipe_fryum/test/anomaly": 100,
+    "pipe_fryum/test/good": 50,
+    "pipe_fryum/train/good": 450
+  },
+  "official_source_unchanged": true,
+  "completed_runs": {
+    "anomalyclip": 6,
+    "anomalydino": 72,
+    "autoencoder": 12,
+    "official_anomalydino": 72,
+    "official_anomalydino_foreground_bank": 72,
+    "template_diff": 72
+  },
+  "expected_runs": 306,
+  "status": "passed"
+}

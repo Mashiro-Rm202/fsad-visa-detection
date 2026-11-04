@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "method": "official_anomalydino_foreground_bank",
+  "category": "candle",
+  "shots": 4,
+  "seed": 0,
+  "api_name": "/analyze",
+  "input": "candle/test/anomaly/000.JPG",
+  "summary": "### OK (normal)\n\n| | value |\n|---|---|\n| anomaly score | 0.1500 |\n| image threshold | 0.1772 |\n| method | official_anomalydino_foreground_bank |\n| calibration normals | 20 |",
+  "outputs": [
+    {
+      "path": "demo_run/overlay.webp",
+      "size": [
+        1284,
+        1168
+      ],
+      "bytes": 52626,
+      "format": "WEBP"
+    },
+    {
+      "path": "demo_run/heatmap.webp",
+      "size": [
+        1284,
+        1168
+      ],
+      "bytes": 41318,
+      "format": "WEBP"
+    },
+    {
+      "path": "demo_run/prediction.webp",
+      "size": [
+        1284,
+        1168
+      ],
+      "bytes": 78956,
+      "format": "WEBP"
+    }
+  ],
+  "elapsed_s": 7.989719303999664,
+  "scope": "Functional image-to-score/decision/heatmap test, not an accuracy estimate",
+  "expected_label": 1,
+  "predicted_label": 0,
+  "prediction_correct": false,
+  "observation": "The first sorted anomalous candle input was classified OK. This is a real false negative; the smoke test validates the working API/output contract, not successful defect detection.",
+  "visual_outputs_reviewed": true,
+  "finished": "2026-11-04T14:02:02.403939+08:00"
+}
