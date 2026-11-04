@@ -168,6 +168,24 @@ def write_split_files(splits_dir: str, data_root: str, categories: List[str], sh
     return counts
 
 
+def relocate(path: str, data_root: Optional[str]) -> str:
+    """Maps an image path recorded on another machine onto the local data root.
+
+    Result files store absolute paths (e.g. /home/<user>/data/visa/candle/test/bad/001.JPG).
+    If the path does not exist and a data root is given, the trailing
+    <category>/<split>/<type>/<file> part is joined with data_root instead.
+    """
+    if data_root is None or Path(path).exists():
+        return path
+    parts = Path(str(path).replace("\\", "/")).parts
+    for i in range(len(parts) - 1, 0, -1):
+        if parts[i] in ("test", "train", "ground_truth") and i >= 1:
+            candidate = Path(data_root, *parts[i - 1:])
+            if candidate.exists():
+                return str(candidate)
+    return path
+
+
 def load_image(path: str) -> np.ndarray:
     """RGB uint8 array (grayscale MVTec categories are expanded to 3 channels)."""
     return np.array(Image.open(path).convert("RGB"))

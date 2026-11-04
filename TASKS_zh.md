@@ -85,6 +85,8 @@ bash scripts/run_all.sh data/VisA_pytorch/1cls
 
 ## 六、接下来的改进方向（依据补跑结果）
 
+> **运行前先读 `docs/RUNBOOK_zh.md`**（操作指南，分“原 4060 电脑”和“新电脑”两种情况）。
+>
 > **更新**：下面第 1、2、3、4 条都已落实为代码和第二轮实验脚本，方案和判读规则见 `docs/round2_plan.md`，运行方式是 `bash scripts/run_round2.sh ...`。第 4 条（统计显著性）已经算完：A 在每个 shot 下都显著，结果见 `experiments/visa6_userplan_2026-11-04/summary/paired_bootstrap.md`。
 
 Part 3 只需要一个改进，A 已经确定。下面这些是**加强 A 的论证和分析**，不是要换方向。按优先级排列，最好先把第五节的必交材料做完。

@@ -54,6 +54,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 from sklearn.decomposition import PCA
 
+from fsad import settings
 from fsad.methods.base import AnomalyDetector, mean_top1p
 
 IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
@@ -121,7 +122,7 @@ class AnomalyDINO(AnomalyDetector):
                  resolution: int = 448, preprocess: str = "agnostic",
                  masking: Optional[bool] = None, rotation: Optional[bool] = None,
                  mask_ref_images: bool = False, layers: Optional[Sequence[int]] = None,
-                 knn_k: int = 1, half: bool = False, hub_repo: str = "facebookresearch/dinov2",
+                 knn_k: int = 1, half: bool = False, hub_repo: Optional[str] = None,
                  bank_chunk: int = 32768, sigma: float = 4.0, cache: bool = True,
                  mask_morph: str = "official", resolutions: Optional[Sequence[int]] = None,
                  ms_fuse: str = "mean", mask_source: str = "image",
@@ -148,6 +149,7 @@ class AnomalyDINO(AnomalyDetector):
         self.coreset, self.coreset_dim = float(coreset), int(coreset_dim)
         self.cache: Dict = {}
 
+        hub_repo = os.path.expanduser(hub_repo or settings.DINOV2_HUB)  # FSAD_DINOV2_HUB or GitHub
         source = "local" if os.path.isdir(hub_repo) else "github"
         self.model = torch.hub.load(hub_repo, backbone, source=source).eval().to(self.device)
         if self.half:

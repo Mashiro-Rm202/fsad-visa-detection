@@ -26,6 +26,7 @@ from scipy.ndimage import gaussian_filter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fsad import settings  # noqa: E402
 
 from fsad.data import N_CALIB, load_category, load_references, resolve_categories  # noqa: E402
 from fsad.methods.base import mean_top1p  # noqa: E402
@@ -59,7 +60,7 @@ def read_timings(run_dir: Path, seed: int, category: str):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data-root", required=True)
+    ap.add_argument("--data-root", default=settings.DATA_ROOT)
     ap.add_argument("--official-dir", default="third_party/AnomalyDINO/results_VisA/dinov2_vits14_448")
     ap.add_argument("--official-tag", default="calib20", help="--tag passed to the official run")
     ap.add_argument("--preprocess", default="agnostic")
@@ -77,6 +78,7 @@ def main():
     ap.add_argument("--save-panels", type=int, default=0)
     ap.add_argument("--overwrite", action="store_true")
     args = ap.parse_args()
+    args.data_root = settings.require_data_root(args.data_root)
 
     categories = resolve_categories(args.categories, args.data_root)
     official = Path(args.official_dir)

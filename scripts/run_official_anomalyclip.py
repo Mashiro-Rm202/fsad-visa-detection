@@ -26,6 +26,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fsad import settings  # noqa: E402
 from fsad.data import find_mask  # noqa: E402
 
 REPO = ROOT / "third_party" / "AnomalyCLIP"
@@ -53,11 +54,12 @@ def write_meta(data_root: Path, categories):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data-root", required=True)
+    ap.add_argument("--data-root", default=settings.DATA_ROOT)
     ap.add_argument("--dataset", default="visa", choices=list(CHECKPOINTS))
     ap.add_argument("--categories", nargs="+", required=True)
     ap.add_argument("--save-path", default="results_official/anomalyclip")
     args = ap.parse_args()
+    args.data_root = settings.require_data_root(args.data_root)
     data_root, save_path = Path(args.data_root).resolve(), Path(args.save_path).resolve()
     write_meta(data_root, args.categories)
 

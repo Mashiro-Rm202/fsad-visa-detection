@@ -6,6 +6,8 @@ images warm up each fitted model. Timings cover predict() end to end, including
 preprocessing, feature extraction, scoring and map generation, but not disk I/O.
 """
 import argparse
+import platform
+import subprocess
 import csv
 import gc
 import json
@@ -19,9 +21,10 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fsad import settings
 from fsad.data import VISA_COURSE, load_category, load_image, load_references
 from fsad.methods import build_method
-from fsad.utils import seed_everything, synchronize
+from fsad.utils import get_device, seed_everything, synchronize
 
 VARIANTS = [
     ('anomalydino', 'anomalydino', {}),
@@ -39,19 +42,36 @@ VARIANTS = [
 ]
 
 
+def git_commit():
+    try:
+        return subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, capture_output=True,
+                              text=True, check=True).stdout.strip()
+    except Exception:
+        return 'unknown'
+
+
+def device_name(device):
+    dev = get_device(device)
+    if dev.type == 'cuda':
+        return torch.cuda.get_device_name(dev)
+    return {'mps': 'Apple MPS', 'cpu': platform.processor() or 'CPU'}.get(dev.type, str(dev))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--data-root', required=True)
+    ap.add_argument('--data-root', default=settings.DATA_ROOT)
     ap.add_argument('--results', type=Path, default=Path('results_supplement'))
-    ap.add_argument('--hub-repo', required=True)
+    ap.add_argument('--hub-repo', default=settings.DINOV2_HUB, help='default: FSAD_DINOV2_HUB or GitHub')
+    ap.add_argument('--device', default=settings.DEVICE, help='device of the DINO models (default: FSAD_DEVICE)')
+    ap.add_argument('--threads', type=int, default=settings.THREADS or 4)
     ap.add_argument('--only', nargs='*', default=None, help='benchmark only these variant tags')
     args = ap.parse_args()
     variants = [v for v in VARIANTS if args.only is None or v[0] in args.only]
-    torch.set_num_threads(4)
-    cv2.setNumThreads(4)
+    args.data_root = settings.require_data_root(args.data_root)
+    settings.apply_threads(args.threads)
     rows = []
     out = args.results / 'benchmark'
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for tag, method, opts in variants:
         for cat in VISA_COURSE:
             seed_everything(0)
@@ -62,7 +82,7 @@ def main():
             selected = [s for s in test if s.label == 0][:5] + [s for s in test if s.label == 1][:5]
             assert len(selected) == 10
             images = [load_image(s.path) for s in selected]
-            method_opts = dict(opts, device='cuda' if method == 'anomalydino' else 'cpu')
+            method_opts = dict(opts, device=args.device if method == 'anomalydino' else 'cpu')
             if method == 'anomalydino':
                 method_opts.update(cache=False, hub_repo=args.hub_repo)
             start = time.perf_counter()
@@ -88,8 +108,10 @@ def main():
                        predict_mean_ms=float(np.mean(durations)),
                        predict_median_ms=float(np.median(durations)),
                        peak_memory_mb=model.memory.peak_mb(),
-                       memory_measure='CUDA allocator peak after warmup' if model.device.type == 'cuda'
-                                      else 'process max RSS upper bound, not resettable',
+                       memory_measure={'cuda': 'CUDA allocator peak after warmup',
+                                       'mps': 'MPS driver allocation, sampled maximum'}.get(
+                                           model.device.type, 'process max RSS upper bound, not resettable'),
+                       device=str(model.device),
                        model_info=model.model_info(),
                        image_paths=[s.path for s in selected], durations_ms=durations)
             rows.append(row)
@@ -106,16 +128,18 @@ def main():
         writer.writeheader()
         writer.writerows(flat)
     (out / 'protocol.json').write_text(json.dumps(dict(
-        source_commit='aa9b546', cache=False, concurrent_experiment_workers=0,
+        source_commit=git_commit(), cache=False, concurrent_experiment_workers=0,
+        device=args.device, device_name=device_name(args.device), platform=platform.platform(),
+        torch_version=torch.__version__,
         shots=4, seed=0, categories=VISA_COURSE, images_per_category=10,
-        warmup_images_per_category=2, cpu_threads=4,
+        warmup_images_per_category=2, cpu_threads=args.threads,
         sampling='First five sorted normal and five sorted anomalous test samples in each category; speed sample, not accuracy evaluation',
         timed_scope='predict() including preprocessing, extraction, scoring, full-resolution map; disk decoding excluded',
         initialization_and_fit='Measured separately; caches disabled for both fit and prediction',
         matrix_timing_caveat='Matrix timings include competing jobs and a 60-second scheduling diagnostic; use this independent benchmark for efficiency claims'
     ), indent=2))
     summary = args.results / 'summary'
-    summary.mkdir(exist_ok=True)
+    summary.mkdir(parents=True, exist_ok=True)
     for suffix in ['csv', 'md']:
         original = summary / f'efficiency.{suffix}'
         if original.exists():
@@ -123,7 +147,8 @@ def main():
     lines = ['Independent cache-disabled benchmark, 4-shot seed 0, six categories.', '',
              'Five normal and five anomalous test images per category, two warmups. '
              'Disk decoding excluded; all prediction stages included. No competing experiment workers.', '',
-             '| method | mean ms/image | CUDA peak MB |', '|---|---:|---:|']
+             f'Device: {device_name(args.device)}; CPU threads: {args.threads}; commit {git_commit()}.', '',
+             '| method | mean ms/image | accelerator peak MB |', '|---|---:|---:|']
     efficiency = []
     for tag, _, _ in variants:
         group = [r for r in rows if r['method'] == tag]

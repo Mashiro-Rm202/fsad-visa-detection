@@ -119,13 +119,20 @@ python utils/prepare_data.py --split-type 1cls --data-folder ./VisA --save-folde
 | fryum | 450 | 50 | 100 |
 | pipe_fryum | 450 | 50 | 100 |
 
-DINOv2 ViT-S/14 weights (~85 MB) are fetched by `torch.hub`; pass a local hub directory
-with `--opt hub_repo=...` (experiments) or `--hub-repo` (demo) to run offline. The official
+DINOv2 ViT-S/14 weights (~85 MB) are fetched by `torch.hub`; to run offline set
+`FSAD_DINOV2_HUB` to a local hub directory (or pass `--opt hub_repo=...` / `--hub-repo`). The official
 AnomalyDINO code needs CUDA; neighbour search runs on the CPU (`--faiss_on_cpu`).
 
 Follow-up experiments on the weak points (score aggregation, calibration gap, cheaper Part 3,
-template alignment check) are planned in [`docs/round2_plan.md`](docs/round2_plan.md) and run by
-`scripts/run_round2.sh`.
+coreset, multi-layer features, template alignment) are planned in
+[`docs/round2_plan.md`](docs/round2_plan.md) and run by `scripts/run_round2.sh`.
+**Before running anything on a machine, read the operations guide
+[`docs/RUNBOOK_zh.md`](docs/RUNBOOK_zh.md)** (Chinese; machine settings, the original vs. a new
+machine, smoke test, checks, what to commit).
+
+Machine-specific values (data folder, DINOv2 cache, device, CPU threads, Python) are never
+hard-coded: copy `configs/local.env.example` to `configs/local.env` (git-ignored) or set the
+`FSAD_*` environment variables; command-line options override both.
 
 ## Reproducing the experiments
 

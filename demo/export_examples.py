@@ -22,7 +22,8 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fsad.data import Sample, find_mask, load_image, load_mask, resolve_categories  # noqa: E402
+from fsad import settings  # noqa: E402
+from fsad.data import Sample, find_mask, load_image, load_mask, resolve_categories, relocate  # noqa: E402
 from fsad.viz import binarize, draw_contours, overlay  # noqa: E402
 
 
@@ -57,6 +58,8 @@ def main():
     ap.add_argument("--per-category", type=int, default=4)
     ap.add_argument("--size", type=int, default=320, help="tile height in pixels")
     ap.add_argument("--out", default="anomaly_demo")
+    ap.add_argument("--data-root", default=settings.DATA_ROOT,
+                    help="local VisA folder; maps image paths recorded on another machine (default: FSAD_DATA_ROOT)")
     ap.add_argument("--video", default=None, help="recorded demo video to include")
     ap.add_argument("--zip", default=None, help="write this zip with the outputs (+ video)")
     args = ap.parse_args()
@@ -78,11 +81,11 @@ def main():
             rows = list(csv.DictReader(f))
         for r in pick(rows, thr, args.per_category, rng):
             path, label, score = r["path"], int(r["label"]), float(r["score"])
-            image = load_image(path)
+            image = load_image(relocate(path, args.data_root))
             h, w = image.shape[:2]
             amap = cv2.resize(maps[path].astype(np.float32), (w, h))
             pred = binarize(amap, pix_thr, min_area=int((min(h, w) / 64) ** 2))
-            gt = load_mask(Sample(path, label, r["defect_type"], find_mask(path) if label else None), (h, w))
+            gt = load_mask(Sample(path, label, r["defect_type"], find_mask(relocate(path, args.data_root)) if label else None), (h, w))
             ng = score > thr
             scale = args.size / h
             tiles = [draw_contours(image, gt, (0, 255, 0), max(2, w // 250)),

@@ -10,7 +10,7 @@ Methods: the Part 3 model (AnomalyDINO with 448+672 multi-resolution fusion, def
 AnomalyDINO with the official settings (448) and the Part 1 template difference.
 
   python demo/app.py --data-root data/VisA_pytorch/1cls
-  python demo/app.py --data-root data/VisA_pytorch/1cls --hub-repo ~/.cache/torch/hub/facebookresearch_dinov2_main
+  python demo/app.py      # with FSAD_DATA_ROOT / FSAD_DINOV2_HUB set in configs/local.env
 """
 import argparse
 import sys
@@ -22,6 +22,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fsad.data import N_CALIB, list_categories, load_category, load_image, sample_references  # noqa: E402
+from fsad import settings  # noqa: E402
 from fsad.methods import build_method  # noqa: E402
 from fsad.metrics import threshold_at_fpr  # noqa: E402
 from fsad.viz import binarize, colorize, draw_contours, overlay  # noqa: E402
@@ -145,10 +146,10 @@ def build_ui():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data-root", default=None)
+    ap.add_argument("--data-root", default=settings.DATA_ROOT, help="default: FSAD_DATA_ROOT")
     ap.add_argument("--dataset", default="visa")
-    ap.add_argument("--device", default="auto")
-    ap.add_argument("--hub-repo", default=None, help="local DINOv2 torch.hub directory (offline use)")
+    ap.add_argument("--device", default=settings.DEVICE, help="default: FSAD_DEVICE or auto")
+    ap.add_argument("--hub-repo", default=None, help="local DINOv2 torch.hub directory (default: FSAD_DINOV2_HUB)")
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--share", action="store_true")
     ARGS = ap.parse_args()

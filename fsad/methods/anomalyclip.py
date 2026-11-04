@@ -14,6 +14,7 @@ The checkpoint is picked from `test_dataset` unless `checkpoint` is given.
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Optional
 
 import numpy as np
 import torch
@@ -21,6 +22,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 
 from fsad.data import resize_map
+from fsad import settings
 from fsad.methods.base import AnomalyDetector
 
 DEFAULT_REPO = Path(__file__).resolve().parents[2] / "third_party" / "AnomalyCLIP"
@@ -47,7 +49,7 @@ class AnomalyCLIPAD(AnomalyDetector):
     zero_shot = True
 
     def __init__(self, device: str = "auto", checkpoint: str = None, test_dataset: str = "visa",
-                 repo: str = str(DEFAULT_REPO), clip_cache: str = "~/.cache/clip",
+                 repo: str = str(DEFAULT_REPO), clip_cache: Optional[str] = None,
                  image_size: int = 518, features_list=(6, 12, 18, 24), depth: int = 9,
                  n_ctx: int = 12, t_n_ctx: int = 4, feature_map_layer=(0, 1, 2, 3),
                  dpam_layer: int = 20, sigma: float = 4.0):
@@ -71,7 +73,7 @@ class AnomalyCLIPAD(AnomalyDetector):
                   "learnabel_text_embedding_length": t_n_ctx}
 
         model, _ = AnomalyCLIP_lib.load("ViT-L/14@336px", device=self.device, design_details=params,
-                                        download_root=str(Path(clip_cache).expanduser()))
+                                        download_root=str(Path(clip_cache or settings.CLIP_CACHE).expanduser()))
         model.eval()
         prompt_learner = AnomalyCLIP_PromptLearner(model.to("cpu"), params)
         state = torch.load(checkpoint, map_location="cpu")

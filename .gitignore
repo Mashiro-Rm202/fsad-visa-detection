@@ -13,3 +13,4 @@ splits/visa_rule/
 anomaly_demo/
 !experiments/visa6_userplan_2026-11-04/failure_analysis/
 !experiments/visa6_userplan_2026-11-04/failure_analysis/**
+configs/local.env

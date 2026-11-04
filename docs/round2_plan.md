@@ -4,11 +4,13 @@
 
 下面所有设置都在运行之前固定，不依据测试集指标来挑选；无论结果好坏，都完整报告。
 
-运行方式：
+运行方式：先按 [`docs/RUNBOOK_zh.md`](RUNBOOK_zh.md) 准备 `configs/local.env`，然后执行：
 
 ```bash
-bash scripts/run_round2.sh DATA_ROOT results_supplement LOCAL_DINOV2_HUB results_round2
+bash scripts/run_round2.sh
 ```
+
+在原来的 4060 电脑上可以直接运行。换到新电脑时，要先运行 `Rbase`，详见操作指南第 4 节。
 
 | 步骤 | 需要 | 预计耗时 |
 |---|---|---|

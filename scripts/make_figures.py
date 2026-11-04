@@ -30,7 +30,8 @@ import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from fsad.data import Sample, find_mask, load_image, load_mask, resolve_categories  # noqa: E402
+from fsad import settings  # noqa: E402
+from fsad.data import Sample, find_mask, load_image, load_mask, resolve_categories, relocate  # noqa: E402
 from fsad.viz import draw_contours, overlay  # noqa: E402
 
 
@@ -112,6 +113,8 @@ def main():
     ap.add_argument("--n-normal", type=int, default=2)
     ap.add_argument("--images", nargs="*", default=None, help="explicit test image paths (as in scores.csv)")
     ap.add_argument("--out", default="figures/difficult_examples.png")
+    ap.add_argument("--data-root", default=settings.DATA_ROOT,
+                    help="local VisA folder; maps image paths recorded on another machine (default: FSAD_DATA_ROOT)")
     args = ap.parse_args()
     results = Path(args.results)
     categories = resolve_categories(args.categories)
@@ -136,10 +139,10 @@ def main():
     axes = np.atleast_2d(axes)
     table = []
     for i, (diff, label, cat, path) in enumerate(examples):
-        image = load_image(path)
+        image = load_image(relocate(path, args.data_root))
         h, w = image.shape[:2]
         sample = Sample(path, int(label), runs[(reference, cat)].rows[path]["defect_type"],
-                        find_mask(path) if label == "1" else None)
+                        find_mask(relocate(path, args.data_root)) if label == "1" else None)
         gt = load_mask(sample, (h, w))
         ref_map = cv2.resize(runs[(reference, cat)].maps[path].astype(np.float32), (w, h))
         y0, y1, x0, x1 = zoom_box(gt, ref_map, (h, w))

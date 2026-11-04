@@ -13,6 +13,7 @@ from sklearn.metrics import roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from fsad import settings  # noqa: E402
 from fsad.data import VISA_COURSE, load_category, load_references
 
 GROUPS = ['anomalydino', 'anomalydino_A_res448_672', 'anomalydino_A_res672',
@@ -23,9 +24,10 @@ GROUPS = ['anomalydino', 'anomalydino_A_res448_672', 'anomalydino_A_res672',
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--results', type=Path, default=Path('results_supplement'))
-    ap.add_argument('--data-root', required=True)
+    ap.add_argument('--data-root', default=settings.DATA_ROOT)
     ap.add_argument('--previous-results', type=Path)
     args = ap.parse_args()
+    args.data_root = settings.require_data_root(args.data_root)
     provenance = json.loads((args.results/'provenance.json').read_text())
     for name, expected in provenance['unchanged_entrypoint_and_method_hashes'].items():
         data = (ROOT/name).read_bytes().replace(b'\r\n', b'\n')

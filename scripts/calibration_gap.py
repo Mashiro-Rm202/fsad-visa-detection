@@ -48,7 +48,11 @@ def main():
     ap.add_argument("--percentile", type=float, default=95.0)
     ap.add_argument("--subsets", type=int, default=1000, help="random 20-image calibration subsets")
     ap.add_argument("--out", default="calibration_gap")
+    ap.add_argument("--predictions", default=None,
+                    help="per-image test predictions (e.g. the published predictions.csv.gz) used when a "
+                         "run folder has no scores.csv, e.g. calibration re-scored on another machine")
     args = ap.parse_args()
+    published = pd.read_csv(args.predictions) if args.predictions else None
     rng = np.random.default_rng(0)
     rows = []
     for method in args.methods:
@@ -59,13 +63,26 @@ def main():
                     print(f"[skip] {run}: run scripts/run.py ... --calib-only first")
                     continue
                 c = json.loads(cfile.read_text())
-                with open(run / "scores.csv") as f:
-                    test_normal = [float(r["score"]) for r in csv.DictReader(f) if r["label"] == "0"]
+                if (run / "scores.csv").exists():
+                    with open(run / "scores.csv") as f:
+                        test_normal = [float(r["score"]) for r in csv.DictReader(f) if r["label"] == "0"]
+                elif published is not None:
+                    q = published[(published.method == method) & (published.category == cat) &
+                                  (published.shots == c["shots"]) & (published.seed == c["seed"]) &
+                                  (published.label == 0)]
+                    test_normal = q.score.tolist()
+                else:
+                    test_normal = []
+                if not test_normal:
+                    print(f"[skip] {run}: no test scores (scores.csv or --predictions)")
+                    continue
+                thr = c["image_threshold_stored"] if c["image_threshold_stored"] is not None \
+                    else c["image_threshold_recomputed"]
                 calib = list(c["calibration"].values())
                 extra = np.array(list(c["extra_normals"].values()))
                 row = {"method": method, "category": cat, "shots": c["shots"], "seed": c["seed"],
                        "n_test_normal": len(test_normal), "n_extra": len(extra),
-                       "fpr_first20": fpr(test_normal, c["image_threshold_stored"]),
+                       "fpr_first20": fpr(test_normal, thr),
                        "threshold_check": c["threshold_matches"]}
                 if len(extra) >= len(calib):
                     subs = [fpr(test_normal, np.percentile(rng.choice(extra, len(calib), replace=False),

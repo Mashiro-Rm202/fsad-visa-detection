@@ -24,7 +24,8 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fsad.data import Sample, find_mask, load_image, load_mask  # noqa: E402
+from fsad import settings  # noqa: E402
+from fsad.data import Sample, find_mask, load_image, load_mask, relocate  # noqa: E402
 from fsad.viz import make_panel  # noqa: E402
 
 
@@ -33,6 +34,8 @@ def main():
     ap.add_argument("--runs", nargs="+", required=True, help="run directories (shotK_seedS)")
     ap.add_argument("--top", type=int, default=5, help="max FP and max FN per run")
     ap.add_argument("--out", default="failure_analysis")
+    ap.add_argument("--data-root", default=settings.DATA_ROOT,
+                    help="local VisA folder; maps image paths recorded on another machine (default: FSAD_DATA_ROOT)")
     args = ap.parse_args()
     out = Path(args.out)
     (out / "panels").mkdir(parents=True, exist_ok=True)
@@ -59,9 +62,9 @@ def main():
         for kind in ("FP", "FN"):
             for r in pick(kind):
                 path, label = r["path"], int(r["label"])
-                img = load_image(path)
+                img = load_image(relocate(path, args.data_root))
                 amap = maps[path]
-                gt = load_mask(Sample(path, label, r["defect_type"], find_mask(path) if label else None),
+                gt = load_mask(Sample(path, label, r["defect_type"], find_mask(relocate(path, args.data_root)) if label else None),
                                amap.shape)
                 panel = make_panel(img, gt, amap, pix_thr, meta["vmin"], meta["vmax"])
                 name = f"{meta['method']}_{meta['category']}_{kind}_{r['defect_type']}_{Path(path).stem}.jpg"

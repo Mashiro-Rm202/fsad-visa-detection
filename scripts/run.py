@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 from fsad.data import N_CALIB, load_category, load_image, load_references, resolve_categories, sample_references  # noqa: E402
 from fsad.methods import METHODS, build_method  # noqa: E402
 from fsad.protocol import evaluate_and_save, to_eval_resolution  # noqa: E402
+from fsad import settings  # noqa: E402
 from fsad.utils import seed_everything  # noqa: E402
 
 
@@ -50,15 +51,18 @@ def get_references(args, category, train_good, shots, seed):
 
 
 def score_normals_only(method, args, category, train_good, shots, seed, out_dir):
-    """--calib-only: re-fit an existing run and score only normal TRAINING images: the 20
+    """--calib-only: fit a configuration and score only normal TRAINING images: the 20
     calibration files and, optionally, `--extra-normals` further normals that are neither
     references nor calibration files (evenly spaced over the sorted pool). Writes
-    calibration_scores.json next to metrics.json, which is left unchanged; the recomputed
-    threshold is checked against the stored one. No test image is touched."""
-    meta = json.loads((out_dir / "metrics.json").read_text())
+    calibration_scores.json. If the folder already holds a finished run (metrics.json),
+    that file is left unchanged and the recomputed threshold is checked against it; the
+    folder may also be new (e.g. on another machine). No test image is touched."""
+    meta_file = out_dir / "metrics.json"
+    meta = json.loads(meta_file.read_text()) if meta_file.exists() else None
     refs, calib, _ = get_references(args, category, train_good, shots, seed)
-    if [Path(p).name for p in refs] != [Path(p).name for p in meta["references"]]:
+    if meta and [Path(p).name for p in refs] != [Path(p).name for p in meta["references"]]:
         raise SystemExit(f"{out_dir}: references differ from the stored run")
+    out_dir.mkdir(parents=True, exist_ok=True)
     seed_everything(seed)
     method.fit([load_image(p) for p in refs], category=category, dataset=args.dataset, ref_keys=refs)
     used = {Path(p).name for p in refs} | {Path(p).name for p in calib}
@@ -69,9 +73,11 @@ def score_normals_only(method, args, category, train_good, shots, seed, out_dir)
     for group, paths in (("calibration", calib), ("extra_normals", extra)):
         scores[group] = {Path(p).name: float(method.predict(load_image(p), key=p)[0]) for p in paths}
     thr = float(np.percentile(list(scores["calibration"].values()), args.calib_percentile))
-    out = {"method": meta["method"], "tag": meta["tag"], "category": category, "shots": shots, "seed": seed,
-           "image_threshold_recomputed": thr, "image_threshold_stored": meta["image_threshold"],
-           "threshold_matches": bool(np.isclose(thr, meta["image_threshold"], rtol=1e-5, atol=1e-7)),
+    stored = meta["image_threshold"] if meta else None
+    out = {"method": method.name, "tag": args.tag, "category": category, "shots": shots, "seed": seed,
+           "references": [Path(p).name for p in refs],
+           "image_threshold_recomputed": thr, "image_threshold_stored": stored,
+           "threshold_matches": None if stored is None else bool(np.isclose(thr, stored, rtol=1e-5, atol=1e-7)),
            **scores}
     (out_dir / "calibration_scores.json").write_text(json.dumps(out, indent=2))
     return out
@@ -120,7 +126,7 @@ def run_once(method, args, category, train_good, test, shots, seed, out_dir):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data-root", required=True, help="e.g. data/VisA_pytorch/1cls")
+    ap.add_argument("--data-root", default=None, help="VisA 1cls folder (default: FSAD_DATA_ROOT)")
     ap.add_argument("--dataset", default="visa", help="visa | mvtec | custom (selects method defaults)")
     ap.add_argument("--categories", nargs="+", default=["course_subset"],
                     help="names, a preset from configs/categories.yaml, or 'all'")
@@ -139,18 +145,21 @@ def main():
     ap.add_argument("--pro-limit", type=float, default=0.3)
     ap.add_argument("--out", default="results")
     ap.add_argument("--tag", default="", help="suffix to distinguish variants, e.g. 'layers_8_11'")
-    ap.add_argument("--device", default="auto")
+    ap.add_argument("--device", default=settings.DEVICE, help="auto|cuda|cuda:N|mps|cpu (default: FSAD_DEVICE or auto)")
+    ap.add_argument("--threads", type=int, default=None, help="CPU threads (default: FSAD_THREADS)")
     ap.add_argument("--opt", nargs="*", help="method options, e.g. --opt resolution=672 masking=false")
     ap.add_argument("--save-maps", action="store_true", help="store anomaly maps (needed for failure analysis)")
     ap.add_argument("--save-panels", type=int, default=0, help="qualitative panels per defect type")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--calib-only", action="store_true",
-                    help="for EXISTING runs: score only the calibration (and --extra-normals) training "
-                         "normals and write calibration_scores.json; test images are not used")
+                    help="score only the calibration (and --extra-normals) training normals and write "
+                         "calibration_scores.json (into an existing run folder or a new one); no test images")
     ap.add_argument("--extra-normals", type=int, default=0,
                     help="with --calib-only: also score this many other non-reference training normals")
     args = ap.parse_args()
     args.opts_dict = parse_opts(args.opt)
+    args.data_root = settings.require_data_root(args.data_root)
+    settings.apply_threads(args.threads)
 
     build_opts = dict(args.opts_dict)
     if args.method == "anomalyclip":  # zero-shot: prompts trained on the other dataset
@@ -168,9 +177,6 @@ def main():
             for seed in seeds:
                 out_dir = Path(args.out) / args.dataset / method_dir / category / f"shot{shots}_seed{seed}"
                 if args.calib_only:
-                    if not (out_dir / "metrics.json").exists():
-                        print(f"[skip] {out_dir}: no finished run")
-                        continue
                     if (out_dir / "calibration_scores.json").exists() and not args.overwrite:
                         print(f"[skip] {out_dir} has calibration_scores.json")
                         continue

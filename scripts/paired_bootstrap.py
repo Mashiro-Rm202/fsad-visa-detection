@@ -45,16 +45,24 @@ def main():
     ap.add_argument("--record", default="experiments/visa6_userplan_2026-11-04")
     ap.add_argument("--predictions", default=None, help="per-image predictions file (default: <record>/predictions.csv.gz)")
     ap.add_argument("--results", nargs="+", default=None,
-                    help="instead of a predictions file: <out>/<dataset> folders of scripts/run.py; "
-                         "scores.csv of every run is collected (method = run folder name)")
+                    help="<out>/<dataset> folders of scripts/run.py; scores.csv of every run is collected "
+                         "(method = run folder name). Combined with --predictions if both are given")
     ap.add_argument("--pair", action="append", required=True, help="METHOD:BASELINE (method directory names)")
     ap.add_argument("--rounds", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=None, help="default: <record>/summary/paired_bootstrap.{csv,md}")
     args = ap.parse_args()
     record = Path(args.record)
-    pred = collect(args.results) if args.results else pd.read_csv(args.predictions or record / "predictions.csv.gz")
-    pred["image"] = pred["path"].map(lambda p: "/".join(Path(p).parts[-3:]))
+    # --results and --predictions can be combined, e.g. new runs vs. published round-1 predictions
+    frames = []
+    if args.predictions or not args.results:
+        frames.append(pd.read_csv(args.predictions or record / "predictions.csv.gz"))
+    if args.results:
+        frames.append(collect(args.results))
+    pred = pd.concat(frames, ignore_index=True)
+    # pair images by label + file name: the defect folder is "bad" or "anomaly" depending on how
+    # VisA was prepared, and absolute paths differ between machines
+    pred["image"] = pred["label"].astype(str) + "/" + pred["path"].map(lambda p: Path(str(p).replace("\\", "/")).name)
     rng = np.random.default_rng(args.seed)
 
     rows = []
@@ -62,12 +70,26 @@ def main():
         method, base = pair.split(":")
         sub = pred[pred.method.isin([method, base])]
         if sub.method.nunique() != 2:
-            raise SystemExit(f"{pair}: methods not found in {record}")
-        cats = sorted(sub.category.unique())
-        shots = sorted(sub.shots.unique())
-        seeds = sorted(sub.seed.unique())
+            missing = {method, base} - set(sub.method.unique())
+            print(f"[skip] {pair}: no predictions for {sorted(missing)}")
+            continue
+        # only (category, shots, seed) runs that exist for both methods
+        keys_m = set(map(tuple, sub[sub.method == method][["category", "shots", "seed"]].drop_duplicates().values))
+        keys_b = set(map(tuple, sub[sub.method == base][["category", "shots", "seed"]].drop_duplicates().values))
+        common_keys = keys_m & keys_b
+        if not common_keys:
+            print(f"[skip] {pair}: no common (category, shots, seed)")
+            continue
+        sub = sub[[k in common_keys for k in map(tuple, sub[["category", "shots", "seed"]].values)]]
+        cats = sorted({k[0] for k in common_keys})
+        shots = sorted({k[1] for k in common_keys})
+        seeds = sorted({k[2] for k in common_keys})
+        if len(common_keys) != len(cats) * len(shots) * len(seeds):
+            print(f"[skip] {pair}: incomplete grid of runs ({len(common_keys)} of {len(cats) * len(shots) * len(seeds)})")
+            continue
         # scores[cat] : array (2 methods, shots, seeds, n_images), same image order everywhere
         data = {}
+        mismatch = False
         for cat in cats:
             c = sub[sub.category == cat]
             images = sorted(c.image.unique())
@@ -77,10 +99,14 @@ def main():
                 for si, k in enumerate(shots):
                     for di, s in enumerate(seeds):
                         r = c[(c.method == m) & (c.shots == k) & (c.seed == s)].set_index("image")
-                        if len(r) != len(images):
-                            raise SystemExit(f"{m} {cat} shot{k} seed{s}: {len(r)} of {len(images)} images")
+                        if len(r) != len(images) or not set(images) <= set(r.index):
+                            mismatch = True
+                            break
                         arr[mi, si, di] = r.loc[images, "score"].to_numpy()
             data[cat] = (labels, arr)
+        if mismatch:
+            print(f"[skip] {pair}: the two methods were not evaluated on the same test images")
+            continue
 
         def macro_diff(index_by_cat):
             per_cat = []
