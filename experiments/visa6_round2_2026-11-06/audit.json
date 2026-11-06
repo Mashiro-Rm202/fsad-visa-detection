@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "source_commit": "00bb91a5d8b17788b9352a416da98de9a4f3742c",
+  "new_configurations": 576,
+  "test_predictions": 92160,
+  "calibration_rechecks": 144,
+  "first_round_metrics_unchanged": 504,
+  "published_files_unchanged": 246,
+  "pixel_invariance_max_abs_delta": 0,
+  "calibration_threshold_max_abs_delta": 0,
+  "bootstrap_rows": {
+    "score_aggregation_bootstrap": 33,
+    "round2_bootstrap": 132
+  },
+  "independent_benchmark_cases": 36,
+  "independent_benchmark_predictions": 360
+}

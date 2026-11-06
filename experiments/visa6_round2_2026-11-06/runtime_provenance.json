@@ -1,0 +1,55 @@
+{
+  "source_commit": "00bb91a5d8b17788b9352a416da98de9a4f3742c",
+  "source_files_sha256_lf": {
+    "fsad/methods/anomalydino.py": "2d498a9fa1dc6677fb74d33c6cf130480f644ecb510ca69bf38ffa79f9c1cb83",
+    "fsad/methods/template_diff.py": "f4432bf9b1287b5cce0a4058d35419a82e831abbd62396bc0df7ef4395aed039",
+    "fsad/data.py": "36b67b8878b92df093fb3a49cabfb8d7c99a10ef96fc54e4a8ac554d98d9cd00",
+    "fsad/metrics.py": "6e31fc288ed43f4d6114e3758c72df6eb7cb0a4c1c59752b74fd90555580ca01",
+    "fsad/protocol.py": "6198bea3f6ca42c9b0a53c9121df9753afe0b996300762c986bc24ca7ecfc16e",
+    "fsad/settings.py": "0adb0588a79722f6b209260f7e73a5a5f90bc519d3a609226c574a4704a358c6",
+    "fsad/utils.py": "1863a404d113c5dbad557a514d66811863d013b37843367d445a5f0fcbd17de4",
+    "scripts/run.py": "93a929b3d3faa9cdae7805081c4556b8fb3cf0fb3c2732e6290854c0bbd059da",
+    "scripts/run_round2.sh": "79364e89f8e0fdbd4cfbc79207fb4ae735acd18f5113989c85dd128908979d11",
+    "scripts/common.sh": "076fe57c7bf8b2e5c9a167b5b28a800bf769109b1608e83ec2e5daab5223978f",
+    "scripts/paired_bootstrap.py": "a108d44eac0b4b58dbdc40cd7b16ccd813e81902db03e72bbd5bea0076711fab",
+    "scripts/score_aggregation.py": "a73138e59a43513595e2536c911a2bdf68dc660a757950484585b1d70b2ed5b6",
+    "scripts/calibration_gap.py": "0c5d100568ebec40f0d80582da5e158ee2c5e8ae2bf3cd7c6ddc283256d8e7a0",
+    "scripts/benchmark_supplement.py": "249849f65abae8a8fab2b3bc060a6de0afebaa5bab046ebbd6f7dced6c8204d9",
+    "scripts/package_round2.py": "ae5af176ff3175a0431c8760811d4bc6f78742ae852a68efd3e15791ae0016da"
+  },
+  "method_parameters_changed": false,
+  "published_record_files_protected": 246,
+  "old_round1_metrics_protected": 504,
+  "reused_calibration_files": 80,
+  "new_calibration_files": 64,
+  "runtime_threads": {
+    "adopted_calibration_worker": 2,
+    "gpu_matrix_workers": 4,
+    "cpu_matrix_workers": 6,
+    "after_full_load_deadline": 2
+  },
+  "full_load_deadline_china": "2026-11-06 18:27:56 +08:00",
+  "gpu_concurrency_full_load": {
+    "heavy_phase_max": 2,
+    "light_phase_trial_max": 3,
+    "final_cap_after_memory_observation": 2
+  },
+  "gpu_concurrency_after_deadline": 1,
+  "benchmark_gpu_concurrency": 1,
+  "note": "Operational wrappers are outside repository source. Model and protocol source are unchanged. A bootstrap p-value boundary correction, if present, is archived separately and changes only p values greater than one; predictions, point estimates and confidence intervals are unchanged.",
+  "resource_adjustment": {
+    "reason": "Observed GPU free memory 445 MiB at high shot with 3 workers; reduced concurrency preemptively. No CUDA OOM occurred.",
+    "half_completed_configurations_preserved": 30,
+    "observed_gpu_after_requeue": {
+      "used_mib": 4875,
+      "free_mib": 3082
+    },
+    "model_parameters_changed": false
+  },
+  "postprocessing_recovery": {
+    "first_corrected_bootstrap_completed": true,
+    "aggregate_first_attempt": "process segmentation fault before producing new summary files",
+    "recovery": "Retried aggregate with MPLBACKEND=Agg and PYTHONFAULTHANDLER=1; completed successfully. Model and statistical inputs unchanged."
+  },
+  "analysis_p_value_cap_patch_applied": true
+}

@@ -1,0 +1,83 @@
+{
+  "source_commit": "00bb91a",
+  "reason": "Two-sided inclusive tail calculation can exceed one when the bootstrap distribution has point mass at zero; all five affected rows have zero difference in every resample.",
+  "formula_before": "max(p, 1 / rounds)",
+  "formula_after": "min(1.0, max(p, 1 / rounds))",
+  "invalid_rows_before": [
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "candle (all shots)",
+      "delta_pp": "0.0",
+      "ci95_low_pp": "0.0",
+      "ci95_high_pp": "0.0",
+      "p_two_sided": "2.0"
+    },
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "cashew (all shots)",
+      "delta_pp": "0.0",
+      "ci95_low_pp": "0.0",
+      "ci95_high_pp": "0.0",
+      "p_two_sided": "2.0"
+    },
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "chewinggum (all shots)",
+      "delta_pp": "0.0",
+      "ci95_low_pp": "0.0",
+      "ci95_high_pp": "0.0",
+      "p_two_sided": "2.0"
+    },
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "fryum (all shots)",
+      "delta_pp": "0.0",
+      "ci95_low_pp": "0.0",
+      "ci95_high_pp": "0.0",
+      "p_two_sided": "2.0"
+    },
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "pipe_fryum (all shots)",
+      "delta_pp": "0.0",
+      "ci95_low_pp": "0.0",
+      "ci95_high_pp": "0.0",
+      "p_two_sided": "2.0"
+    }
+  ],
+  "rerun": "scripts/run_round2.sh R6 R7, same 2000 rounds and seed 0; GPU predictions unchanged",
+  "source_patch_scope": "Only this patch and new results are archived; no change to model code or parameters.",
+  "verified_only_changes": [
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "candle (all shots)",
+      "before": "2.0",
+      "after": "1.0"
+    },
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "cashew (all shots)",
+      "before": "2.0",
+      "after": "1.0"
+    },
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "chewinggum (all shots)",
+      "before": "2.0",
+      "after": "1.0"
+    },
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "fryum (all shots)",
+      "before": "2.0",
+      "after": "1.0"
+    },
+    {
+      "comparison": "template_diff_ecc_check vs template_diff",
+      "scope": "pipe_fryum (all shots)",
+      "before": "2.0",
+      "after": "1.0"
+    }
+  ],
+  "point_estimates_and_CIs_identical": true
+}

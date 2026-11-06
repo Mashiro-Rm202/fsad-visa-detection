@@ -1,0 +1,3 @@
+** -text
+# Unified diffs preserve a single space on blank context lines.
+runtime_fixes.patch whitespace=-blank-at-eol

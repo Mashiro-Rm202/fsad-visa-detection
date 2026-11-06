@@ -1,0 +1,28 @@
+{
+  "source_commit": "00bb91a",
+  "cache": false,
+  "concurrent_experiment_workers": 0,
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "torch_version": "2.12.1+cu130",
+  "shots": 4,
+  "seed": 0,
+  "categories": [
+    "candle",
+    "capsules",
+    "cashew",
+    "chewinggum",
+    "fryum",
+    "pipe_fryum"
+  ],
+  "images_per_category": 10,
+  "warmup_images_per_category": 2,
+  "cpu_threads": 4,
+  "sampling": "First five sorted normal and five sorted anomalous test samples in each category; speed sample, not accuracy evaluation",
+  "timed_scope": "predict() including preprocessing, extraction, scoring, full-resolution map; disk decoding excluded",
+  "initialization_and_fit": "Measured separately; caches disabled for both fit and prediction",
+  "matrix_timing_caveat": "Accuracy-matrix timings include concurrent experiment workers and cached extraction-time replay. One half-precision worker was interrupted to retain GPU memory headroom and then resumed; 30 completed configurations were preserved. The 60-second diagnostic mentioned by the inherited benchmark script belongs to the first-round history, not this round. Use only the independent cache-disabled R5 measurements for efficiency comparisons.",
+  "upstream_matrix_timing_caveat": "Matrix timings include competing jobs and a 60-second scheduling diagnostic; use this independent benchmark for efficiency claims",
+  "desktop_background": "Normal Windows desktop services remained; no competing experiment worker was running."
+}

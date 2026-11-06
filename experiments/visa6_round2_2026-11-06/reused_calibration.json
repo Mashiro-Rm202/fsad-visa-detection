@@ -1,0 +1,408 @@
+{
+  "count": 80,
+  "prior_source_commit": "4acfde0",
+  "new_source_commit": "00bb91a5d8b17788b9352a416da98de9a4f3742c",
+  "note": "Copied validated training-normal scores; only reference filenames added as metadata; numerical values unchanged.",
+  "files": [
+    {
+      "source": "visa/anomalydino/candle/shot1_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot1_seed0/calibration_scores.json",
+      "source_sha256": "8943344bf1998d56ae6b0ac8cc44eb243922b9191b7be359609b04545c90d154"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot1_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot1_seed1/calibration_scores.json",
+      "source_sha256": "7aaa767a63771cb15af69ec0ee861df74bcee372cb5b3b5fe50000a29d0381a8"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot1_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot1_seed2/calibration_scores.json",
+      "source_sha256": "ae7da7f5ab09f9c8add19033ecafab0819342b30bb8d7e4be7eec17d5726707a"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot2_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot2_seed0/calibration_scores.json",
+      "source_sha256": "b0c0ddecdce218bda90008b008f266f9b8583a5595f4aa215570b903f34cfd94"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot2_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot2_seed1/calibration_scores.json",
+      "source_sha256": "bb43f5a98ce4fb2ecfedb53c5f7a2dcad59d6c5b2b4e0c4a70c24d22f9393375"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot2_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot2_seed2/calibration_scores.json",
+      "source_sha256": "f6378f48250f551e143793be86d79f4fba0458cc46925aad4d22b0c0cd9e8458"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot4_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot4_seed0/calibration_scores.json",
+      "source_sha256": "c813c04888b7decdc2d9f8e12afb867055ae5ec0d0428055a12553bb6973856a"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot4_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot4_seed1/calibration_scores.json",
+      "source_sha256": "6f6d2b9e1805ec68d47ee5cf3c83b52d966ad851c549e3c50667504fbf429385"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot4_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot4_seed2/calibration_scores.json",
+      "source_sha256": "5c996a49c80658ca55e7bd31e88e41d7adc763e0bc0cbce87e826098d430bba3"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot8_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot8_seed0/calibration_scores.json",
+      "source_sha256": "6559c9adbc8bfda29b9440939cb3bf5fed8786f50631a56bb411937073de7edd"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot8_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot8_seed1/calibration_scores.json",
+      "source_sha256": "908003a90b7c33e5febafaec186d54ebd58a70b6b4c5013027db58af165fb527"
+    },
+    {
+      "source": "visa/anomalydino/candle/shot8_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/candle/shot8_seed2/calibration_scores.json",
+      "source_sha256": "ae6182e58877d321e23204ad13e8f1c1a8cd3c88e6ec49798ce0651a7c686bb5"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot1_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot1_seed0/calibration_scores.json",
+      "source_sha256": "a386a6c92c0db36186be630468eb26b260173cf11bb5433a382d37f63e4e8427"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot1_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot1_seed1/calibration_scores.json",
+      "source_sha256": "222a8044947ddca2731eca40531bd39ec3727dd4ef47a234ae0bac65339800d2"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot1_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot1_seed2/calibration_scores.json",
+      "source_sha256": "2019a4cb87774d75dd4d6d6a690466fb547ec6e70e358c267b772d4603f731bc"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot2_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot2_seed0/calibration_scores.json",
+      "source_sha256": "873313d94d82c6169e07f4513b16443424269811f45bb826c2fce2f2e7970a36"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot2_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot2_seed1/calibration_scores.json",
+      "source_sha256": "9ebca799b101c84c890caf197764c97e0ce734b80d8b31bcc8b855d3e7a7b5cc"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot2_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot2_seed2/calibration_scores.json",
+      "source_sha256": "66007a0dfd570c99e64eae5a2705c6439d37753ae21c4eec85e202daa9496265"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot4_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot4_seed0/calibration_scores.json",
+      "source_sha256": "a3c3bfe463b7ababac572f12bfa333e0f3b3f9eb37bf8bc2a56ceef347f95e3f"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot4_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot4_seed1/calibration_scores.json",
+      "source_sha256": "abb394e32b677a465b8043bb612fac7c65b660a11d796c43b8ad97b21187cd93"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot4_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot4_seed2/calibration_scores.json",
+      "source_sha256": "c523e750aa2f372e451a41f45386b96cb662db0cd0cc12ff1bfc8dbd1ac4e228"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot8_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot8_seed0/calibration_scores.json",
+      "source_sha256": "08fe819479c0e68f31081c6b57725fad0c941c101c3109a751bcc784d372a74d"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot8_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot8_seed1/calibration_scores.json",
+      "source_sha256": "5c4261ec1e2a2ba5cc4207539bc0ee52bbeb0277e2b29a086558a25a18e8b0a4"
+    },
+    {
+      "source": "visa/anomalydino/capsules/shot8_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/capsules/shot8_seed2/calibration_scores.json",
+      "source_sha256": "344405e05a1a6b4d2f38c132d0c85d60bd66650a9a46abea89cb629b7cf314cd"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot1_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot1_seed0/calibration_scores.json",
+      "source_sha256": "1a09ffdaaed0d716d9e3f66c3c45123c3bb4c53e9ba304f31cde41b89476bdbe"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot1_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot1_seed1/calibration_scores.json",
+      "source_sha256": "7b3a48bbe36247df24d02272b0abee6f248ce68bf15ff9fafccd955e21f0f21a"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot1_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot1_seed2/calibration_scores.json",
+      "source_sha256": "1a5135c56f054544893bb27a0e40c769cca86eaa3a45f0a6b7562fbd331df68b"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot2_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot2_seed0/calibration_scores.json",
+      "source_sha256": "7fdc7a860e6f1d27b3cc830bf0920670eea0465b2e4cb0fadb6fd2fc88ea17d4"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot2_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot2_seed1/calibration_scores.json",
+      "source_sha256": "90a9f9e24ca3c174c436e0592a95e851e26e889469934ac0bc68a7a0b0329e93"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot2_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot2_seed2/calibration_scores.json",
+      "source_sha256": "9d236b52117f8af3165faf5fdbd693c0c248f00fe65a1bfb5bf71eb846b8fcf3"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot4_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot4_seed0/calibration_scores.json",
+      "source_sha256": "672d0bcae50daaf9b0fe6c8d9dd41b97b6e0b93fd5c0bdf82e44794458f224c8"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot4_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot4_seed1/calibration_scores.json",
+      "source_sha256": "0fbc34db2a08d028ded20a40482d7c6ea2b791a251a51e34df906b8b2b0af64f"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot4_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot4_seed2/calibration_scores.json",
+      "source_sha256": "05a3024459ceb6a1bcd9b8f0d0b5cb0c0209871b8bbc64e1bf4ba2bcabf2c443"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot8_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot8_seed0/calibration_scores.json",
+      "source_sha256": "db284f605f01a11ee7558a2375940d348239a4fb41a7f3874ce374fc9348bea1"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot8_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot8_seed1/calibration_scores.json",
+      "source_sha256": "b4f3e436412424b6f840dc7851de188cfa294dff82c32bf4f93223f0335a4354"
+    },
+    {
+      "source": "visa/anomalydino/cashew/shot8_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/cashew/shot8_seed2/calibration_scores.json",
+      "source_sha256": "740ea0850c17aef1a1e1336d356cf81b1d66d8c5756a2227e11f676c9d73d8c1"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot1_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot1_seed0/calibration_scores.json",
+      "source_sha256": "14376a092a62e68989e8347c067c54f72859813a39bda16619d2e4e9994730dc"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot1_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot1_seed1/calibration_scores.json",
+      "source_sha256": "ecec836ac832f73b5562a9bd864f97f0a60a708c4fd9f76a08a8c1f432501a5f"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot1_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot1_seed2/calibration_scores.json",
+      "source_sha256": "8c96e15109a8a1c49296b5de463f9f85ae9a976f586bc0e9d5d6100a2ddcf861"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot2_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot2_seed0/calibration_scores.json",
+      "source_sha256": "f447b728805e031fe21b95119bf285b820c431a46f1edc0d7d47ea8d805ef7b0"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot2_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot2_seed1/calibration_scores.json",
+      "source_sha256": "9b12aefea4adbea8379a059d452111a947792651cd096d99c1c9da48c6e611a3"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot2_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot2_seed2/calibration_scores.json",
+      "source_sha256": "6ecafe2a9c19ca7d3da8784bcabd93c5a68e58dd7e5401c7036717a4711bf684"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot4_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot4_seed0/calibration_scores.json",
+      "source_sha256": "574ad972850e23faf23653b3c66e86eb8fcb90ccfe4b6703a1c771cb4a2b8db3"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot4_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot4_seed1/calibration_scores.json",
+      "source_sha256": "bbe063ebf031ad6dddb55b6acff4e8daefbd6127efb254274ba0eaabf984b934"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot4_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot4_seed2/calibration_scores.json",
+      "source_sha256": "4bc48e677a5f3b8c58f113c0197314c08069986f42d6f8629ec7e8d95bb686c6"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot8_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot8_seed0/calibration_scores.json",
+      "source_sha256": "d2fd4a65a9bb05fa23af48d768a2c8de5f6f024ebf015e75a0b0c504c20163f2"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot8_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot8_seed1/calibration_scores.json",
+      "source_sha256": "ae96ed4f69c257a061c3ea744c667eedec5646e0cc3ce4ebcc4ccd8e2a19ef86"
+    },
+    {
+      "source": "visa/anomalydino/chewinggum/shot8_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/chewinggum/shot8_seed2/calibration_scores.json",
+      "source_sha256": "bd7103863766f0ce2926d0da13cb3ea4c56a25c7260afc6d80ad40a8bdec6b2e"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot1_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot1_seed0/calibration_scores.json",
+      "source_sha256": "a4bd2771db3305a832fc7928c98a82e937ac759bed63e115e545d016d73f1213"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot1_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot1_seed1/calibration_scores.json",
+      "source_sha256": "49dc9c64b2f9754e3d832823919608da5046f9610a1f10a59b0fe1d5188fa8a7"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot1_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot1_seed2/calibration_scores.json",
+      "source_sha256": "6db5cf8012740c6cda82050c9d86dad42abdacd6d41960c2c69e7a9833d1ba97"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot2_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot2_seed0/calibration_scores.json",
+      "source_sha256": "2e8cea3a09d28633e61b55dca07fdce1ed14564dd2b5d533a4e6c29b01d23369"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot2_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot2_seed1/calibration_scores.json",
+      "source_sha256": "8e3a26187b65be0d3eb4d6cca7d5f8c9e621aa8a7a644c0f3f65cd21ef7cd3f3"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot2_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot2_seed2/calibration_scores.json",
+      "source_sha256": "1c494497353524c31474b0deebe7e2ec7112b90487193c46754aad14936e01b5"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot4_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot4_seed0/calibration_scores.json",
+      "source_sha256": "ff6dc1478958d4ef7ae11781322249aa62b41f44a7d35a53e7a29573d9e1581a"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot4_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot4_seed1/calibration_scores.json",
+      "source_sha256": "79a6ebe3075be0e171d4c9f3e79351f6279301cb1cffa992504eaad4419272db"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot4_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot4_seed2/calibration_scores.json",
+      "source_sha256": "44bbef4f06cdafb0e8dd472a67a1a24443eb4927cbfeb269f0dc34d4d4a10218"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot8_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot8_seed0/calibration_scores.json",
+      "source_sha256": "995885a81ad4faa657ae0841af03b2e1c95cc6a7ffd3db654e51b3fe257a1cc5"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot8_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot8_seed1/calibration_scores.json",
+      "source_sha256": "db36815b6290fd1da468c752e73b16e37f3a44bd40a9a1b20ecc2d4e57975399"
+    },
+    {
+      "source": "visa/anomalydino/fryum/shot8_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/fryum/shot8_seed2/calibration_scores.json",
+      "source_sha256": "193474cd6ebedaea055f09de17f1cb882e5263b4745fbbf3e1eb0ffbc85a73fb"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot1_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot1_seed0/calibration_scores.json",
+      "source_sha256": "27764ba39676b4434c3669fdd0b187af968e4ba91e190b52c58244d1d04e75a6"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot1_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot1_seed1/calibration_scores.json",
+      "source_sha256": "06f018c8a97540580bd4490dcc1eeb59faf53088efec2df056d899f1ab255241"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot1_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot1_seed2/calibration_scores.json",
+      "source_sha256": "abef32bcaab3cdbed69ca8d977d7916cb0b0702e912f9d08580bbd20fac93d93"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot2_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot2_seed0/calibration_scores.json",
+      "source_sha256": "25d4991d85e7933a52e9688abefeb7cf417f743ab6a8cacbc633707bdd7e930b"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot2_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot2_seed1/calibration_scores.json",
+      "source_sha256": "b1cb70ea097704cd872164f18da55f09b83188151cc51686de6f5dd4e5de14de"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot2_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot2_seed2/calibration_scores.json",
+      "source_sha256": "95cb42aca181290d30924d516d370f0fcf0fe29789399258b66830fb68861cf1"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot4_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot4_seed0/calibration_scores.json",
+      "source_sha256": "e33e06b2bd88eac832f9507867e05362115894b92ad3258126ad8c25d50e7d9e"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot4_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot4_seed1/calibration_scores.json",
+      "source_sha256": "92e3ec67461bdb1e9659f6bae70faf8b4496120e5b2949c0cce26b352fd7b9cc"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot4_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot4_seed2/calibration_scores.json",
+      "source_sha256": "6fd7934aeb195484e61bd31637ede38bebb501e7dc2535c23a5d3d25adc228ff"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot8_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot8_seed0/calibration_scores.json",
+      "source_sha256": "97a1a5caa0cfcd121e1b20f18a63e0ca897cd82fa9cb98202412f7b718876c55"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot8_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot8_seed1/calibration_scores.json",
+      "source_sha256": "3b48943a0034961cd1e94b3f4befe450adab8863fdb14c369cffd4643b91a019"
+    },
+    {
+      "source": "visa/anomalydino/pipe_fryum/shot8_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino/pipe_fryum/shot8_seed2/calibration_scores.json",
+      "source_sha256": "9c56b500fe70c7d614322308b681c36dfc4f0f18522b620990fc74ee86e68bb8"
+    },
+    {
+      "source": "visa/anomalydino_A_res448_672/candle/shot1_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino_A_res448_672/candle/shot1_seed0/calibration_scores.json",
+      "source_sha256": "367053ffd50fa8add4fecffd530ca09643a23508e34c8519c1c530df6b729414"
+    },
+    {
+      "source": "visa/anomalydino_A_res448_672/candle/shot1_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino_A_res448_672/candle/shot1_seed1/calibration_scores.json",
+      "source_sha256": "8117412f5c1bbe5b47bd8ea50f77e8e13d5c5827953b390461f0f959e10f3898"
+    },
+    {
+      "source": "visa/anomalydino_A_res448_672/candle/shot1_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino_A_res448_672/candle/shot1_seed2/calibration_scores.json",
+      "source_sha256": "26bf6f0882b9974a55b145cdd7bb567859c49a3dfaa528b4fd1833cea40a9760"
+    },
+    {
+      "source": "visa/anomalydino_A_res448_672/candle/shot2_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino_A_res448_672/candle/shot2_seed0/calibration_scores.json",
+      "source_sha256": "fb27560448e6f64708ad0c44e21e78cd633422e4f8994e1f63b5c4537ce94d9f"
+    },
+    {
+      "source": "visa/anomalydino_A_res448_672/candle/shot2_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino_A_res448_672/candle/shot2_seed1/calibration_scores.json",
+      "source_sha256": "23fa835d400cceaa4c9f2c430a06cbf5671af93590c65654374e760e02520f79"
+    },
+    {
+      "source": "visa/anomalydino_A_res448_672/candle/shot2_seed2/calibration_scores.json",
+      "destination": "calib/visa/anomalydino_A_res448_672/candle/shot2_seed2/calibration_scores.json",
+      "source_sha256": "67f3de69f34ef552ac6c795d91d0c63002f24c47509a01965f6468ee4083dead"
+    },
+    {
+      "source": "visa/anomalydino_A_res448_672/candle/shot4_seed0/calibration_scores.json",
+      "destination": "calib/visa/anomalydino_A_res448_672/candle/shot4_seed0/calibration_scores.json",
+      "source_sha256": "d85442186d358e93a8516fca7d1de14d160da341d942f867bd5f4ff3382ea899"
+    },
+    {
+      "source": "visa/anomalydino_A_res448_672/candle/shot4_seed1/calibration_scores.json",
+      "destination": "calib/visa/anomalydino_A_res448_672/candle/shot4_seed1/calibration_scores.json",
+      "source_sha256": "98ed73837c3f55b080d7ebc6c461c01531f42131d67d1c65d49dbca9b9db3918"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+method,category,scope,warped,rejected,failed
+template_diff_ecc_check,candle,"calibration plus test, accumulated across 12 runs",2640,0,0
+template_diff_ecc_check,capsules,"calibration plus test, accumulated across 12 runs",789,1359,12
+template_diff_ecc_check,cashew,"calibration plus test, accumulated across 12 runs",2040,0,0
+template_diff_ecc_check,chewinggum,"calibration plus test, accumulated across 12 runs",2040,0,0
+template_diff_ecc_check,fryum,"calibration plus test, accumulated across 12 runs",2040,0,0
+template_diff_ecc_check,pipe_fryum,"calibration plus test, accumulated across 12 runs",2040,0,0
+template_diff_orb,candle,"calibration plus test, accumulated across 12 runs",226,0,2414
+template_diff_orb,capsules,"calibration plus test, accumulated across 12 runs",2145,0,15
+template_diff_orb,cashew,"calibration plus test, accumulated across 12 runs",219,0,1821
+template_diff_orb,chewinggum,"calibration plus test, accumulated across 12 runs",295,0,1745
+template_diff_orb,fryum,"calibration plus test, accumulated across 12 runs",2040,0,0
+template_diff_orb,pipe_fryum,"calibration plus test, accumulated across 12 runs",16,0,2024
