@@ -21,4 +21,6 @@ if [[ -n "${FSAD_THREADS:-}" ]]; then
   export OMP_NUM_THREADS=$FSAD_THREADS MKL_NUM_THREADS=$FSAD_THREADS OPENBLAS_NUM_THREADS=$FSAD_THREADS
 fi
 export PYTHONDONTWRITEBYTECODE=1
+# headless plotting: the default GUI backend crashed scripts/aggregate.py under WSL in round 2
+export MPLBACKEND=${MPLBACKEND:-Agg}
 cd "$REPO_ROOT"

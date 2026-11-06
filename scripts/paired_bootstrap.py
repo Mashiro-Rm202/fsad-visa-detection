@@ -137,7 +137,7 @@ def main():
             p = 2 * min((samples <= 0).mean(), (samples >= 0).mean())
             return {"comparison": f"{method} vs {base}", "scope": scope, "delta_pp": 100 * point,
                     "ci95_low_pp": 100 * lo, "ci95_high_pp": 100 * hi,
-                    "p_two_sided": max(p, 1 / args.rounds)}
+                    "p_two_sided": min(1.0, max(p, 1 / args.rounds))}
 
         for si, k in enumerate(shots):
             rows.append(row(f"{k}-shot, {len(cats)}-cat mean", point_shot[si], boot_shot[:, si]))
