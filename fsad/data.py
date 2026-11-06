@@ -173,16 +173,23 @@ def relocate(path: str, data_root: Optional[str]) -> str:
 
     Result files store absolute paths (e.g. /home/<user>/data/visa/candle/test/bad/001.JPG).
     If the path does not exist and a data root is given, the trailing
-    <category>/<split>/<type>/<file> part is joined with data_root instead.
+    <category>/<split>/<type>/<file> part is joined with data_root instead. The defect
+    folder may be named `anomaly` (official AnomalyDINO preparation, used for the
+    published runs) or `bad` (scripts/prepare_visa.py); both spellings are tried.
     """
     if data_root is None or Path(path).exists():
         return path
     parts = Path(str(path).replace("\\", "/")).parts
     for i in range(len(parts) - 1, 0, -1):
         if parts[i] in ("test", "train", "ground_truth") and i >= 1:
-            candidate = Path(data_root, *parts[i - 1:])
-            if candidate.exists():
-                return str(candidate)
+            tail = list(parts[i - 1:])
+            kinds = [tail[2]] if len(tail) < 4 or tail[2] not in ("bad", "anomaly") \
+                else [tail[2], "anomaly" if tail[2] == "bad" else "bad"]
+            for kind in kinds:
+                candidate = Path(data_root, *tail[:2], kind, *tail[3:]) if len(tail) >= 4 \
+                    else Path(data_root, *tail)
+                if candidate.exists():
+                    return str(candidate)
     return path
 
 
