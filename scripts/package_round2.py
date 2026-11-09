@@ -1,4 +1,4 @@
-"""Copy compact, machine-independent round-2 evidence into the repository.
+"""Copy compact, machine-independent evidence of a round (2, 3, ...) into the repository.
 
 Result folders contain large maps and absolute paths of the machine that produced
 them. This script writes only what is needed to check and report the results:
@@ -14,6 +14,8 @@ them. This script writes only what is needed to check and report the results:
 Maps (maps.npz), panels, data and weights are not copied.
 
   python scripts/package_round2.py --results results/round2 --dest experiments/visa6_round2_2026-11-10
+  python scripts/package_round2.py --results results/round3 --dest experiments/visa6_round3_<date> \
+      --title "Round 3" --plan docs/round3_plan.md
 """
 import argparse
 import gzip
@@ -74,6 +76,8 @@ def main():
     ap.add_argument("--results", required=True, help="round-2 output folder (FSAD_RESULTS/round2)")
     ap.add_argument("--dest", default=f"experiments/visa6_round2_{time.strftime('%Y-%m-%d')}")
     ap.add_argument("--data-root", default=settings.DATA_ROOT)
+    ap.add_argument("--title", default="Round 2", help="README heading")
+    ap.add_argument("--plan", default="docs/round2_plan.md", help="plan with the decision rules")
     args = ap.parse_args()
     res, dest = Path(args.results), ROOT / args.dest if not Path(args.dest).is_absolute() else Path(args.dest)
     (dest / "summary").mkdir(parents=True, exist_ok=True)
@@ -107,7 +111,7 @@ def main():
             f.writelines(json.dumps(c) + "\n" for c in calib)
     copied = []
     for pattern in ("*.md", "*.csv", "summary_tables/*.md", "summary_tables/*.csv", "summary_tables/*.png",
-                    "summary/*.md", "summary/*.csv", "benchmark/*.csv", "benchmark/*.json"):
+                    "summary/*.md", "summary/*.csv", "summary/*.png", "benchmark/*.csv", "benchmark/*.json"):
         for f in sorted(res.glob(pattern)):
             target = dest / "summary" / (f.parent.name + "_" + f.name if f.parent != res else f.name)
             shutil.copy2(f, target)
@@ -131,14 +135,14 @@ def main():
     readme = dest / "README.md"
     if not readme.exists():
         readme.write_text(
-            f"# Round 2 results ({time.strftime('%Y-%m-%d')})\n\n"
-            "Plan and decision rules: [docs/round2_plan.md](../../docs/round2_plan.md). "
+            f"# {args.title} results ({time.strftime('%Y-%m-%d')})\n\n"
+            f"Plan and decision rules: [{args.plan}](../../{args.plan}). "
             f"Code: `{env['git_commit'][:7]}`. Machine: see [environment.json](environment.json).\n\n"
             f"- {len(runs)} runs ({', '.join(methods)})\n"
             f"- {sum(len(p) for p in preds)} per-image predictions, {len(calib)} calibration re-scorings\n"
             f"- summaries: {', '.join(copied) if copied else '-'}\n\n"
             "## Conclusions\n\n"
-            "_Fill in per item of docs/round2_plan.md: result, paired bootstrap CI, decision._\n")
+            f"_Fill in per item of {args.plan}: result, paired bootstrap CI, decision._\n")
     manifest = {str(f.relative_to(dest)): hashlib.sha256(f.read_bytes()).hexdigest()
                 for f in sorted(dest.rglob("*")) if f.is_file() and f.name != "manifest.json"}
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=2))

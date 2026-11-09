@@ -10,6 +10,9 @@ Protocol (identical for every method):
   * test: the official 1cls test split (all normal and defective images); maps are
     resized to eval_size x eval_size (bilinear), masks with nearest neighbour.
 
+Robustness (round 3): --perturb NAME perturbs only the test images (fsad/perturb.py);
+references and calibration images stay clean, so the threshold is the clean one.
+
 Example:
   python scripts/run.py --data-root data/VisA_pytorch/1cls --method anomalydino \
       --shots 1 2 4 8 --seeds 0 1 2 --refs-from splits/visa
@@ -20,13 +23,15 @@ import sys
 import time
 from pathlib import Path
 
+import cv2
 import numpy as np
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from fsad.data import N_CALIB, load_category, load_image, load_references, resolve_categories, sample_references  # noqa: E402
+from fsad.data import N_CALIB, load_category, load_image, load_mask, load_references, resolve_categories, sample_references  # noqa: E402
+from fsad import perturb  # noqa: E402
 from fsad.methods import METHODS, build_method  # noqa: E402
 from fsad.protocol import evaluate_and_save, to_eval_resolution  # noqa: E402
 from fsad import settings  # noqa: E402
@@ -101,14 +106,26 @@ def run_once(method, args, category, train_good, test, shots, seed, out_dir):
         calib_pixels.append(to_eval_resolution(amap, img.shape[:2], args.eval_size).ravel())
     calib_pixels = np.concatenate(calib_pixels)
 
-    # Test images: timings are collected on these only.
+    # Test images: timings are collected on these only. With --perturb the test image is
+    # perturbed after decoding (outside the timer) and cached under its own key; a
+    # geometric perturbation also moves the ground-truth mask.
+    pert = args.perturb
+    geometric = pert in perturb.GEOMETRIC
     method.timer.reset()
-    scores, maps = [], []
+    scores, maps, masks, lost_masks = [], [], [], 0
     for s in test:
         img = load_image(s.path)
-        score, amap = method.predict(img, key=s.path)
+        if pert:
+            img = perturb.apply(img, pert, key=s.path)
+        score, amap = method.predict(img, key=f"{s.path}#{pert}" if pert else s.path)
         scores.append(score)
         maps.append(to_eval_resolution(amap, img.shape[:2], args.eval_size))
+        if geometric:
+            full = load_mask(s, img.shape[:2])
+            moved = perturb.apply_mask(full, pert)
+            lost_masks += int(full.any() and not moved.any())
+            eh, ew = maps[-1].shape
+            masks.append(cv2.resize(moved.astype(np.uint8), (ew, eh), interpolation=cv2.INTER_NEAREST) > 0)
     timings = method.timer.summary_ms()
 
     cfg = {
@@ -120,8 +137,11 @@ def run_once(method, args, category, train_good, test, shots, seed, out_dir):
         "efficiency": {"fit_s": fit_s, **timings, "infer_ms": float(sum(timings.values())),
                        "peak_mem_mb": method.memory.peak_mb(), "device": str(method.device)},
     }
+    if pert:
+        cfg["perturbation"] = {**perturb.describe(pert), "anomalous_images_whose_mask_left_the_view": lost_masks}
     return evaluate_and_save(cfg, test, scores, np.stack(maps), calib_scores, calib_pixels, out_dir,
-                             save_maps=args.save_maps, save_panels=args.save_panels)
+                             save_maps=args.save_maps, save_panels=args.save_panels,
+                             masks=np.stack(masks) if geometric else None)
 
 
 def main():
@@ -156,7 +176,14 @@ def main():
                          "calibration_scores.json (into an existing run folder or a new one); no test images")
     ap.add_argument("--extra-normals", type=int, default=0,
                     help="with --calib-only: also score this many other non-reference training normals")
+    ap.add_argument("--perturb", default=None, choices=sorted(perturb.PERTURBATIONS),
+                    help="perturb only the test images (robustness); threshold stays the clean one")
     args = ap.parse_args()
+    if args.perturb and args.calib_only:
+        ap.error("--perturb only applies to test images; it cannot be combined with --calib-only")
+    if args.perturb and args.save_panels:
+        print("[note] --save-panels is ignored with --perturb (panels would show the clean image)")
+        args.save_panels = 0
     args.opts_dict = parse_opts(args.opt)
     args.data_root = settings.require_data_root(args.data_root)
     settings.apply_threads(args.threads)
@@ -169,7 +196,8 @@ def main():
     shots_list = [0] if method.zero_shot else args.shots
     seeds = args.seeds[:1] if method.zero_shot else args.seeds
     print(f"[run] method={method_dir} device={method.device} shots={shots_list} seeds={seeds} "
-          f"refs={'file ' + args.refs_from if args.refs_from else 'official rule'}")
+          f"refs={'file ' + args.refs_from if args.refs_from else 'official rule'}"
+          + (f" perturb={args.perturb}" if args.perturb else ""))
 
     for category in resolve_categories(args.categories, args.data_root):
         train_good, test = load_category(args.data_root, category)

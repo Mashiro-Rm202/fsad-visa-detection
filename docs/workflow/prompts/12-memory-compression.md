@@ -4,7 +4,7 @@
 
 ## 已有成果与接续点
 
-`fsad/methods/anomalydino.py` 已实现 greedy k-center coreset（`coreset`、`coreset_dim`），第二轮已完成 A + coreset 10% 的 72 组和独立测速（`experiments/visa6_round2_2026-11-06/`）。剩余：等预算随机下采样对照、100% 直通检查和预先固定的预算曲线。当前 B 不压缩 bank，其结果不能替代 E。
+`fsad/methods/anomalydino.py` 已实现 greedy k-center coreset（`coreset`、`coreset_dim`），第二轮已完成 A + coreset 10% 的 72 组和独立测速（`experiments/visa6_round2_2026-11-06/`）。剩余的随机对照、100% 直通检查和预算曲线已写成第三轮（`docs/round3_plan.md`，`scripts/run_round3.sh` 的 C0/E1/E2/E5），待运行。当前 B 不压缩 bank，其结果不能替代 E。
 
 ## 工作提示词
 

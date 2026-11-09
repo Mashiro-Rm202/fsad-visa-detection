@@ -11,12 +11,21 @@ Input: predictions.csv.gz of an experiment record (per-image scores of every run
 
   python scripts/paired_bootstrap.py --record experiments/visa6_userplan_2026-11-04 \
       --pair anomalydino_A_res448_672:anomalydino --pair anomalydino_A_res448_672:anomalydino_A_res672
+
+--did A:B:C:D gives the difference of differences (A - B) - (C - D) with the same paired
+resampling, e.g. whether A loses less than the baseline under a test perturbation:
+  --did anomalydino_A_rob_blur:anomalydino_A_res448_672:anomalydino_rob_blur:anomalydino
+--categories restricts the comparison to some categories (names or a preset).
 """
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fsad.data import resolve_categories  # noqa: E402
 
 
 def auroc(labels: np.ndarray, scores: np.ndarray) -> np.ndarray:
@@ -43,40 +52,58 @@ def collect(roots):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--record", default="experiments/visa6_userplan_2026-11-04")
-    ap.add_argument("--predictions", default=None, help="per-image predictions file (default: <record>/predictions.csv.gz)")
+    ap.add_argument("--predictions", nargs="+", default=None,
+                    help="per-image predictions file(s) (default: <record>/predictions.csv.gz)")
     ap.add_argument("--results", nargs="+", default=None,
                     help="<out>/<dataset> folders of scripts/run.py; scores.csv of every run is collected "
                          "(method = run folder name). Combined with --predictions if both are given")
-    ap.add_argument("--pair", action="append", required=True, help="METHOD:BASELINE (method directory names)")
+    ap.add_argument("--pair", action="append", default=[], help="METHOD:BASELINE (method directory names)")
+    ap.add_argument("--did", action="append", default=[], help="A:B:C:D = (A - B) - (C - D)")
+    ap.add_argument("--categories", nargs="+", default=None, help="only these categories (names or a preset)")
     ap.add_argument("--rounds", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=None, help="default: <record>/summary/paired_bootstrap.{csv,md}")
     args = ap.parse_args()
+    if not args.pair and not args.did:
+        ap.error("give at least one --pair or --did")
     record = Path(args.record)
     # --results and --predictions can be combined, e.g. new runs vs. published round-1 predictions
     frames = []
     if args.predictions or not args.results:
-        frames.append(pd.read_csv(args.predictions or record / "predictions.csv.gz"))
+        frames += [pd.read_csv(f) for f in (args.predictions or [record / "predictions.csv.gz"])]
     if args.results:
         frames.append(collect(args.results))
     pred = pd.concat(frames, ignore_index=True)
+    if args.categories:
+        pred = pred[pred.category.isin(resolve_categories(args.categories))]
     # pair images by label + file name: the defect folder is "bad" or "anomaly" depending on how
     # VisA was prepared, and absolute paths differ between machines
     pred["image"] = pred["label"].astype(str) + "/" + pred["path"].map(lambda p: Path(str(p).replace("\\", "/")).name)
     rng = np.random.default_rng(args.seed)
 
-    rows = []
+    # every comparison is a signed sum of image AUROCs: a pair is (+1, -1), a did (+1, -1, -1, +1)
+    comparisons = []
     for pair in args.pair:
         method, base = pair.split(":")
-        sub = pred[pred.method.isin([method, base])]
-        if sub.method.nunique() != 2:
-            missing = {method, base} - set(sub.method.unique())
+        comparisons.append((pair, f"{method} vs {base}", [(method, 1.0), (base, -1.0)]))
+    for did in args.did:
+        a, b, c, d = did.split(":")
+        comparisons.append((did, f"({a} vs {b}) - ({c} vs {d})", [(a, 1.0), (b, -1.0), (c, -1.0), (d, 1.0)]))
+
+    rows = []
+    for pair, label, terms in comparisons:
+        methods = list(dict.fromkeys(m for m, _ in terms))
+        weights = np.array([sum(w for m2, w in terms if m2 == m) for m in methods])
+        sub = pred[pred.method.isin(methods)]
+        if sub.method.nunique() != len(methods):
+            missing = set(methods) - set(sub.method.unique())
             print(f"[skip] {pair}: no predictions for {sorted(missing)}")
             continue
-        # only (category, shots, seed) runs that exist for both methods
-        keys_m = set(map(tuple, sub[sub.method == method][["category", "shots", "seed"]].drop_duplicates().values))
-        keys_b = set(map(tuple, sub[sub.method == base][["category", "shots", "seed"]].drop_duplicates().values))
-        common_keys = keys_m & keys_b
+        # only (category, shots, seed) runs that exist for every method
+        common_keys = None
+        for m in methods:
+            keys = set(map(tuple, sub[sub.method == m][["category", "shots", "seed"]].drop_duplicates().values))
+            common_keys = keys if common_keys is None else common_keys & keys
         if not common_keys:
             print(f"[skip] {pair}: no common (category, shots, seed)")
             continue
@@ -87,15 +114,15 @@ def main():
         if len(common_keys) != len(cats) * len(shots) * len(seeds):
             print(f"[skip] {pair}: incomplete grid of runs ({len(common_keys)} of {len(cats) * len(shots) * len(seeds)})")
             continue
-        # scores[cat] : array (2 methods, shots, seeds, n_images), same image order everywhere
+        # scores[cat] : array (methods, shots, seeds, n_images), same image order everywhere
         data = {}
         mismatch = False
         for cat in cats:
             c = sub[sub.category == cat]
             images = sorted(c.image.unique())
             labels = c.drop_duplicates("image").set_index("image").loc[images, "label"].to_numpy()
-            arr = np.full((2, len(shots), len(seeds), len(images)), np.nan)
-            for mi, m in enumerate((method, base)):
+            arr = np.full((len(methods), len(shots), len(seeds), len(images)), np.nan)
+            for mi, m in enumerate(methods):
                 for si, k in enumerate(shots):
                     for di, s in enumerate(seeds):
                         r = c[(c.method == m) & (c.shots == k) & (c.seed == s)].set_index("image")
@@ -105,7 +132,7 @@ def main():
                         arr[mi, si, di] = r.loc[images, "score"].to_numpy()
             data[cat] = (labels, arr)
         if mismatch:
-            print(f"[skip] {pair}: the two methods were not evaluated on the same test images")
+            print(f"[skip] {pair}: the methods were not evaluated on the same test images")
             continue
 
         def macro_diff(index_by_cat):
@@ -113,8 +140,9 @@ def main():
             for cat in cats:
                 labels, arr = data[cat]
                 idx = index_by_cat[cat]
-                a = auroc(labels[idx], arr[..., idx])          # (2, shots, seeds)
-                per_cat.append(a[0] - a[1])
+                a = auroc(labels[idx], arr[..., idx])          # (methods, shots, seeds)
+                per_cat.append(a[0] - a[1] if len(methods) == 2 and weights.tolist() == [1.0, -1.0]
+                               else np.tensordot(weights, a, axes=1))
             d = np.mean(per_cat, axis=0)                        # (shots, seeds), six-category mean
             return d.mean(axis=1), np.array([np.mean(per_cat, axis=(1, 2))])[0]
 
@@ -135,7 +163,7 @@ def main():
         def row(scope, point, samples):
             lo, hi = np.percentile(samples, [2.5, 97.5])
             p = 2 * min((samples <= 0).mean(), (samples >= 0).mean())
-            return {"comparison": f"{method} vs {base}", "scope": scope, "delta_pp": 100 * point,
+            return {"comparison": label, "scope": scope, "delta_pp": 100 * point,
                     "ci95_low_pp": 100 * lo, "ci95_high_pp": 100 * hi,
                     "p_two_sided": min(1.0, max(p, 1 / args.rounds))}
 

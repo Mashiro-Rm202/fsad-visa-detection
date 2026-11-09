@@ -42,6 +42,9 @@ Part 3 switches (all off by default; pass with --opt, give each run a --tag):
     coreset=0.1            keep this fraction of every memory bank, chosen by greedy k-centre
                            selection on randomly projected features (PatchCore-style coreset;
                            direction E). Cuts kNN time and bank memory.
+    coreset_method=random  control for the coreset (round 3): keep the same number of
+                           patches drawn uniformly at random (fixed seed 0) instead of
+                           greedy k-centre, to separate "which patches" from "fewer patches".
 """
 import os
 from typing import Dict, List, Optional, Sequence, Tuple, Union
@@ -128,7 +131,7 @@ class AnomalyDINO(AnomalyDetector):
                  ms_fuse: str = "mean", mask_source: str = "image",
                  mask_threshold: Union[float, str] = 10.0, mask_min_fg: float = 0.0,
                  score_agg: str = "top1p", score_topk: int = 3, extra_res_rotation: bool = True,
-                 coreset: float = 1.0, coreset_dim: int = 128):
+                 coreset: float = 1.0, coreset_dim: int = 128, coreset_method: str = "kcenter"):
         super().__init__(device)
         self.backbone_name, self.preprocess = backbone, preprocess
         self.resolutions = [int(r) for r in resolutions] if resolutions else [int(resolution)]
@@ -147,6 +150,8 @@ class AnomalyDINO(AnomalyDetector):
         self.score_agg, self.score_topk, self.extra_res_rotation = score_agg, int(score_topk), extra_res_rotation
         assert 0 < coreset <= 1
         self.coreset, self.coreset_dim = float(coreset), int(coreset_dim)
+        assert coreset_method in ("kcenter", "random")
+        self.coreset_method = coreset_method
         self.cache: Dict = {}
 
         hub_repo = os.path.expanduser(hub_repo or settings.DINOV2_HUB)  # FSAD_DINOV2_HUB or GitHub
@@ -279,10 +284,13 @@ class AnomalyDINO(AnomalyDetector):
     def _coreset_indices(self, bank: torch.Tensor) -> torch.Tensor:
         """Greedy k-centre (farthest-point) selection of round(coreset * N) patches.
         Distances are computed on a fixed Gaussian random projection to coreset_dim
-        dimensions (Johnson-Lindenstrauss), as in PatchCore; deterministic (seed 0)."""
+        dimensions (Johnson-Lindenstrauss), as in PatchCore; deterministic (seed 0).
+        coreset_method="random": the same number of patches, uniformly at random (seed 0)."""
         n = bank.shape[0]
         m = max(1, int(round(self.coreset * n)))
         g = torch.Generator(device="cpu").manual_seed(0)
+        if self.coreset_method == "random":
+            return torch.randperm(n, generator=g)[:m].sort().values.to(bank.device)
         proj = torch.randn(bank.shape[1], self.coreset_dim, generator=g).to(bank) / self.coreset_dim ** 0.5
         z = bank.float() @ proj.float()
         chosen = torch.empty(m, dtype=torch.long, device=bank.device)
@@ -349,4 +357,5 @@ class AnomalyDINO(AnomalyDetector):
                 "rotation": bool(getattr(self, "rotation", False)), "ms_fuse": self.ms_fuse,
                 "score_agg": self.score_agg, "score_topk": self.score_topk,
                 "extra_res_rotation": self.extra_res_rotation, "coreset": self.coreset,
+                "coreset_method": self.coreset_method,
                 "bank_patches": n, "feature_dim": c, "bank_mb": float(n * c * 4 / 2**20)}
