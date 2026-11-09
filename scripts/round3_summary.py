@@ -90,8 +90,8 @@ def coreset_table(df, out):
     write(t, out, "coreset_budget",
           "Direction E on the Part 3 model (A), six course categories, mean over shots and seeds (%). "
           "k-centre vs. random selection of the same number of bank patches. fit_s comes from the accuracy "
-          "matrix (may include concurrent jobs); latency and memory: benchmark/cold_inference.csv. "
-          "Significance: summary/round3_bootstrap.md.")
+          "matrix (may include concurrent jobs); latency and memory: efficiency.md (step E5). "
+          "Significance: round3_bootstrap_E.md.")
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -177,7 +177,7 @@ def robustness_table(df, out):
     write(pd.DataFrame(rows).round(3), out, "robustness",
           "Clean -> perturbed TEST images (references and calibration clean, so the OK/NG threshold is the "
           "clean one: max_threshold_diff_vs_clean should be 0). Six course categories, mean over shots and "
-          "seeds (%). Significance and the A-vs-baseline difference of differences: summary/round3_bootstrap.md.")
+          "seeds (%). Significance and the A-vs-baseline difference of differences: round3_bootstrap_robustness.md.")
 
 
 def main():
