@@ -11,10 +11,15 @@ Given 1, 2, 4 or 8 defect-free reference images, decide whether a test image is 
 * **Part 2** — the official [AnomalyDINO](https://github.com/dammsi/AnomalyDINO) (DINOv2 ViT-S/14, 448 px);
 * **Part 3** — our improvement: AnomalyDINO with **448 + 672 px multi-resolution fusion**,
 
-with identical references, calibration images, input resolution and evaluation code.
+with identical references, calibration images and evaluation code. Parts 1 and 2
+use 448 px; Part 3 adds a 672 px branch and is compared with a 672-only control.
 
 > Report: *TBD* · Demo video: *TBD* · Full experiment record:
 > [`experiments/visa6_userplan_2026-11-04/`](experiments/visa6_userplan_2026-11-04/README.md)
+
+For contributors, start with the [23-step workflow](docs/workflow/README.md), then check
+the [current progress](docs/workflow/STATUS.md) and [evidence boundaries](docs/workflow/EVIDENCE.md).
+The workflow keeps completed work visible and labels extensions that still need experiments.
 
 ## Results
 
@@ -45,7 +50,8 @@ Pixel AUROC (normal test images included with all-zero masks), same layout:
   (cache-disabled benchmark, RTX 4060 Laptop, 4-shot, feature extraction included,
   disk decoding excluded).
 * **Negative results kept**: a reference-fitted PCA foreground mask (direction B) changes image
-  AUROC by −0.06; the five hardest test images are still misclassified by every method.
+  AUROC by −0.06; Part 3 still misclassifies all five fixed difficult examples.
+  The 672-only control corrects one of their false positives.
 * **Reproduction**: our re-implementation gives exactly the image AUROC of the official code on
   all 72 configurations.
 * **Calibration**: the OK/NG threshold (95th percentile of 20 calibration normals) gives a mean
@@ -56,6 +62,16 @@ Per-category tables: [image](experiments/visa6_userplan_2026-11-04/summary/main_
 [all metrics](experiments/visa6_userplan_2026-11-04/summary/overall.md),
 [paired comparisons](experiments/visa6_userplan_2026-11-04/summary/controlled_comparisons.csv),
 [efficiency](experiments/visa6_userplan_2026-11-04/summary/efficiency.md).
+
+The 448 timing above comes from the matching local re-implementation. The 72 upstream
+outputs were reused and re-evaluated with the shared metrics; upstream inference was
+not repeated for this supplement.
+
+Verify the published hashes, scores and reference lists without a GPU:
+
+```bash
+python scripts/verify_published_results.py
+```
 
 ![Few-shot curves of Part 2, Part 3 and the 672 px control](experiments/visa6_userplan_2026-11-04/summary/part3_focused.png)
 
@@ -186,6 +202,7 @@ fsad/                    data protocol, shared evaluation, metrics, visualisatio
   methods/template_diff.py Part 1 baseline
   methods/anomalyclip.py, autoencoder.py   optional extensions
 scripts/                 experiment runners, official-code patch and import, aggregation, figures
+docs/workflow/           23 task prompts, progress tracker, protocol and handoffs
 splits/visa/             calibration and reference file lists used by every method
 demo/                    Gradio demo and demo-output export
 experiments/
