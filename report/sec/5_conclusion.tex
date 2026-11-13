@@ -1,0 +1,30 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Under one protocol, a frozen DINOv2 patch memory separates defects that a
+carefully aligned template difference cannot (95.7 vs.\ 63.4\,\% image AUROC), and
+late fusion of a 448\,px and a 672\,px branch improves it further by 0.71 points
+on the six course categories and 2.18 points on six held-out categories. A
+k-centre coreset makes the fused model lighter than its memory footprint suggests,
+and a random-subset control attributes this to the selection.
+
+\paragraph{Limitations.}
+Fusion costs about three times the inference time of the baseline. Its advantage
+over 672\,px alone is only weakly significant, it does not correct the five
+hardest examples, and it is not more robust to image perturbations. The calibrated
+threshold does not deliver its nominal false-positive rate, even on clean data,
+and fails under mild blur, noise or compression. All results come from one dataset
+and one machine; each perturbation was tested at one strength; confidence
+intervals cover test-image sampling for fixed reference draws and are not
+corrected for the number of comparisons.
+
+\paragraph{Future work.}
+The reliability results suggest the most useful next steps: a threshold rule
+with a finite-sample guarantee, such as a conformal quantile~\cite{vovk2005conformal},
+calibrated on randomly drawn instead of the first twenty normals; monitoring the
+score distribution of accepted products to detect imaging drift and trigger
+re-calibration; and blur or compression augmentation of the reference bank. To
+reduce the cost, the 672\,px branch could be evaluated only when the 448\,px score
+is close to the threshold. For the remaining small-defect misses, aggregation that
+adapts to the spatial extent of the response is a more targeted direction than a
+further increase in resolution.

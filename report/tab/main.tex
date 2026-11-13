@@ -1,0 +1,41 @@
+\begin{tabular}{@{}clccccccc@{}}
+\toprule
+\multicolumn{9}{c}{\textit{Image AUROC (\%)}} \\
+Shots & Method & candle & capsules & cashew & chewinggum & fryum & pipe\_fryum & Mean \\
+\midrule
+\multirow{3}{*}{1} & Template & 35.0{\tiny$\pm$12.7} & 58.4{\tiny$\pm$4.9} & 50.2{\tiny$\pm$15.9} & 75.8{\tiny$\pm$2.0} & 66.9{\tiny$\pm$3.9} & 66.9{\tiny$\pm$2.4} & 58.9{\tiny$\pm$2.6} \\
+ & AnomalyDINO & 90.0{\tiny$\pm$3.1} & 97.7{\tiny$\pm$1.0} & 93.5{\tiny$\pm$0.7} & 98.5{\tiny$\pm$0.5} & 95.7{\tiny$\pm$1.6} & 92.2{\tiny$\pm$2.7} & 94.6{\tiny$\pm$1.0} \\
+ & Ours (A) & \textbf{91.6}{\tiny$\pm$2.4} & \textbf{98.9}{\tiny$\pm$0.4} & \textbf{94.3}{\tiny$\pm$1.2} & \textbf{98.7}{\tiny$\pm$0.7} & \textbf{96.8}{\tiny$\pm$1.8} & \textbf{92.8}{\tiny$\pm$1.2} & \textbf{95.5}{\tiny$\pm$0.6} \\
+\midrule
+\multirow{3}{*}{2} & Template & 50.6{\tiny$\pm$22.8} & 62.2{\tiny$\pm$4.3} & 64.6{\tiny$\pm$3.8} & 72.7{\tiny$\pm$3.7} & 64.5{\tiny$\pm$1.6} & 67.4{\tiny$\pm$3.7} & 63.7{\tiny$\pm$4.6} \\
+ & AnomalyDINO & 91.9{\tiny$\pm$1.2} & 97.7{\tiny$\pm$0.7} & 93.4{\tiny$\pm$0.2} & 98.6{\tiny$\pm$0.3} & 97.0{\tiny$\pm$1.0} & 93.2{\tiny$\pm$2.3} & 95.3{\tiny$\pm$0.6} \\
+ & Ours (A) & \textbf{93.4}{\tiny$\pm$1.1} & \textbf{98.9}{\tiny$\pm$0.4} & \textbf{94.9}{\tiny$\pm$0.7} & \textbf{98.7}{\tiny$\pm$0.4} & \textbf{97.4}{\tiny$\pm$1.0} & \textbf{93.4}{\tiny$\pm$1.3} & \textbf{96.1}{\tiny$\pm$0.4} \\
+\midrule
+\multirow{3}{*}{4} & Template & 58.6{\tiny$\pm$13.2} & 66.0{\tiny$\pm$6.7} & 69.4{\tiny$\pm$7.1} & 72.1{\tiny$\pm$0.9} & 66.0{\tiny$\pm$3.0} & 65.4{\tiny$\pm$1.6} & 66.2{\tiny$\pm$3.9} \\
+ & AnomalyDINO & 92.8{\tiny$\pm$1.0} & 98.1{\tiny$\pm$0.8} & 93.3{\tiny$\pm$1.3} & \textbf{98.9}{\tiny$\pm$0.2} & 97.4{\tiny$\pm$1.0} & \textbf{96.4}{\tiny$\pm$1.6} & 96.1{\tiny$\pm$0.5} \\
+ & Ours (A) & \textbf{93.9}{\tiny$\pm$0.7} & \textbf{99.0}{\tiny$\pm$0.4} & \textbf{94.9}{\tiny$\pm$1.6} & \textbf{98.9}{\tiny$\pm$0.3} & \textbf{97.8}{\tiny$\pm$0.8} & 95.9{\tiny$\pm$2.0} & \textbf{96.7}{\tiny$\pm$0.3} \\
+\midrule
+\multirow{3}{*}{8} & Template & 68.5{\tiny$\pm$7.2} & 65.9{\tiny$\pm$4.8} & 56.0{\tiny$\pm$17.5} & 69.9{\tiny$\pm$3.5} & 62.9{\tiny$\pm$0.8} & 66.5{\tiny$\pm$1.7} & 65.0{\tiny$\pm$3.1} \\
+ & AnomalyDINO & 93.5{\tiny$\pm$0.4} & 98.1{\tiny$\pm$0.9} & 94.6{\tiny$\pm$0.7} & 98.9{\tiny$\pm$0.3} & 98.1{\tiny$\pm$1.0} & 96.5{\tiny$\pm$2.1} & 96.6{\tiny$\pm$0.7} \\
+ & Ours (A) & \textbf{94.3}{\tiny$\pm$0.2} & \textbf{99.1}{\tiny$\pm$0.5} & \textbf{95.7}{\tiny$\pm$0.9} & \textbf{99.0}{\tiny$\pm$0.4} & \textbf{98.4}{\tiny$\pm$0.8} & \textbf{96.6}{\tiny$\pm$2.2} & \textbf{97.2}{\tiny$\pm$0.6} \\
+\midrule\midrule
+\multicolumn{9}{c}{\textit{Pixel AUROC (\%)}} \\
+Shots & Method & candle & capsules & cashew & chewinggum & fryum & pipe\_fryum & Mean \\
+\midrule
+\multirow{3}{*}{1} & Template & 68.6{\tiny$\pm$2.0} & 73.4{\tiny$\pm$1.9} & 36.0{\tiny$\pm$1.6} & 51.6{\tiny$\pm$1.4} & 61.1{\tiny$\pm$1.4} & 95.4{\tiny$\pm$0.2} & 64.4{\tiny$\pm$0.6} \\
+ & AnomalyDINO & 98.2{\tiny$\pm$0.1} & 94.8{\tiny$\pm$0.3} & 98.8{\tiny$\pm$0.1} & \textbf{99.5}{\tiny$\pm$0.0} & 96.3{\tiny$\pm$0.2} & 99.0{\tiny$\pm$0.0} & 97.8{\tiny$\pm$0.1} \\
+ & Ours (A) & \textbf{99.1}{\tiny$\pm$0.0} & \textbf{95.3}{\tiny$\pm$0.3} & \textbf{99.1}{\tiny$\pm$0.1} & \textbf{99.5}{\tiny$\pm$0.0} & \textbf{96.9}{\tiny$\pm$0.3} & \textbf{99.1}{\tiny$\pm$0.0} & \textbf{98.2}{\tiny$\pm$0.1} \\
+\midrule
+\multirow{3}{*}{2} & Template & 69.2{\tiny$\pm$1.2} & 75.4{\tiny$\pm$0.4} & 35.7{\tiny$\pm$0.4} & 49.4{\tiny$\pm$2.2} & 59.6{\tiny$\pm$1.0} & 95.3{\tiny$\pm$0.3} & 64.1{\tiny$\pm$0.3} \\
+ & AnomalyDINO & 98.4{\tiny$\pm$0.0} & 95.0{\tiny$\pm$0.2} & 99.1{\tiny$\pm$0.1} & \textbf{99.5}{\tiny$\pm$0.0} & 96.6{\tiny$\pm$0.2} & 99.0{\tiny$\pm$0.2} & 97.9{\tiny$\pm$0.1} \\
+ & Ours (A) & \textbf{99.2}{\tiny$\pm$0.0} & \textbf{95.5}{\tiny$\pm$0.2} & \textbf{99.4}{\tiny$\pm$0.1} & \textbf{99.5}{\tiny$\pm$0.0} & \textbf{97.1}{\tiny$\pm$0.2} & \textbf{99.1}{\tiny$\pm$0.1} & \textbf{98.3}{\tiny$\pm$0.1} \\
+\midrule
+\multirow{3}{*}{4} & Template & 70.3{\tiny$\pm$1.0} & 75.9{\tiny$\pm$0.4} & 34.9{\tiny$\pm$0.7} & 47.4{\tiny$\pm$1.1} & 59.0{\tiny$\pm$0.4} & 95.6{\tiny$\pm$0.0} & 63.8{\tiny$\pm$0.3} \\
+ & AnomalyDINO & 98.5{\tiny$\pm$0.0} & 95.3{\tiny$\pm$0.1} & 99.2{\tiny$\pm$0.1} & \textbf{99.6}{\tiny$\pm$0.0} & 96.9{\tiny$\pm$0.2} & 99.1{\tiny$\pm$0.0} & 98.1{\tiny$\pm$0.0} \\
+ & Ours (A) & \textbf{99.3}{\tiny$\pm$0.0} & \textbf{95.9}{\tiny$\pm$0.2} & \textbf{99.4}{\tiny$\pm$0.0} & 99.5{\tiny$\pm$0.0} & \textbf{97.4}{\tiny$\pm$0.2} & \textbf{99.2}{\tiny$\pm$0.0} & \textbf{98.5}{\tiny$\pm$0.1} \\
+\midrule
+\multirow{3}{*}{8} & Template & 70.9{\tiny$\pm$1.2} & 75.4{\tiny$\pm$0.1} & 34.1{\tiny$\pm$0.9} & 46.5{\tiny$\pm$0.2} & 58.3{\tiny$\pm$0.8} & 95.9{\tiny$\pm$0.1} & 63.5{\tiny$\pm$0.3} \\
+ & AnomalyDINO & 98.5{\tiny$\pm$0.1} & 95.6{\tiny$\pm$0.1} & 99.3{\tiny$\pm$0.0} & \textbf{99.5}{\tiny$\pm$0.0} & 97.2{\tiny$\pm$0.0} & 99.2{\tiny$\pm$0.0} & 98.2{\tiny$\pm$0.0} \\
+ & Ours (A) & \textbf{99.3}{\tiny$\pm$0.1} & \textbf{96.1}{\tiny$\pm$0.2} & \textbf{99.5}{\tiny$\pm$0.0} & \textbf{99.5}{\tiny$\pm$0.0} & \textbf{97.6}{\tiny$\pm$0.0} & \textbf{99.3}{\tiny$\pm$0.0} & \textbf{98.6}{\tiny$\pm$0.0} \\
+\bottomrule
+\end{tabular}

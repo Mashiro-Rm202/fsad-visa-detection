@@ -1,0 +1,25 @@
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & ms/img & peak MiB & fit (s) \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Session 1}} \\
+Template difference (ECC) & 156 & CPU & -- \\
+AnomalyDINO 448 & 64 & 455 & -- \\
+672 px only & 168 & 1124 & -- \\
+448+672 fusion (A) & 212 & 1196 & -- \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Session 2}} \\
+AnomalyDINO 448 & 79 & 455 & -- \\
+448+672 fusion (A) & 231 & 1196 & -- \\
+A, no rotations at 672 & 179 & 476 & -- \\
+A, half precision & 162 & 1156 & -- \\
+A, both & 112 & 436 & -- \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Session 3}} \\
+448+672 fusion (A) & 221 & 1196 & 4.0 \\
+A, k-centre 50\,\% & 183 & 946 & 44.2 \\
+A, k-centre 25\,\% & 171 & 528 & 24.4 \\
+A, k-centre 10\,\% & 165 & 273 & 12.4 \\
+A, random 10\,\% & 161 & 273 & 3.8 \\
+\bottomrule
+\end{tabular}

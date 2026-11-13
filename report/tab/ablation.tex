@@ -1,0 +1,20 @@
+\begin{tabular}{@{}lccc r@{\,}l r@{}}
+\toprule
+Variant & I-AUROC & P-AUROC & AUPRO & \multicolumn{2}{c}{$\Delta$ I-AUROC [95\,\% CI]} & MiB \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{$\Delta$ relative to AnomalyDINO 448}} \\
+AnomalyDINO 448 (Part 2) & 95.67 & 98.01 & 95.20 & \multicolumn{1}{c}{--} & \multicolumn{1}{c}{--} & 455 \\
+672 px only & 95.96 & 98.22 & 96.21 & +0.28 & [-0.37, +0.93] & 1124 \\
+\textbf{448+672 fusion (ours, A)} & 96.39 & 98.38 & 96.43 & \textbf{+0.71} & [+0.41, +1.04] & 1196 \\
+layers 8+11 at 448 & 95.88 & 98.01 & 95.58 & +0.20 & [-0.09, +0.49] & -- \\
+reference-fitted PCA mask (B) & 95.62 & 97.93 & 95.22 & \textbf{-0.06} & [-0.12, -0.00] & 455 \\
+max aggregation at 448 & 94.57 & 98.01 & 95.20 & \textbf{-1.10} & [-1.78, -0.38] & 455 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Variants of A; $\Delta$ relative to A}} \\
+max aggregation & 95.73 & 98.38 & 96.43 & -0.66 & [-1.36, +0.01] & 1196 \\
+no rotations in the 672 bank & 96.25 & 98.39 & 96.45 & \textbf{-0.14} & [-0.29, -0.02] & 476 \\
+half precision & 96.38 & 98.38 & 96.43 & -0.01 & [-0.02, +0.01] & 1156 \\
+k-centre coreset, 10\,\% bank (E) & 96.53 & 98.30 & 96.18 & \textbf{+0.15} & [+0.05, +0.26] & 273 \\
+random subset, 10\,\% bank & 95.96 & 97.97 & 96.00 & \textbf{-0.42} & [-0.67, -0.18] & 273 \\
+\bottomrule
+\end{tabular}
