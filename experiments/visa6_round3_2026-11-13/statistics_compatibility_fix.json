@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "change": "Build identical label/basename pairing keys using string replace/rsplit in a Python list and an index-aligned Series, avoiding native Series.map callbacks and repeated pathlib construction.",
+  "mathematical_mapping_changed": false,
+  "bootstrap_rounds": 2000,
+  "seed": 0,
+  "compared_rows": 121,
+  "checks": {
+    "round3_bootstrap_E": {
+      "rows": 88,
+      "sha256": "f68db1ddf9dad03b3100b97c583049f5ddc5a0ada1cb98ff5feed11e645e19ad",
+      "byte_identical_before_after": true
+    },
+    "round3_bootstrap_twelve_other6": {
+      "rows": 33,
+      "sha256": "1b6664c9467fa9fdbc011f76dbbcadea9009325ea33ce477d09e9d0b637e58d2",
+      "byte_identical_before_after": true
+    }
+  },
+  "model_predictions_changed": false,
+  "failure_before": "All12 bootstrap twice terminated with SIGSEGV during input pairing. A first list/pathlib workaround completed all12 but failed in pathlib during robustness and in validation; full diagnostic logs retained locally.",
+  "successful_after": "With pure-string filename keys, original E and heldout6 tables are byte-identical on recomputation. All12 and robustness completion are separately checked by the final audit."
+}

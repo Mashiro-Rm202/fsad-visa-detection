@@ -1,0 +1,10 @@
+{
+  "phase": "E5",
+  "accuracy_workers_running": 0,
+  "benchmark_pid": 300,
+  "two_resumed_workers_exit_codes": [
+    0,
+    0
+  ],
+  "measurement": "Process snapshot during first E5 variant; controller waits for actual worker exits before starting E5."
+}

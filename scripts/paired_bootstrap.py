@@ -78,7 +78,10 @@ def main():
         pred = pred[pred.category.isin(resolve_categories(args.categories))]
     # pair images by label + file name: the defect folder is "bad" or "anomaly" depending on how
     # VisA was prepared, and absolute paths differ between machines
-    pred["image"] = pred["label"].astype(str) + "/" + pred["path"].map(lambda p: Path(str(p).replace("\\", "/")).name)
+    # Avoid repeated pathlib parsing/native callbacks on the full prediction
+    # frame under WSL. Inputs are image files: retain the same final filename.
+    image_names = [p.replace("\\", "/").rsplit("/", 1)[-1] for p in pred["path"].tolist()]
+    pred["image"] = pred["label"].astype(str) + "/" + pd.Series(image_names, index=pred.index)
     rng = np.random.default_rng(args.seed)
 
     # every comparison is a signed sum of image AUROCs: a pair is (+1, -1), a did (+1, -1, -1, +1)

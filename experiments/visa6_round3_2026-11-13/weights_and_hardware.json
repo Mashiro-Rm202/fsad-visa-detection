@@ -1,0 +1,13 @@
+{
+  "checkpoint": "dinov2_vits14_pretrain.pth",
+  "bytes": 88283115,
+  "sha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+  "matches_first_round_checkpoint": true,
+  "backbone_source_sha256": {
+    "dinov2/models/vision_transformer.py": "7799a260f2d7d0fe197331d08502fb8c542f9b7424723650f6a39b64fa2639ea",
+    "dinov2/layers/attention.py": "79c7be7a452b3aad96698ec38d5d5150b9f4d8ac084fa93324510dc9f624775d",
+    "dinov2/hub/backbones.py": "871fca671b12a9ff02e810654baf509e97ccf461bf8196ce5ddeefff2fd87d3e"
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 610.74, 8188 MiB",
+  "verified_for_round3": true
+}

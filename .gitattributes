@@ -1,3 +1,4 @@
 # Keep result-file SHA-256 values stable on Windows and Linux checkouts.
 experiments/visa6_userplan_2026-11-04/** -text
 *.sh text eol=lf
+splits/visa_extra/** text eol=lf

@@ -1,0 +1,14 @@
+{
+  "git_commit": "9b9bccf64224c47113ce8ffa0e100e93215b0afc",
+  "packaged": "2026-11-13 19:35:06",
+  "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "python": "3.11.15",
+  "settings": {
+    "device": "cuda",
+    "threads": 2,
+    "dinov2_hub": "local"
+  },
+  "torch": "2.12.1+cu130",
+  "cuda_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda": "13.0"
+}

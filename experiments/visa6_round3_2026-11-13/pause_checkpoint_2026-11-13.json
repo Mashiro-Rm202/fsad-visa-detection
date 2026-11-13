@@ -1,0 +1,53 @@
+{
+  "status": "paused_at_authorized_deadline",
+  "deadline_china": "2026-11-13 18:30:00 +08:00",
+  "actual_state_update_epoch": 1794565803.1039398,
+  "reason": "Independent guard: 18:30 deadline",
+  "verified_at_epoch": 1794565858.1865025,
+  "completed_configurations": 1630,
+  "expected_configurations": 1668,
+  "remaining_configurations": 38,
+  "remaining_accuracy": {
+    "anomalydino_A_rob_jpeg": 13,
+    "anomalydino_A_rob_rotate": 25
+  },
+  "all_CPU_template_configurations_complete": true,
+  "remaining_steps": [
+    "finish38accuracyconfigs",
+    "E5exclusiveGPUbenchmark",
+    "Sstatistics",
+    "Parchive_and_conclusions"
+  ],
+  "active_experiment_processes_verified": 0,
+  "protected_record_files_unchanged": 223,
+  "counts": {
+    "anomalydino": 72,
+    "anomalydino_A_coreset25": 72,
+    "anomalydino_A_coreset50": 72,
+    "anomalydino_A_random10": 72,
+    "anomalydino_A_random25": 72,
+    "anomalydino_A_random50": 72,
+    "anomalydino_A_res448_672": 72,
+    "anomalydino_A_rob_blur": 72,
+    "anomalydino_A_rob_brightness": 72,
+    "anomalydino_A_rob_jpeg": 59,
+    "anomalydino_A_rob_noise": 72,
+    "anomalydino_A_rob_rotate": 47,
+    "anomalydino_check448": 4,
+    "anomalydino_checkA_coreset100": 4,
+    "anomalydino_rob_blur": 72,
+    "anomalydino_rob_brightness": 72,
+    "anomalydino_rob_jpeg": 72,
+    "anomalydino_rob_noise": 72,
+    "anomalydino_rob_rotate": 72,
+    "template_diff": 72,
+    "template_diff_checkTD": 4,
+    "template_diff_rob_blur": 72,
+    "template_diff_rob_brightness": 72,
+    "template_diff_rob_jpeg": 72,
+    "template_diff_rob_noise": 72,
+    "template_diff_rob_rotate": 72
+  },
+  "automation_deleted": true,
+  "resumption_requires_new_user_authorized_window": true
+}

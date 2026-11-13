@@ -1,0 +1,26 @@
+{
+  "source_commit": "9b9bccf",
+  "cache": false,
+  "concurrent_experiment_workers": 0,
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "torch_version": "2.12.1+cu130",
+  "shots": 4,
+  "seed": 0,
+  "categories": [
+    "candle",
+    "capsules",
+    "cashew",
+    "chewinggum",
+    "fryum",
+    "pipe_fryum"
+  ],
+  "images_per_category": 10,
+  "warmup_images_per_category": 2,
+  "cpu_threads": 4,
+  "sampling": "First five sorted normal and five sorted anomalous test samples in each category; speed sample, not accuracy evaluation",
+  "timed_scope": "predict() including preprocessing, extraction, scoring, full-resolution map; disk decoding excluded",
+  "initialization_and_fit": "Measured separately; caches disabled for both fit and prediction",
+  "matrix_timing_caveat": "Accuracy-matrix inference timings include cached-time replay, concurrency and interrupted/resumed scheduling; only independent E5 is used for latency claims."
+}
