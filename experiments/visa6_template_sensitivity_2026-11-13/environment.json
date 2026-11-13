@@ -1,0 +1,86 @@
+{
+  "completed_utc": "2026-11-13T14:33:43.111668+00:00",
+  "experiment_start_commit": "210f4ba47e8fb1152d9bf1cb03eb61cf8cc18431",
+  "source_sha256": "6b3cff4393eb35fc055fca270f1fd7958f5f945b8a3e10ba0deaca478793f661",
+  "runner_sha256": "33fd4daf81c7e4f66f244371c1fc15ebcb410b4e68a66617da63971811428bf6",
+  "analysis_sha256": "3530468fd29e2ae99d2bcd95b90be7dda51c422e561b81621e9879b49db9a1b4",
+  "python": "3.11.18 (main, Oct 26 2026, 14:08:50) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "win32",
+  "numpy": "1.26.4",
+  "opencv": "4.11.0",
+  "protocol": {
+    "categories": [
+      "candle",
+      "capsules",
+      "cashew",
+      "chewinggum",
+      "fryum",
+      "pipe_fryum"
+    ],
+    "shots": 4,
+    "seed": 0,
+    "calibration_normals": 20,
+    "image_threshold_percentile": 95,
+    "eval_size": 256,
+    "alignment": "ECC affine",
+    "opening": 3,
+    "sigma": 4.0,
+    "test_split": "official VisA 1cls",
+    "device": "cpu"
+  },
+  "variants": [
+    {
+      "name": "thumb16",
+      "thumbnail_px": 16,
+      "w_rgb": 0.5,
+      "w_ssim": 0.5
+    },
+    {
+      "name": "thumb32",
+      "thumbnail_px": 32,
+      "w_rgb": 0.5,
+      "w_ssim": 0.5
+    },
+    {
+      "name": "thumb64",
+      "thumbnail_px": 64,
+      "w_rgb": 0.5,
+      "w_ssim": 0.5
+    },
+    {
+      "name": "rgb_only",
+      "thumbnail_px": 32,
+      "w_rgb": 1.0,
+      "w_ssim": 0.0
+    },
+    {
+      "name": "rgb75_ssim25",
+      "thumbnail_px": 32,
+      "w_rgb": 0.75,
+      "w_ssim": 0.25
+    },
+    {
+      "name": "rgb25_ssim75",
+      "thumbnail_px": 32,
+      "w_rgb": 0.25,
+      "w_ssim": 0.75
+    },
+    {
+      "name": "ssim_only",
+      "thumbnail_px": 32,
+      "w_rgb": 0.0,
+      "w_ssim": 1.0
+    }
+  ],
+  "data_filename_manifest_sha256": {
+    "candle": "fe51620a48c0776abe483433ea6d1160ee94e3daf2b453055b5d758026928a0b",
+    "capsules": "fb7043b97bcbedda91573070b34849221d9a82119bfefc1b56e50714ab105095",
+    "cashew": "b829b7acf937c3ee4cc9e914159cd5f769d24e9ec325a38c2ac1e91e4eb79968",
+    "chewinggum": "45082bb95f73c4cde197cca245d15e218f40d486f3069135b07c6f948ddf25f2",
+    "fryum": "b829b7acf937c3ee4cc9e914159cd5f769d24e9ec325a38c2ac1e91e4eb79968",
+    "pipe_fryum": "b829b7acf937c3ee4cc9e914159cd5f769d24e9ec325a38c2ac1e91e4eb79968"
+  },
+  "records": 42,
+  "predictions": 6720,
+  "note": "Raw outputs remain outside Git because upstream run.py stores local absolute paths."
+}
