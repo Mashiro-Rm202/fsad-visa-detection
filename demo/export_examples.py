@@ -27,6 +27,15 @@ from fsad.data import Sample, find_mask, load_image, load_mask, resolve_categori
 from fsad.viz import binarize, draw_contours, overlay  # noqa: E402
 
 
+def dataset_relative(path: str) -> str:
+    """<category>/test/<kind>/<file> from an absolute path, so summary.csv holds no local paths."""
+    parts = str(path).replace("\\", "/").split("/")
+    if "test" in parts[:-1]:
+        i = len(parts) - 1 - parts[::-1].index("test")
+        return "/".join(parts[max(i - 1, 0):])
+    return parts[-1]
+
+
 def label_bar(img, lines, color):
     bar = np.full((22 * len(lines) + 8, img.shape[1], 3), 255, np.uint8)
     for i, text in enumerate(lines):
@@ -103,7 +112,7 @@ def main():
                 f"input (green = GT) / heatmap / predicted region"], (200, 0, 0) if ng else (0, 140, 0))
             name = f"{cat}_{'defect' if label else 'normal'}_{Path(path).stem}_{'NG' if ng else 'OK'}.jpg"
             cv2.imwrite(str(out / "outputs" / name), cv2.cvtColor(panel, cv2.COLOR_RGB2BGR))
-            summary.append({"category": cat, "image": path, "ground_truth": "defect" if label else "normal",
+            summary.append({"category": cat, "image": dataset_relative(path), "ground_truth": "defect" if label else "normal",
                             "score": f"{score:.4f}", "threshold": f"{thr:.4f}", "decision": "NG" if ng else "OK",
                             "correct": ng == bool(label), "output": f"outputs/{name}"})
     if not summary:

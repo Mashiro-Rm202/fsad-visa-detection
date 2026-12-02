@@ -41,7 +41,7 @@
 | `hendrycks2019corruptions` | 常见扰动基准 | 鲁棒性扰动类型的依据 | ☑ |
 | `efron1993bootstrap` | bootstrap | 显著性检验 | ☑ |
 | `vovk2005conformal` | conformal prediction | 结论里的后续方向 | ☑ |
-| `johnson2021faiss` | FAISS | 官方 AnomalyDINO 的近邻搜索；**目前正文没有引用**，写实现细节时可以加上 | ☑ |
+| `johnson2021faiss` | FAISS | 官方 AnomalyDINO 的近邻搜索；方法一节的实现说明引用 | ☑ |
 
 ## 3. 核对结果（2026-12-02）
 

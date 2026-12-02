@@ -55,8 +55,8 @@ python scripts/verify_published_results.py --data-root ../data/VisA_pytorch/1cls
 
 - 公开目录不包含完整原始 maps、数据集、模型权重和原运行日志；`maps.npz` 按原分支规则以 float16 存储，而正式像素指标在保存前用 float32 计算。量化地图不能宣称逐位复现历史 pixel AP/AUPRO。
 - `audit.json` 是补跑机器生成并随证据提交的审计记录；要在另一台机器重新验证，必须提供数据根目录、固定上游源码和模型权重。
-- 当前结果只覆盖六类；E 的随机对照/预算曲线、十二类、鲁棒性和报告仍有缺项。C/D/F 经团队决定不做。
-- 已有静态 Demo 输出不等于录像或可运行 ZIP；当前真实异常样例中的漏检必须保留在报告中。
+- （2026-12-02 更新）E 的随机对照/预算曲线、十二类和鲁棒性已由第三轮补齐，报告已完成；C/D/F 经团队决定不做。
+- （2026-12-02 更新）Demo 录像和 `anomaly_demo.zip` 已在 4060 上完成，见 `experiments/demo_and_reproduction_2026-12/`；真实异常样例中的漏检已保留在报告和视频中。
 - 不安排 ArXiv，不重新引入 MVTec 或 wild set 任务。
 
 ## Part 1 敏感性实验（2026-12-02 核对）

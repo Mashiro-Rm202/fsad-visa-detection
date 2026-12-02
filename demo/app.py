@@ -102,7 +102,7 @@ def analyze(test_image, method_name, source, category, shots, seed, uploads, per
     decision = "NG (anomalous)" if score > img_thr else "OK (normal)"
     summary = (f"### {decision}\n\n| | value |\n|---|---|\n| anomaly score | {score:.4f} |\n"
                f"| image threshold | {img_thr:.4f} |\n| method | {method_name} |\n"
-               f"| references | {int(shots) if source == 'Dataset category' else 'uploads'} |\n"
+               f"| references | {int(shots) if source == 'Dataset category' else f'{len(paths)} uploads'} |\n"
                f"| calibration normals | {len(val_scores)} |\n"
                f"| threshold rule | {'manual' if manual_thr and manual_thr > 0 else f'{percentile:g}th percentile'} |")
     return summary, overlay(test_image[..., :3], amap, vmin, vmax), colorize(amap, vmin, vmax), \
@@ -139,6 +139,7 @@ def build_ui():
                     heat = gr.Image(label="Anomaly map")
                     mask = gr.Image(label="Predicted defect region")
         pick.click(random_test_image, [category], [test_image, truth])
+        test_image.upload(lambda: "", None, truth)  # a new upload has no known ground truth
         run.click(analyze, [test_image, method, source, category, shots, seed, uploads, percentile, manual_thr],
                   [summary, over, heat, mask])
     return demo

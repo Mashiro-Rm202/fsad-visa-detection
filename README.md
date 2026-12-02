@@ -72,8 +72,8 @@ Latency and peak GPU memory: RTX 4060 Laptop, 4-shot, feature extraction include
 | Method | 1-shot | 2-shot | 4-shot | 8-shot | ms / image | CUDA peak |
 |---|---:|---:|---:|---:|---:|---:|
 | Part 1: template difference (ECC) | 58.9 ± 2.6 | 63.7 ± 4.6 | 66.2 ± 3.9 | 65.0 ± 3.1 | 156 (CPU) | – |
-| Part 2: official AnomalyDINO (448) | 94.6 ± 1.0 | 95.3 ± 0.6 | 96.1 ± 0.5 | 96.6 ± 0.7 | 64 | 456 MB |
-| **Part 3: 448 + 672 fusion (ours)** | **95.5 ± 0.6** | **96.1 ± 0.4** | **96.7 ± 0.3** | **97.2 ± 0.6** | 212 | 1196 MB |
+| Part 2: official AnomalyDINO (448) | 94.6 ± 1.0 | 95.3 ± 0.6 | 96.1 ± 0.5 | 96.6 ± 0.7 | 64 | 455 MiB |
+| **Part 3: 448 + 672 fusion (ours)** | **95.5 ± 0.6** | **96.1 ± 0.4** | **96.7 ± 0.3** | **97.2 ± 0.6** | 212 | 1196 MiB |
 
 Pixel AUROC (normal test images included with all-zero masks):
 
@@ -296,7 +296,7 @@ experiments/
   visa6_template_sensitivity_2026-11-13/  Part 1 design choices (Windows CPU run)
   history/main_ca0abb9_2026-11-04/ earlier implementation, kept for the record (incl. the
                                    optional autoencoder and AnomalyCLIP runs)
-tests/                   AUPRO vs. brute force; calibration / reference protocol; round-3 switches
+tests/                   AUPRO vs. brute force; calibration / reference protocol; round-3 switches; report assets rebuild exactly
 TASKS_zh.md, NOTES_zh.md team task list and notes (Chinese)
 ```
 
