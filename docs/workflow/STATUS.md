@@ -1,13 +1,13 @@
 # 工作进度
 
-核对日期 **2026-12-02**。第一轮证据来自 `aa9b546`（[结果](../../experiments/visa6_userplan_2026-11-04/README.md)），第二轮来自 `00bb91a`（[结果](../../experiments/visa6_round2_2026-11-06/README.md)），第三轮来自 `9b9bccf`（[结果](../../experiments/visa6_round3_2026-11-13/README.md)），三轮都在同一台 RTX 4060 上运行；Part 1 敏感性实验（[结果](../../experiments/visa6_template_sensitivity_2026-11-13/README.md)，队友分支 `972b73c`，已合并）在另一台 Windows CPU 机器上运行；第三轮边界和判读以该结果目录为准。详细边界见 [证据核对](EVIDENCE.md)，运行方式见 [操作指南](../RUNBOOK_zh.md)。
+核对日期 **2026-12-02**（第二次更新）。第一轮证据来自 `aa9b546`（[结果](../../experiments/visa6_userplan_2026-11-04/README.md)），第二轮来自 `00bb91a`（[结果](../../experiments/visa6_round2_2026-11-06/README.md)），第三轮来自 `9b9bccf`（[结果](../../experiments/visa6_round3_2026-11-13/README.md)），三轮都在同一台 RTX 4060 上运行；Part 1 敏感性实验（[结果](../../experiments/visa6_template_sensitivity_2026-11-13/README.md)，队友分支 `972b73c`，已合并）在另一台 Windows CPU 机器上运行；第三轮边界和判读以该结果目录为准。详细边界见 [证据核对](EVIDENCE.md)，运行方式见 [操作指南](../RUNBOOK_zh.md)。
 
 **已完成**表示该研究范围有实际配置、结果和验收证据。**部分完成**表示已经有可复用代码或部分结果，但仍缺一个或多个交付验收项。**不做**表示团队已决定不纳入本项目。
 
 | 步骤 | 状态 | 已有成果 | 剩余任务 |
 | --- | --- | --- | --- |
-| 01 | 部分完成 | WSL2 正式运行环境快照、权重指纹；`configs/local.env` 统一本机设置（数据、DINOv2 缓存、设备、线程），第二轮 `environment.json` | 锁定依赖；在独立机器上验证干净安装和两种数据布局（`test/anomaly` 与 `test/bad` 现已都能识别） |
-| 02 | 部分完成 | [docs/literature.md](../literature.md)：十篇推荐论文及 VisA、SAM 的笔记，概念说明，贡献边界；[report/references.bib](../../report/references.bib) 24 条 | 逐条对照出版方页面核对元数据（清单见 literature.md 第 3 节） |
+| 01 | 部分完成 | WSL2 正式运行环境快照、权重指纹；`configs/local.env` 统一本机设置；`requirements-lock.txt` 锁定版本，并在云端干净的 Python 3.11 环境中验证（测试、归档校验、Part 1/3 CPU 运行、Demo 导出和 Demo 应用均通过；下载的 DINOv2 权重 SHA-256 与 4060 记录一致） | 4060 上用 CUDA 新建环境复现（[FINAL_4060_zh.md](../FINAL_4060_zh.md) 第 2–3 步） |
+| 02 | 部分完成 | [docs/literature.md](../literature.md)：十篇推荐论文及 VisA、SAM 的笔记，概念说明，贡献边界；[report/references.bib](../../report/references.bib) 24 条，正文已全部引用（含 FAISS） | 逐条对照出版方页面核对元数据：云端会话访问 DBLP 等网站被拦截，尚未完成（清单见 literature.md 第 3 节） |
 | 03 | 部分完成 | `splits/visa/` 已公开 78 份名单，1080 组运行与之对应；R1 的 100 张额外训练图与参考/校准无重叠 | 清单哈希、完整 train/test 数据清单；为 17 步鲁棒性预先固定正常开发图 |
 | 04 | 已完成 | 统一图像/像素评价；image AP、pixel AP、AUPRO@0.30 覆盖两轮全部运行 | 新扩展继续走公共入口 |
 | 05 | 已完成 | 官方 AnomalyDINO 72 组 + 本地复现，image AUROC 一致 | 跨机器重新推理归 22 步 |
@@ -22,11 +22,11 @@
 | 16 | 已完成 | 新六类Part1/2/3共216组；新增78份参考/校准清单；六类、留出六类、十二类分开汇总及成对bootstrap | 见第三轮Conclusions；课程六类主表保留 |
 | 17 | 已完成 | 五种固定测试扰动×三方法×72配置，共1080组；干净阈值不变、旋转同步掩码、正常开发图强度说明、配对差值及差中差CI | 见第三轮Conclusions；未做十二类鲁棒性或扰动调参 |
 | 18 | 部分完成 | 两轮聚合、成对 bootstrap、small-area 分析、两次独立 cache-disabled 测速、精度-延迟权衡图 | 第三轮消融、成本表及CI已完成；将三轮证据整合进报告 |
-| 19 | 部分完成 | Gradio（Part 1/2/3 三个预设）、阈值校准、24 张代表性输出和真实 FN | 录像、可运行 `anomaly_demo.zip` |
+| 19 | 部分完成 | Gradio（Part 1/2/3 三个预设）、阈值校准、代表性输出导出（已修复旧文件混入 zip 的问题）；`demo/record_demo.py` 自动录制四个固定案例并与归档分数核对；在合成数据上测试通过 | 在 4060 上运行并打包 `anomaly_demo.zip`（[FINAL_4060_zh.md](../FINAL_4060_zh.md) 第 4–6 步） |
 | 20 | 部分完成 | few-shot 曲线、A 对照图、五个固定困难案例、30 个 FP/FN 面板 | 可编辑主流程图、报告排版 |
-| 21 | 部分完成 | [report/](../../report/README.md)：CVPR 模板初稿 `main.pdf`（共 9 页，正文到第 8 页），8 张表和 4 张图全部由 `report/make_assets.py` 从四个归档生成，可编译；README 已补第二、三轮和 Part 1 敏感性结论 | 作者信息；两位作者通读修改；核对引用；仓库公开后确认摘要里的链接 |
-| 22 | 部分完成 | 两轮审计和哈希清单；操作指南；路径重映射；离线校验脚本（第一轮） | 干净环境运行；`verify_published_results.py` 覆盖第二轮；依赖锁、许可 |
-| 23 | 部分完成 | 两轮轻量证据已提交 | 最终 PDF、录像、`anomaly_demo.zip`、交付清单 |
+| 21 | 部分完成 | [report/](../../report/README.md)：CVPR 模板初稿 `main.pdf`（正文到第 8 页），8 张表和 4 张图由 `report/make_assets.py` 从四个归档生成；正文数字已逐条对照归档核对（2026-12-02，改正两处） | 作者信息；两位作者通读；核对引用；仓库公开后确认摘要里的链接 |
+| 22 | 部分完成 | 四个归档的离线校验 `scripts/verify_all_archives.py`（哈希、运行矩阵、参考/校准名单、逐图重算 AUROC/AP、OK/NG、阈值）；依赖锁；复现比对脚本 `scripts/check_reproduction.py` | 4060 上的干净环境复现结果；许可证（需团队决定） |
+| 23 | 部分完成 | 交付清单 [SUBMISSION_zh.md](../SUBMISSION_zh.md) | 最终 PDF、`anomaly_demo.zip`、仓库公开并合并到 `main` |
 
 ## 数量汇总
 
@@ -38,6 +38,6 @@
 
 ## 当前优先顺序
 
-1. 第三轮（12、16、17）已运行并审计完成：[实机结果与判读](../../experiments/visa6_round3_2026-11-13/README.md)。按预注册规则整合进报告，不再追加比例或强度搜索。
-2. 报告：初稿已完成（[report/README.md](../../report/README.md) 列出提交前待办）；流程图已有一版（`report/fig/pipeline.pdf`）。接下来是作者通读、核对引用。
-3. 最后：19 录像与 ZIP、22 干净环境复现、23 打包。项目明确不做 ArXiv。
+1. 4060：按 [FINAL_4060_zh.md](../FINAL_4060_zh.md) 完成干净环境复现、Demo 视频和 `anomaly_demo.zip`。
+2. 报告：作者信息、两人通读、参考文献核对。
+3. 提交前：按 [SUBMISSION_zh.md](../SUBMISSION_zh.md) 逐项检查，合并到 `main`，仓库公开。项目明确不做 ArXiv。

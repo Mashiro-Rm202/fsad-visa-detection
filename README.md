@@ -239,10 +239,19 @@ Upload a product image (or press *Random test image of the category*); the demo 
 image-level anomaly score, the OK/NG decision at the calibrated threshold, the heatmap and the
 predicted defect region. Methods: Part 3 (default), Part 2, Part 1. References come from a
 dataset category (same protocol as the experiments) or from uploaded normal images.
-Representative outputs and the submission archive:
+Representative outputs, the demo video and the submission archive (the full procedure,
+including a reproduction check, is in [`docs/FINAL_4060_zh.md`](docs/FINAL_4060_zh.md)):
 
 ```bash
-python demo/export_examples.py --shots 4 --video demo.mp4 --zip anomaly_demo.zip
+# 1. outputs need a finished run with saved maps
+python scripts/run.py --method anomalydino --tag A_res448_672 --opt "resolutions=[448,672]" \
+    --refs-from splits/visa --shots 4 --seeds 0 --save-maps --out results/repro
+# 2. with demo/app.py running: scripted recording of four fixed cases (needs playwright, ffmpeg);
+#    --check compares the scores on screen with the archived ones
+python demo/record_demo.py --out results/demo_video/demo.mp4 --check
+# 3. panels + video -> anomaly_demo.zip
+python demo/export_examples.py --results results/repro/visa --shots 4 --seed 0 \
+    --out results/anomaly_demo --video results/demo_video/demo.mp4 --zip results/anomaly_demo.zip
 ```
 
 ## Repository layout
@@ -252,12 +261,13 @@ fsad/                    data protocol, shared evaluation, metrics, visualisatio
   methods/anomalydino.py   AnomalyDINO re-implementation + Part 3 switches
   methods/template_diff.py Part 1 baseline
   methods/anomalyclip.py, autoencoder.py   optional extensions
-scripts/                 experiment runners, official-code patch and import, aggregation, figures
+scripts/                 experiment runners, official-code patch and import, aggregation, figures,
+                         archive verification (verify_all_archives.py), reproduction check
 docs/workflow/           23 task prompts, progress tracker, protocol and handoffs
 splits/visa/             calibration and reference file lists used by every method
 splits/visa_extra/       the same lists for the six held-out categories
 report/                  CVPR report: LaTeX sources, generated tables and figures, main.pdf
-demo/                    Gradio demo and demo-output export
+demo/                    Gradio demo, demo-output export, scripted demo recording
 experiments/
   visa6_userplan_2026-11-04/       round 1: main results (runs, predictions, summaries, figures, audit)
   visa6_round2_2026-11-06/         round 2: ablations, calibration analysis, timing
