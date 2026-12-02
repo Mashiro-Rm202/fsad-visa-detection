@@ -9,8 +9,10 @@
 #   WITH_ANOMALYCLIP=1 bash scripts/run_all.sh
 #
 # Order: official AnomalyDINO (defines the references) -> reference check ->
-# template difference -> our unchanged AnomalyDINO -> Part 3 candidates A and B ->
-# optional AnomalyCLIP -> tables -> failure cases / figures / demo outputs.
+# template difference (+ no-alignment ablation) -> our unchanged AnomalyDINO ->
+# Part 3 (448+672 fusion) with its 672 px control and the B control -> optional
+# AnomalyCLIP -> tables -> failure cases / figures / demo outputs.
+# Steps 3-5 are the published round-1 matrix (same runs as scripts/run_supplement.sh).
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 DATA_ROOT=${1:-${FSAD_DATA_ROOT:?pass the VisA folder or set FSAD_DATA_ROOT}}
@@ -27,21 +29,17 @@ diff -r "$REFS" splits/visa_rule && echo "references identical"
 
 echo "== 3. Part 1: template difference (same references) =="
 $RUN --method template_diff --save-maps --save-panels 2
+$RUN --method template_diff --tag noalign_open3 --opt align=none open_size=3   # ECC ablation
 
 echo "== 4. Our AnomalyDINO, unchanged (must match the official numbers) =="
 $RUN --method anomalydino --save-maps --save-panels 2
 
-echo "== 5. Part 3 candidates (one switch per run; report ONE direction) =="
-# Direction A: multi-scale features
-$RUN --method anomalydino --tag A_layers8_11  --save-maps --opt "layers=[8,11]" "hub_repo=$HUB"
-$RUN --method anomalydino --tag A_res448_672  --save-maps --opt "resolutions=[448,672]"
-# Direction B: background suppression
-$RUN --method anomalydino --tag B_nomask      --opt masking=false                 # how much masking matters
-$RUN --method anomalydino --tag B_refpca      --save-maps --opt mask_source=reference
-$RUN --method anomalydino --tag B_refpca_otsu --opt mask_source=reference mask_threshold=otsu
-$RUN --method anomalydino --tag B_maskbank    --opt mask_ref_images=true
-$RUN --method anomalydino --tag B_minfg10     --opt mask_min_fg=0.1
-$RUN --method anomalydino --tag B_refpca_maskbank --save-maps --opt mask_source=reference mask_ref_images=true
+echo "== 5. Part 3: 448+672 fusion (A), its 672 px control, and the B control =="
+# The DINOv2 hub comes from FSAD_DINOV2_HUB (configs/local.env) or GitHub.
+$RUN --method anomalydino --tag A_res448_672 --save-maps --opt "resolutions=[448,672]"
+$RUN --method anomalydino --tag A_res672     --opt resolution=672
+$RUN --method anomalydino --tag B_refpca     --save-maps --opt mask_source=reference
+# Rounds 2-3 (ablations, coreset, held-out categories, robustness): scripts/run_round2.sh, run_round3.sh
 
 if [ "${WITH_ANOMALYCLIP:-0}" = "1" ]; then
   echo "== Optional: AnomalyCLIP (zero-shot, MVTec-trained prompts) =="
@@ -59,5 +57,5 @@ $PY scripts/failure_cases.py --runs "$RESULTS"/visa/anomalydino/*/shot4_seed0 --
 $PY scripts/make_figures.py --results "$RESULTS"/visa --shots 4 --seed 0 \
     --methods template_diff anomalydino_official anomalydino_A_res448_672 anomalydino_B_refpca \
     --out figures/difficult_examples_shot4.png
-$PY demo/export_examples.py --results "$RESULTS"/visa --method anomalydino --shots 4 --seed 0 --out anomaly_demo
+$PY demo/export_examples.py --results "$RESULTS"/visa --method anomalydino_A_res448_672 --shots 4 --seed 0 --out anomaly_demo
 echo "Done. See results/summary/, failure_analysis/, figures/, anomaly_demo/."

@@ -1,6 +1,6 @@
 # 4060 收尾任务：干净环境复现、Demo 视频和 anomaly_demo.zip
 
-> **已完成（2026-12-02）**，结果见 [`experiments/demo_and_reproduction_2026-12/`](../experiments/demo_and_reproduction_2026-12/README.md)。执行时视频和 zip（共约 7 MB）也被提交到了仓库，README 直接链接它们；这与本文第 0 步“不提交 .mp4/.zip”的规则不同，是否保留由团队决定。
+> **已完成（2026-12-02）**，结果见 [`experiments/demo_and_reproduction_2026-12/`](../experiments/demo_and_reproduction_2026-12/README.md)。视频和 zip（共约 7 MB）保存在开发分支 `claude/nice-dirac-z091c9` 的 `experiments/demo_and_reproduction_2026-12/artifacts/`，`main` 上不保存。
 
 给在 4060 电脑上运行的人或 AI。按顺序做，每一步的检查通过了再做下一步。预计 1–2 小时，其中 GPU 计算约 20–30 分钟。
 
@@ -132,7 +132,7 @@ cp results/anomaly_demo/summary.csv $D/demo_outputs_summary.csv
 cp results/anomaly_demo/outputs/*.jpg $D/outputs/
 ```
 
-`demo_outputs_summary.csv` 和 `demo_video_scores.json` 里如果有本机绝对路径（例如 `/home/xzx/...`），把路径改成 `类别/test/文件夹/文件名` 的相对形式再提交。然后在该文件夹写一个简短的 `README.md`：运行日期、提交号（`git rev-parse HEAD`）、GPU 和驱动（`nvidia-smi`）、环境（conda 新建、`requirements-lock.txt`）、第 3 步的复现结论（逐组差值摘要）、第 5 步的四个案例分数，以及视频和 zip 的文件大小和 SHA-256（`sha256sum`）。视频和 zip 本身不提交。
+（2026-12-02 起 `export_examples.py` 已自动写相对路径。）`demo_outputs_summary.csv` 和 `demo_video_scores.json` 里如果有本机绝对路径（例如 `/home/xzx/...`），把路径改成 `类别/test/文件夹/文件名` 的相对形式再提交。然后在该文件夹写一个简短的 `README.md`：运行日期、提交号（`git rev-parse HEAD`）、GPU 和驱动（`nvidia-smi`）、环境（conda 新建、`requirements-lock.txt`）、第 3 步的复现结论（逐组差值摘要）、第 5 步的四个案例分数，以及视频和 zip 的文件大小和 SHA-256（`sha256sum`）。视频和 zip 本身不提交。
 
 ```bash
 git add experiments/demo_and_reproduction_2026-12
