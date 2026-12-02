@@ -1,6 +1,6 @@
 # 4060 收尾任务：干净环境复现、Demo 视频和 anomaly_demo.zip
 
-> **已完成（2026-12-02）**，结果见 [`experiments/demo_and_reproduction_2026-12/`](../experiments/demo_and_reproduction_2026-12/README.md)。执行时团队决定把视频和 zip（共约 7 MB）也提交到仓库，以便 README 直接链接；本文第 0 步“不提交 .mp4/.zip”的规则因此不再适用于这两个文件。
+> **已完成（2026-12-02）**，结果见 [`experiments/demo_and_reproduction_2026-12/`](../experiments/demo_and_reproduction_2026-12/README.md)。执行时视频和 zip（共约 7 MB）也被提交到了仓库，README 直接链接它们；这与本文第 0 步“不提交 .mp4/.zip”的规则不同，是否保留由团队决定。
 
 给在 4060 电脑上运行的人或 AI。按顺序做，每一步的检查通过了再做下一步。预计 1–2 小时，其中 GPU 计算约 20–30 分钟。
 
