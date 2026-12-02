@@ -45,8 +45,8 @@ d_\rho(p) = \min_{m\in M_\rho}\bigl(1-\langle \phi_\rho(x)_p,\,m\rangle\bigr).
 \end{equation}
 Background patches of the test image, found by thresholding the first principal
 component of its own tokens, get distance zero. The image score $s_\rho$ is the
-mean of the top 1\,\% of the distances, and the map $A_\rho$ is the bilinear
-upsampling of $d_\rho$ to the image size, smoothed with a Gaussian ($\sigma=4$).
+mean of the top 1\,\% of the distances; $A_\rho$ is $d_\rho$ bilinearly upsampled to
+the image size, and the output map is $G_\sigma*A_\rho$, a Gaussian blur ($\sigma=4$).
 
 We ran the official code with the required settings (nearest-neighbour search with
 FAISS~\cite{johnson2021faiss} on the CPU) and, in addition, wrote a
