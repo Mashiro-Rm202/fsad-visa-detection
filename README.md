@@ -292,3 +292,12 @@ CVPR 2021) · EfficientAD (Batzner et al., WACV 2024) · MVTec AD 2 (Heckler-Kra
 Code: [AnomalyDINO](https://github.com/dammsi/AnomalyDINO) (Apache-2.0; pinned and patched at
 run time, not vendored), [spot-diff](https://github.com/amazon-science/spot-diff),
 [AnomalyCLIP](https://github.com/zqhang/AnomalyCLIP), [DINOv2](https://github.com/facebookresearch/dinov2).
+
+## License
+
+Our code and documentation are released under the [MIT License](LICENSE). Third-party parts
+keep their own licences: `scripts/patches/anomalydino_visa_course.patch` modifies the official
+[AnomalyDINO](https://github.com/dammsi/AnomalyDINO) code (Apache-2.0), and `report/cvpr.sty`
+and `report/ieeenat_fullname.bst` come unchanged from the
+[CVPR author kit](https://github.com/cvpr-org/author-kit). The VisA images and the DINOv2
+weights are not included in this repository; obtain them from their sources under their own terms.

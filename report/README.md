@@ -43,7 +43,8 @@ re-check them if an archive changes.
 
 ## Open items before submission
 
-1. **Authors**: confirm name order, affiliation and e-mail addresses in `main.tex`.
+1. **Authors**: filled in on 2026-12-02 (Zhixuan XU, Zichun ZHOU, HKUST (Guangzhou)). The main
+   text now ends exactly at the bottom of page 8; any addition needs an equal cut.
 2. **References**: checked on 2026-12-02 against Crossref, PMLR, OpenReview and Semantic
    Scholar (three corrections; `docs/literature.md`, section 3).
 3. **Repository link**: the abstract ends with the GitHub URL; the repository must be

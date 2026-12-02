@@ -14,7 +14,7 @@
 ## 2. 提交前检查
 
 ### 报告
-- [ ] `report/main.tex` 的作者姓名、顺序、单位、邮箱已确认（目前是 Zhixuan Xu、Zichun Zhou，取自 git 记录）。
+- [x] 作者姓名、单位、邮箱已填写（Zhixuan XU、Zichun ZHOU，HKUST(GZ)，2026-12-02）。
 - [ ] 两位作者都通读过全文。
 - [x] 24 条参考文献已核对（2026-12-02，改正三处，见 `docs/literature.md` 第 3 节）。
 - [ ] 重新生成并编译：`python report/make_assets.py`，然后 `cd report && latexmk -pdf main.tex`；无未定义引用，正文仍在第 8 页结束。
@@ -26,7 +26,7 @@
 - [ ] `python -m pytest -q tests` 通过。
 - [ ] `python scripts/verify_all_archives.py` 四个归档都通过。
 - [ ] 仓库设为 public（GitHub → Settings → General → Danger Zone → Change visibility）。
-- [ ] 选定并添加 LICENSE（我们只以补丁形式使用 AnomalyDINO，Apache-2.0，不影响我们自己的许可证选择）。
+- [x] LICENSE：MIT（2026-12-02 添加；README 末尾说明了第三方部分各自的许可证）。
 - [ ] 仓库里没有数据集图片、模型权重、本机绝对路径或密钥：
       `git grep -n -I -E "/home/[a-z]+/|C:\\\\Users" -- ':!experiments' ':!docs'` 的输出应为空或只有示例路径。
 - [x] README 顶部已链接视频、zip 和复现记录。
