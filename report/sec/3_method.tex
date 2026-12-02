@@ -48,7 +48,8 @@ component of its own tokens, get distance zero. The image score $s_\rho$ is the
 mean of the top 1\,\% of the distances, and the map $A_\rho$ is the bilinear
 upsampling of $d_\rho$ to the image size, smoothed with a Gaussian ($\sigma=4$).
 
-We ran the official code with the required settings and, in addition, wrote a
+We ran the official code with the required settings (nearest-neighbour search with
+FAISS~\cite{johnson2021faiss} on the CPU) and, in addition, wrote a
 re-implementation inside our shared pipeline so that every Part~3 variant differs
 from Part~2 by a switch only. Matching the official outputs bit for bit required
 two details that are easy to miss: rotations use reflect-101 borders, and the
