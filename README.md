@@ -249,7 +249,6 @@ docs/workflow/           23 task prompts, progress tracker, protocol and handoff
 splits/visa/             calibration and reference file lists used by every method
 splits/visa_extra/       the same lists for the six held-out categories
 report/                  CVPR report: LaTeX sources, generated tables and figures, main.pdf
-presentation/midterm/    progress-presentation slides and video script
 demo/                    Gradio demo and demo-output export
 experiments/
   visa6_userplan_2026-11-04/       round 1: main results (runs, predictions, summaries, figures, audit)
