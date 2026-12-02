@@ -1,0 +1,106 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Problem and protocol}
+\label{sec:protocol}
+For each product category we are given normal training images, of which a method
+may use $k$ as references $R=\{r_1,\dots,r_k\}$. For a test image $x$ it must
+return an anomaly map $A(x)$, an image score $s(x)$ and an OK/NG decision. Following
+the project brief, the first twenty training files in sorted order are
+\emph{calibration} images: they never enter a memory bank and only set the
+decision threshold $\tau$, the 95th percentile of their scores, so that nominally
+5\,\% of normal images are rejected. References are drawn from the remaining pool
+$P$ with the rule of the official AnomalyDINO code, $R = P[\,ks : k(s{+}1)\,]$ for
+seed $s\in\{0,1,2\}$, so the three draws are disjoint. The file lists are stored
+in the repository and every method reads the same lists.
+
+\subsection{Part 1: template difference}
+The baseline works on images whose shorter edge is resized to 448\,px, as in
+AnomalyDINO. For a test image it selects the nearest reference by the Euclidean
+distance of $32{\times}32$ grey thumbnails and aligns it with an affine ECC warp
+\cite{evangelidis2008ecc}; if ECC does not converge the unaligned reference is
+used, and pixels outside the warped reference are ignored. The difference map is
+\begin{equation}
+D = \tfrac12\,\overline{|x - \tilde r|} + \tfrac12\,\bigl(1-\mathrm{SSIM}(x,\tilde r)\bigr),
+\end{equation}
+where $\tilde r$ is the aligned reference, the first term averages the absolute
+difference over RGB and SSIM~\cite{wang2004ssim} is computed on grey levels. A
+$3{\times}3$ grey-scale opening removes isolated responses and a Gaussian blur
+smooths the map. The image score is the mean of the top 1\,\% of map values, the
+same aggregation as AnomalyDINO.
+
+\subsection{Part 2: AnomalyDINO}
+AnomalyDINO~\cite{damm2025anomalydino} resizes the shorter image edge to
+$\rho=448$\,px and extracts the normalised last-layer patch tokens
+$\phi_\rho(x)\in\mathbb{R}^{N\times d}$ of a frozen DINOv2 ViT-S/14
+\cite{oquab2024dinov2}. The memory bank contains the tokens of all references under
+eight rotations $\Theta=\{0^\circ,45^\circ,\dots,315^\circ\}$ (the ``agnostic''
+preprocessing),
+\begin{equation}
+M_\rho = \textstyle\bigcup_{r\in R}\bigcup_{\theta\in\Theta}\phi_\rho\bigl(\mathrm{rot}_\theta(r)\bigr).
+\end{equation}
+Each test patch $p$ is scored by its cosine distance to the nearest bank entry,
+\begin{equation}
+d_\rho(p) = \min_{m\in M_\rho}\bigl(1-\langle \phi_\rho(x)_p,\,m\rangle\bigr).
+\end{equation}
+Background patches of the test image, found by thresholding the first principal
+component of its own tokens, get distance zero. The image score $s_\rho$ is the
+mean of the top 1\,\% of the distances, and the map $A_\rho$ is the bilinear
+upsampling of $d_\rho$ to the image size, smoothed with a Gaussian ($\sigma=4$).
+
+We ran the official code with the required settings (nearest-neighbour search with
+FAISS~\cite{johnson2021faiss} on the CPU) and, in addition, wrote a
+re-implementation inside our shared pipeline so that every Part~3 variant differs
+from Part~2 by a switch only. Matching the official outputs bit for bit required
+two details that are easy to miss: rotations use reflect-101 borders, and the
+morphological clean-up of the mask is applied to the flattened patch column, as in
+the official implementation.
+
+\paragraph{Why it works, and where it fails.}
+Self-supervised tokens encode local appearance in its context, so a scratch on a
+surface lands far from all tokens of intact surfaces even though no defect was
+ever seen, and the rotations make the bank tolerant to placement. The limit is the
+patch grid: at 448\,px a token covers $14{\times}14$ pixels of the resized image, a
+defect smaller than that changes one or two tokens only slightly, and the top-1\,\%
+average (about ten patches) dilutes a response that is confined to one or two
+patches.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\input{tab/main}
+\caption{Per-category results on the six course categories: mean $\pm$ standard
+deviation over three reference draws. AnomalyDINO is the official code (commit
+\texttt{b9d1c26}) evaluated with our metric code; the same reference and
+calibration files are used in every row. Best value per $k$ in bold.}
+\label{tab:main}
+\end{table*}
+
+\subsection{Part 3: multi-resolution fusion}
+\label{sec:fusion}
+Among the hardest images of Part~2 we found small, low-contrast defects that were
+missed and defects that were localised but scored below the threshold
+(\cref{sec:qualitative}). We therefore add a second, independent branch at
+$\rho=672$\,px, where the same defect covers $2.25\times$ as many patches, and fuse
+the two branches late:
+\begin{equation}
+s = \tfrac12\,(s_{448}+s_{672}),\qquad
+A = G_\sigma * \tfrac12\,(A_{448}+A_{672}).
+\end{equation}
+Each branch has its own bank $M_\rho$, mask and nearest-neighbour search; distances
+are averaged only after upsampling to the image size, so no cross-resolution
+feature alignment is needed and the 448\,px branch is exactly the Part~2 model. We
+fuse instead of simply raising the resolution because a larger input also changes
+what a token sees: each token covers less context, and normal fine texture can
+produce new false responses. Averaging keeps a response only to the extent that
+both scales agree. Whether fusion is better than 672\,px alone is an empirical
+question, which the control in \cref{sec:ablation} answers.
+
+\paragraph{Lightweight variant.}
+The second bank is $2.25\times$ larger than the first, and nearest-neighbour search
+dominates the added cost. Following PatchCore~\cite{roth2022patchcore}, we
+optionally keep a fraction of each bank chosen by greedy k-centre selection
+\cite{sener2018coreset} on a 128-dimensional random projection of the tokens. The
+fraction was fixed to 10\,\% before running. A uniformly random subset of the same
+size serves as control.

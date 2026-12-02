@@ -1,0 +1,10 @@
+# LaTeX build products (main.pdf is committed as the readable draft)
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz

@@ -1,0 +1,276 @@
+comparison,scope,delta_pp,ci95_low_pp,ci95_high_pp,p_two_sided
+anomalydino_rob_brightness vs anomalydino,"1-shot, 6-cat mean",0.02074074074074092,-0.2042638888888892,0.25204166666666666,0.907
+anomalydino_rob_brightness vs anomalydino,"2-shot, 6-cat mean",-0.038703703703703136,-0.23965740740740696,0.16616666666666838,0.722
+anomalydino_rob_brightness vs anomalydino,"4-shot, 6-cat mean",-0.11499999999999844,-0.3031620370370376,0.06389814814814666,0.212
+anomalydino_rob_brightness vs anomalydino,"8-shot, 6-cat mean",-0.08055555555555532,-0.2553888888888891,0.09654166666666619,0.357
+anomalydino_rob_brightness vs anomalydino,"all shots, 6-cat mean",-0.053379629629629,-0.2240949074074071,0.10996643518518473,0.532
+anomalydino_rob_brightness vs anomalydino,candle (all shots),0.42750000000000105,-0.08922916666666707,1.0010000000000008,0.115
+anomalydino_rob_brightness vs anomalydino,capsules (all shots),0.055555555555557766,-0.23059027777777827,0.38614583333333136,0.747
+anomalydino_rob_brightness vs anomalydino,cashew (all shots),-0.4350000000000011,-1.0166666666666657,0.05500000000000044,0.082
+anomalydino_rob_brightness vs anomalydino,chewinggum (all shots),-0.03666666666666725,-0.25337499999999713,0.14004166666666673,0.728
+anomalydino_rob_brightness vs anomalydino,fryum (all shots),0.1400000000000003,-0.22508333333333264,0.5417916666666674,0.495
+anomalydino_rob_brightness vs anomalydino,pipe_fryum (all shots),-0.4716666666666647,-0.9300416666666651,-0.054916666666667585,0.029
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,"1-shot, 6-cat mean",-0.08351851851851858,-0.26986111111111216,0.10781481481481568,0.418
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,"2-shot, 6-cat mean",-0.07907407407407399,-0.25426851851851706,0.10186574074073994,0.397
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,"4-shot, 6-cat mean",-0.11444444444444479,-0.2790787037037032,0.049495370370368975,0.172
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,"8-shot, 6-cat mean",-0.12148148148148229,-0.2966666666666667,0.029833333333334856,0.122
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,"all shots, 6-cat mean",-0.09962962962962991,-0.2584884259259263,0.054230324074073695,0.18
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,candle (all shots),0.2725000000000005,-0.13585416666666839,0.6625208333333316,0.162
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,capsules (all shots),0.043055555555555444,-0.09864583333333354,0.20142361111111096,0.567
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,cashew (all shots),-0.5533333333333345,-1.1917083333333336,-0.0265416666666663,0.04
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,chewinggum (all shots),0.01666666666666483,-0.12666666666666482,0.17166666666666627,0.793
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,fryum (all shots),0.13333333333333347,-0.07333333333333368,0.4067083333333345,0.227
+anomalydino_A_rob_brightness vs anomalydino_A_res448_672,pipe_fryum (all shots),-0.5099999999999993,-0.9433749999999996,-0.1565833333333341,0.001
+template_diff_rob_brightness vs template_diff,"1-shot, 6-cat mean",-3.5864814814814827,-5.401925925925926,-1.6227731481481482,0.0005
+template_diff_rob_brightness vs template_diff,"2-shot, 6-cat mean",-6.61,-8.678444444444445,-4.482425925925925,0.0005
+template_diff_rob_brightness vs template_diff,"4-shot, 6-cat mean",-6.692037037037036,-8.723925925925927,-4.568027777777778,0.0005
+template_diff_rob_brightness vs template_diff,"8-shot, 6-cat mean",-6.405925925925928,-8.442740740740739,-4.364759259259259,0.0005
+template_diff_rob_brightness vs template_diff,"all shots, 6-cat mean",-5.823611111111111,-7.537730324074077,-4.021892361111112,0.0005
+template_diff_rob_brightness vs template_diff,candle (all shots),-4.727499999999998,-6.63870833333333,-2.818270833333333,0.0005
+template_diff_rob_brightness vs template_diff,capsules (all shots),-0.1833333333333344,-6.92513888888889,6.5032291666666655,0.934
+template_diff_rob_brightness vs template_diff,cashew (all shots),-23.967499999999998,-29.67679166666667,-18.869562500000004,0.0005
+template_diff_rob_brightness vs template_diff,chewinggum (all shots),-5.5133333333333345,-9.781458333333333,-1.141416666666669,0.015
+template_diff_rob_brightness vs template_diff,fryum (all shots),2.7800000000000002,0.03824999999999949,5.840749999999996,0.048
+template_diff_rob_brightness vs template_diff,pipe_fryum (all shots),-3.330000000000002,-6.010416666666667,-0.6124166666666707,0.018
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,"1-shot, 6-cat mean",0.7814814814814811,0.3897592592592578,1.1702268518518524,0.0005
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,"2-shot, 6-cat mean",0.7601851851851842,0.40014351851851754,1.156189814814813,0.001
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,"4-shot, 6-cat mean",0.5933333333333328,0.23480555555555502,0.9689074074074062,0.001
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,"8-shot, 6-cat mean",0.5311111111111111,0.20866666666666764,0.8596620370370378,0.003
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,"all shots, 6-cat mean",0.6665277777777773,0.3457314814814815,1.010146990740741,0.001
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,candle (all shots),1.1058333333333328,0.2975000000000023,1.9877083333333327,0.001
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,capsules (all shots),1.0666666666666667,0.3387499999999997,1.994479166666668,0.004
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,cashew (all shots),1.1216666666666661,-0.19020833333333187,2.3653333333333313,0.085
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,chewinggum (all shots),0.12999999999999956,-0.19666666666666538,0.5417083333333327,0.496
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,fryum (all shots),0.52,-0.13020833333333648,1.3250416666666667,0.122
+anomalydino_A_rob_brightness vs anomalydino_rob_brightness,pipe_fryum (all shots),0.05499999999999857,-0.7251249999999989,0.7766666666666635,0.872
+anomalydino_rob_blur vs anomalydino,"1-shot, 6-cat mean",-2.086666666666666,-3.3469027777777764,-0.8756712962962959,0.0005
+anomalydino_rob_blur vs anomalydino,"2-shot, 6-cat mean",-2.219074074074073,-3.390490740740741,-1.0726296296296307,0.0005
+anomalydino_rob_blur vs anomalydino,"4-shot, 6-cat mean",-2.746111111111112,-3.95710648148148,-1.5451574074074077,0.0005
+anomalydino_rob_blur vs anomalydino,"8-shot, 6-cat mean",-2.8038888888888893,-4.038124999999999,-1.6133055555555578,0.0005
+anomalydino_rob_blur vs anomalydino,"all shots, 6-cat mean",-2.463935185185185,-3.663679398148148,-1.333231481481481,0.0005
+anomalydino_rob_blur vs anomalydino,candle (all shots),-0.7091666666666663,-3.0825416666666685,1.5092916666666643,0.587
+anomalydino_rob_blur vs anomalydino,capsules (all shots),0.23055555555555793,-1.2444791666666684,1.6502430555555558,0.75
+anomalydino_rob_blur vs anomalydino,cashew (all shots),-1.620000000000003,-4.597208333333336,1.271749999999999,0.27
+anomalydino_rob_blur vs anomalydino,chewinggum (all shots),-0.7233333333333352,-1.768416666666666,0.09175000000000152,0.089
+anomalydino_rob_blur vs anomalydino,fryum (all shots),-7.544999999999999,-12.509375,-3.2763333333333375,0.0005
+anomalydino_rob_blur vs anomalydino,pipe_fryum (all shots),-4.416666666666665,-7.688416666666667,-1.6897083333333358,0.001
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,"1-shot, 6-cat mean",-2.9875925925925944,-4.161944444444445,-1.8269212962962966,0.0005
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,"2-shot, 6-cat mean",-2.8614814814814813,-3.970078703703704,-1.7297777777777765,0.0005
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,"4-shot, 6-cat mean",-3.164074074074076,-4.317314814814813,-2.0544166666666683,0.0005
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,"8-shot, 6-cat mean",-3.3679629629629635,-4.528055555555556,-2.2941342592592613,0.0005
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,"all shots, 6-cat mean",-3.095277777777779,-4.2012731481481485,-1.9720532407407412,0.0005
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,candle (all shots),-1.0724999999999993,-3.7691666666666657,1.1560208333333335,0.393
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,capsules (all shots),-0.7291666666666679,-2.152881944444445,0.4640972222222209,0.264
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,cashew (all shots),-2.7650000000000023,-5.532291666666666,-0.18312500000000215,0.042
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,chewinggum (all shots),-0.9500000000000017,-2.2285000000000026,-0.026541666666665378,0.044
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,fryum (all shots),-4.5566666666666675,-8.059,-1.7515416666666668,0.0005
+anomalydino_A_rob_blur vs anomalydino_A_res448_672,pipe_fryum (all shots),-8.498333333333335,-12.62725,-4.554875000000004,0.0005
+template_diff_rob_blur vs template_diff,"1-shot, 6-cat mean",-0.1700000000000001,-1.1998240740740744,0.8961851851851853,0.744
+template_diff_rob_blur vs template_diff,"2-shot, 6-cat mean",-1.0916666666666677,-2.2884074074074072,0.10803703703703499,0.071
+template_diff_rob_blur vs template_diff,"4-shot, 6-cat mean",-0.2549999999999981,-1.2731527777777771,0.8127962962962962,0.644
+template_diff_rob_blur vs template_diff,"8-shot, 6-cat mean",-0.5762962962962975,-1.598314814814815,0.4805092592592577,0.269
+template_diff_rob_blur vs template_diff,"all shots, 6-cat mean",-0.5232407407407409,-1.403013888888889,0.3686145833333308,0.253
+template_diff_rob_blur vs template_diff,candle (all shots),1.6291666666666662,0.9766666666666679,2.2733541666666675,0.0005
+template_diff_rob_blur vs template_diff,capsules (all shots),-0.1277777777777776,-3.2100347222222223,2.9556597222222227,0.905
+template_diff_rob_blur vs template_diff,cashew (all shots),0.5125000000000008,-0.880208333333334,2.0517499999999993,0.492
+template_diff_rob_blur vs template_diff,chewinggum (all shots),-3.548333333333336,-6.03725,-0.7197916666666689,0.015
+template_diff_rob_blur vs template_diff,fryum (all shots),1.751666666666667,0.7565416666666666,2.7817083333333334,0.0005
+template_diff_rob_blur vs template_diff,pipe_fryum (all shots),-3.356666666666666,-6.51725,-0.1507916666666723,0.042
+anomalydino_A_rob_blur vs anomalydino_rob_blur,"1-shot, 6-cat mean",-0.01518518518518721,-0.7630787037037042,0.6900138888888887,0.995
+anomalydino_A_rob_blur vs anomalydino_rob_blur,"2-shot, 6-cat mean",0.15814814814814737,-0.5290787037037029,0.8146527777777768,0.624
+anomalydino_A_rob_blur vs anomalydino_rob_blur,"4-shot, 6-cat mean",0.1748148148148147,-0.542041666666668,0.8687083333333339,0.604
+anomalydino_A_rob_blur vs anomalydino_rob_blur,"8-shot, 6-cat mean",0.00796296296296332,-0.7591203703703712,0.7355648148148151,0.944
+anomalydino_A_rob_blur vs anomalydino_rob_blur,"all shots, 6-cat mean",0.08143518518518453,-0.6286562499999996,0.7514560185185177,0.78
+anomalydino_A_rob_blur vs anomalydino_rob_blur,candle (all shots),0.8975000000000002,-0.10518749999999955,1.9818124999999984,0.078
+anomalydino_A_rob_blur vs anomalydino_rob_blur,capsules (all shots),0.11944444444444331,-0.7682638888888903,1.101597222222221,0.82
+anomalydino_A_rob_blur vs anomalydino_rob_blur,cashew (all shots),0.09499999999999972,-1.8300416666666688,1.9188749999999983,0.883
+anomalydino_A_rob_blur vs anomalydino_rob_blur,chewinggum (all shots),-0.1499999999999992,-0.9100416666666645,0.5766666666666652,0.661
+anomalydino_A_rob_blur vs anomalydino_rob_blur,fryum (all shots),3.514999999999998,1.6265416666666668,5.6179166666666625,0.0005
+anomalydino_A_rob_blur vs anomalydino_rob_blur,pipe_fryum (all shots),-3.9883333333333346,-6.611958333333334,-1.552750000000004,0.0005
+anomalydino_rob_noise vs anomalydino,"1-shot, 6-cat mean",-0.8129629629629634,-1.7269351851851868,0.11131944444444378,0.084
+anomalydino_rob_noise vs anomalydino,"2-shot, 6-cat mean",-1.0033333333333339,-1.9580185185185173,-0.08867129629629601,0.036
+anomalydino_rob_noise vs anomalydino,"4-shot, 6-cat mean",-1.424259259259258,-2.408592592592593,-0.5218472222222228,0.001
+anomalydino_rob_noise vs anomalydino,"8-shot, 6-cat mean",-0.976851851851851,-1.934305555555558,-0.043671296296297187,0.04
+anomalydino_rob_noise vs anomalydino,"all shots, 6-cat mean",-1.0543518518518515,-1.9784363425925926,-0.17767592592592704,0.018
+anomalydino_rob_noise vs anomalydino,candle (all shots),-3.4949999999999988,-7.1221666666666685,-0.020062500000002922,0.05
+anomalydino_rob_noise vs anomalydino,capsules (all shots),0.31388888888889044,-0.5750347222222217,1.2585069444444443,0.51
+anomalydino_rob_noise vs anomalydino,cashew (all shots),0.42166666666666647,-2.2452499999999986,3.341999999999997,0.758
+anomalydino_rob_noise vs anomalydino,chewinggum (all shots),-1.1716666666666682,-2.7887083333333345,0.0002083333333331218,0.051
+anomalydino_rob_noise vs anomalydino,fryum (all shots),-2.9316666666666666,-5.511958333333333,-0.7882500000000014,0.005
+anomalydino_rob_noise vs anomalydino,pipe_fryum (all shots),0.5366666666666676,-0.7783333333333327,1.9167916666666631,0.368
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,"1-shot, 6-cat mean",-1.3061111111111123,-2.3057546296296296,-0.2785462962962973,0.017
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,"2-shot, 6-cat mean",-1.4312962962962958,-2.402972222222222,-0.4304166666666669,0.007
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,"4-shot, 6-cat mean",-1.5659259259259262,-2.5317453703703703,-0.6187824074074064,0.002
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,"8-shot, 6-cat mean",-1.332592592592593,-2.249819444444446,-0.4390740740740744,0.007
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,"all shots, 6-cat mean",-1.4089814814814816,-2.3282025462962963,-0.4515671296296304,0.006
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,candle (all shots),-4.348333333333334,-8.452541666666667,-0.4306458333333341,0.025
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,capsules (all shots),-0.055555555555556836,-0.6057291666666684,0.4305902777777756,0.837
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,cashew (all shots),-0.6416666666666672,-2.965125,1.655291666666665,0.585
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,chewinggum (all shots),-2.1133333333333355,-4.072083333333335,-0.5216249999999983,0.002
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,fryum (all shots),-2.2583333333333315,-4.673333333333333,-0.1847916666666678,0.032
+anomalydino_A_rob_noise vs anomalydino_A_res448_672,pipe_fryum (all shots),0.9633333333333336,-0.4968749999999981,2.570416666666666,0.207
+template_diff_rob_noise vs template_diff,"1-shot, 6-cat mean",0.4837037037037032,-0.09801388888888893,1.0915324074074073,0.112
+template_diff_rob_noise vs template_diff,"2-shot, 6-cat mean",1.0001851851851837,0.497023148148148,1.5140370370370364,0.0005
+template_diff_rob_noise vs template_diff,"4-shot, 6-cat mean",0.5037037037037049,0.015916666666666822,1.0230092592592575,0.043
+template_diff_rob_noise vs template_diff,"8-shot, 6-cat mean",0.7798148148148134,0.24868518518518434,1.349129629629632,0.004
+template_diff_rob_noise vs template_diff,"all shots, 6-cat mean",0.6918518518518513,0.3332210648148153,1.054185185185185,0.0005
+template_diff_rob_noise vs template_diff,candle (all shots),0.2716666666666654,0.05914583333333197,0.48752083333333407,0.01
+template_diff_rob_noise vs template_diff,capsules (all shots),-0.5097222222222235,-2.376388888888889,1.4891319444444437,0.618
+template_diff_rob_noise vs template_diff,cashew (all shots),2.2175000000000016,1.6915833333333328,2.8118749999999997,0.0005
+template_diff_rob_noise vs template_diff,chewinggum (all shots),1.319999999999998,0.623249999999998,2.046708333333334,0.0005
+template_diff_rob_noise vs template_diff,fryum (all shots),0.6499999999999996,0.3299166666666673,1.0200416666666678,0.0005
+template_diff_rob_noise vs template_diff,pipe_fryum (all shots),0.20166666666666666,-0.29666666666666824,0.7316666666666657,0.401
+anomalydino_A_rob_noise vs anomalydino_rob_noise,"1-shot, 6-cat mean",0.3925925925925919,-0.0924629629629638,0.9071018518518517,0.118
+anomalydino_A_rob_noise vs anomalydino_rob_noise,"2-shot, 6-cat mean",0.3725925925925929,-0.14226851851851832,0.8926898148148152,0.158
+anomalydino_A_rob_noise vs anomalydino_rob_noise,"4-shot, 6-cat mean",0.45111111111111074,-0.04649537037037139,0.9619398148148144,0.075
+anomalydino_A_rob_noise vs anomalydino_rob_noise,"8-shot, 6-cat mean",0.2162962962962959,-0.2550370370370367,0.6965740740740739,0.382
+anomalydino_A_rob_noise vs anomalydino_rob_noise,"all shots, 6-cat mean",0.3581481481481478,-0.10547685185185302,0.8247013888888886,0.118
+anomalydino_A_rob_noise vs anomalydino_rob_noise,candle (all shots),0.4074999999999986,-1.2101458333333341,2.086687500000003,0.649
+anomalydino_A_rob_noise vs anomalydino_rob_noise,capsules (all shots),0.7097222222222217,0.11940972222222385,1.4264236111111102,0.018
+anomalydino_A_rob_noise vs anomalydino_rob_noise,cashew (all shots),0.1766666666666657,-1.0567916666666677,1.3584999999999985,0.787
+anomalydino_A_rob_noise vs anomalydino_rob_noise,chewinggum (all shots),-0.865,-1.8733749999999973,-0.056624999999999544,0.03
+anomalydino_A_rob_noise vs anomalydino_rob_noise,fryum (all shots),1.200000000000002,-0.016708333333333273,2.7485,0.053
+anomalydino_A_rob_noise vs anomalydino_rob_noise,pipe_fryum (all shots),0.5199999999999992,-0.22841666666666738,1.321750000000001,0.193
+anomalydino_rob_jpeg vs anomalydino,"1-shot, 6-cat mean",-2.7770370370370374,-3.7992175925925906,-1.8103379629629632,0.0005
+anomalydino_rob_jpeg vs anomalydino,"2-shot, 6-cat mean",-3.9633333333333334,-5.120111111111114,-2.818106481481482,0.0005
+anomalydino_rob_jpeg vs anomalydino,"4-shot, 6-cat mean",-4.585740740740739,-5.7932962962962975,-3.3709675925925935,0.0005
+anomalydino_rob_jpeg vs anomalydino,"8-shot, 6-cat mean",-4.903333333333334,-6.140291666666668,-3.6474953703703696,0.0005
+anomalydino_rob_jpeg vs anomalydino,"all shots, 6-cat mean",-4.057361111111111,-5.187236111111111,-2.9755520833333335,0.0005
+anomalydino_rob_jpeg vs anomalydino,candle (all shots),-17.404166666666665,-22.824312499999998,-12.487270833333335,0.0005
+anomalydino_rob_jpeg vs anomalydino,capsules (all shots),0.2583333333333363,-0.43774305555555554,0.9347569444444441,0.495
+anomalydino_rob_jpeg vs anomalydino,cashew (all shots),-3.1933333333333347,-6.613416666666668,-0.23937500000000378,0.034
+anomalydino_rob_jpeg vs anomalydino,chewinggum (all shots),-2.883333333333335,-5.521708333333334,-0.647625000000001,0.012
+anomalydino_rob_jpeg vs anomalydino,fryum (all shots),-0.8766666666666664,-2.040041666666666,-0.006416666666668226,0.05
+anomalydino_rob_jpeg vs anomalydino,pipe_fryum (all shots),-0.244999999999998,-1.4084999999999985,0.9186250000000009,0.709
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,"1-shot, 6-cat mean",-2.9283333333333355,-3.9746759259259252,-1.920925925925927,0.0005
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,"2-shot, 6-cat mean",-4.031851851851851,-5.217486111111111,-2.916662037037038,0.0005
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,"4-shot, 6-cat mean",-4.5607407407407425,-5.829634259259261,-3.357953703703704,0.0005
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,"8-shot, 6-cat mean",-4.773888888888889,-6.065930555555556,-3.529796296296294,0.0005
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,"all shots, 6-cat mean",-4.073703703703704,-5.233329861111111,-2.9652488425925942,0.0005
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,candle (all shots),-19.250833333333333,-25.13333333333333,-13.63656250000001,0.0005
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,capsules (all shots),-0.04305555555555729,-0.5723958333333323,0.40572916666666725,0.873
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,cashew (all shots),-1.9200000000000021,-4.791666666666669,0.6135833333333319,0.133
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,chewinggum (all shots),-2.2483333333333357,-4.539624999999999,-0.5632083333333349,0.004
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,fryum (all shots),-0.5149999999999998,-1.6767083333333328,0.44008333333333166,0.317
+anomalydino_A_rob_jpeg vs anomalydino_A_res448_672,pipe_fryum (all shots),-0.46499999999999875,-1.6284166666666675,0.7867499999999997,0.456
+template_diff_rob_jpeg vs template_diff,"1-shot, 6-cat mean",0.191111111111111,-0.29945833333333427,0.673337962962962,0.46
+template_diff_rob_jpeg vs template_diff,"2-shot, 6-cat mean",0.053888888888889125,-0.4449120370370362,0.517435185185185,0.843
+template_diff_rob_jpeg vs template_diff,"4-shot, 6-cat mean",0.2322222222222226,-0.21191203703703598,0.6590879629629633,0.306
+template_diff_rob_jpeg vs template_diff,"8-shot, 6-cat mean",-0.1818518518518531,-0.6852083333333331,0.27886574074073883,0.44
+template_diff_rob_jpeg vs template_diff,"all shots, 6-cat mean",0.0738425925925924,-0.21353240740740703,0.3540428240740748,0.62
+template_diff_rob_jpeg vs template_diff,candle (all shots),0.07833333333333256,0.02249999999999935,0.14252083333333504,0.005
+template_diff_rob_jpeg vs template_diff,capsules (all shots),-0.3027777777777777,-1.9321527777777774,1.3752777777777776,0.693
+template_diff_rob_jpeg vs template_diff,cashew (all shots),0.3658333333333347,0.13499999999999945,0.6166666666666681,0.005
+template_diff_rob_jpeg vs template_diff,chewinggum (all shots),0.3266666666666649,-0.016666666666666708,0.6600416666666659,0.058
+template_diff_rob_jpeg vs template_diff,fryum (all shots),0.03499999999999892,-0.0716666666666662,0.15666666666666612,0.528
+template_diff_rob_jpeg vs template_diff,pipe_fryum (all shots),-0.05999999999999894,-0.3850416666666678,0.19170833333333415,0.723
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,"1-shot, 6-cat mean",0.7344444444444426,0.2434675925925929,1.2331666666666665,0.003
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,"2-shot, 6-cat mean",0.7320370370370359,0.21177314814814774,1.2996574074074085,0.006
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,"4-shot, 6-cat mean",0.6177777777777769,0.11331481481481405,1.1553379629629597,0.014
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,"8-shot, 6-cat mean",0.7014814814814825,0.20572685185185322,1.2381666666666655,0.004
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,"all shots, 6-cat mean",0.6964351851851844,0.22261805555555542,1.1881770833333325,0.004
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,candle (all shots),-0.5858333333333337,-2.132729166666666,0.9134166666666674,0.467
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,capsules (all shots),0.7777777777777755,0.1305208333333328,1.6292013888888888,0.021
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,cashew (all shots),2.5133333333333323,1.0133333333333336,4.285041666666664,0.001
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,chewinggum (all shots),0.711666666666667,-0.0383749999999995,1.6017916666666692,0.06
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,fryum (all shots),0.8883333333333335,0.03483333333333138,2.0053749999999964,0.042
+anomalydino_A_rob_jpeg vs anomalydino_rob_jpeg,pipe_fryum (all shots),-0.12666666666666754,-1.3766666666666658,1.0783749999999985,0.843
+anomalydino_rob_rotate vs anomalydino,"1-shot, 6-cat mean",0.44759259259259143,-0.2491712962962954,1.1226620370370384,0.196
+anomalydino_rob_rotate vs anomalydino,"2-shot, 6-cat mean",0.43888888888888866,-0.17742592592592676,1.0632037037037005,0.155
+anomalydino_rob_rotate vs anomalydino,"4-shot, 6-cat mean",0.2662962962962978,-0.32084259259259357,0.8876296296296297,0.375
+anomalydino_rob_rotate vs anomalydino,"8-shot, 6-cat mean",0.24037037037037165,-0.3020462962962957,0.80187962962963,0.395
+anomalydino_rob_rotate vs anomalydino,"all shots, 6-cat mean",0.3482870370370374,-0.22080208333333246,0.9209803240740734,0.214
+anomalydino_rob_rotate vs anomalydino,candle (all shots),1.4408333333333336,-0.24089583333333367,3.213479166666667,0.09
+anomalydino_rob_rotate vs anomalydino,capsules (all shots),0.18888888888889027,-1.0128819444444448,1.4458680555555552,0.736
+anomalydino_rob_rotate vs anomalydino,cashew (all shots),-0.5116666666666686,-2.058916666666665,1.0504583333333308,0.52
+anomalydino_rob_rotate vs anomalydino,chewinggum (all shots),0.09499999999999972,-0.5900833333333331,0.9501666666666684,0.948
+anomalydino_rob_rotate vs anomalydino,fryum (all shots),0.14666666666666717,-1.296708333333334,1.5899999999999987,0.853
+anomalydino_rob_rotate vs anomalydino,pipe_fryum (all shots),0.7300000000000019,-0.5534166666666678,2.168333333333333,0.272
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,"1-shot, 6-cat mean",0.012037037037036954,-0.48284259259259305,0.47359259259259123,0.973
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,"2-shot, 6-cat mean",0.18925925925926002,-0.285041666666665,0.608726851851853,0.417
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,"4-shot, 6-cat mean",0.1296296296296295,-0.3141203703703698,0.5805601851851859,0.587
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,"8-shot, 6-cat mean",0.1707407407407386,-0.22876388888888838,0.5650601851851855,0.397
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,"all shots, 6-cat mean",0.1254166666666663,-0.3022974537037031,0.5328321759259256,0.546
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,candle (all shots),0.9058333333333344,-0.01254166666666711,1.959229166666667,0.055
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,capsules (all shots),-0.008333333333335191,-0.7749999999999998,0.6722569444444433,0.982
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,cashew (all shots),-0.5883333333333342,-1.8749999999999978,0.5934166666666666,0.338
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,chewinggum (all shots),-0.0316666666666678,-0.510041666666666,0.49833333333333224,0.823
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,fryum (all shots),0.23166666666666613,-0.8835416666666673,1.4804166666666643,0.713
+anomalydino_A_rob_rotate vs anomalydino_A_res448_672,pipe_fryum (all shots),0.2433333333333343,-1.0267916666666645,1.3469583333333315,0.7
+template_diff_rob_rotate vs template_diff,"1-shot, 6-cat mean",-1.8801851851851852,-3.018648148148149,-0.7717685185185185,0.003
+template_diff_rob_rotate vs template_diff,"2-shot, 6-cat mean",-3.174259259259261,-4.749990740740743,-1.6075833333333345,0.0005
+template_diff_rob_rotate vs template_diff,"4-shot, 6-cat mean",-4.688518518518517,-6.505902777777778,-2.9116111111111143,0.0005
+template_diff_rob_rotate vs template_diff,"8-shot, 6-cat mean",-3.8672222222222232,-5.439125,-2.3186712962962988,0.0005
+template_diff_rob_rotate vs template_diff,"all shots, 6-cat mean",-3.4025462962962965,-4.602048611111111,-2.2464259259259274,0.0005
+template_diff_rob_rotate vs template_diff,candle (all shots),-5.299166666666668,-7.404354166666669,-3.2890416666666673,0.0005
+template_diff_rob_rotate vs template_diff,capsules (all shots),-1.5986111111111108,-4.4278125,1.0643402777777757,0.263
+template_diff_rob_rotate vs template_diff,cashew (all shots),-13.965833333333332,-19.60416666666666,-8.053291666666667,0.0005
+template_diff_rob_rotate vs template_diff,chewinggum (all shots),1.2216666666666645,-0.21170833333333042,2.610083333333333,0.097
+template_diff_rob_rotate vs template_diff,fryum (all shots),-0.10500000000000047,-1.7533333333333334,1.5367916666666668,0.933
+template_diff_rob_rotate vs template_diff,pipe_fryum (all shots),-0.6683333333333329,-1.3933333333333318,0.0033333333333339142,0.051
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,"1-shot, 6-cat mean",0.4501851851851862,0.007884259259259641,0.8602314814814814,0.049
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,"2-shot, 6-cat mean",0.5509259259259264,0.15754166666666777,0.9626157407407407,0.003
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,"4-shot, 6-cat mean",0.45611111111111086,0.09952314814814647,0.8364953703703701,0.015
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,"8-shot, 6-cat mean",0.5024074074074052,0.19866203703703733,0.8448611111111115,0.002
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,"all shots, 6-cat mean",0.4899074074074071,0.1425428240740738,0.8509965277777769,0.0005
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,candle (all shots),0.7258333333333339,-0.003583333333332069,1.5543541666666656,0.052
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,capsules (all shots),0.8819444444444435,0.2414583333333344,1.7305902777777777,0.004
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,cashew (all shots),1.1633333333333338,0.26649999999999935,2.2217916666666686,0.013
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,chewinggum (all shots),-0.050000000000000044,-0.346708333333334,0.19166666666666782,0.767
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,fryum (all shots),0.6116666666666659,0.023249999999997537,1.3300416666666652,0.038
+anomalydino_A_rob_rotate vs anomalydino_rob_rotate,pipe_fryum (all shots),-0.3933333333333344,-1.6333750000000005,0.6883749999999998,0.553
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),"1-shot, 6-cat mean",-0.10425925925925947,-0.2954259259259273,0.07650462962962978,0.27
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),"2-shot, 6-cat mean",-0.04037037037037086,-0.2270370370370367,0.1368796296296298,0.686
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),"4-shot, 6-cat mean",0.000555555555553644,-0.16575000000000092,0.1598240740740737,0.959
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),"8-shot, 6-cat mean",-0.040925925925926976,-0.21204166666666863,0.1175972222222204,0.61
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),"all shots, 6-cat mean",-0.046250000000000915,-0.18770254629629388,0.08028703703703648,0.537
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),candle (all shots),-0.15500000000000053,-0.5117708333333342,0.1908958333333351,0.39
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),capsules (all shots),-0.012500000000002323,-0.2597569444444446,0.23760416666666492,0.965
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),cashew (all shots),-0.11833333333333325,-0.768458333333331,0.32666666666666866,0.704
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),chewinggum (all shots),0.05333333333333209,-0.06499999999999748,0.21004166666666735,0.44
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),fryum (all shots),-0.006666666666666858,-0.2967499999999979,0.285000000000002,0.986
+(anomalydino_A_rob_brightness vs anomalydino_A_res448_672) - (anomalydino_rob_brightness vs anomalydino),pipe_fryum (all shots),-0.03833333333333466,-0.3266666666666659,0.2883750000000005,0.817
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),"1-shot, 6-cat mean",-0.9009259259259272,-1.6772037037037029,-0.12500462962963163,0.02
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),"2-shot, 6-cat mean",-0.6424074074074071,-1.3792731481481466,0.10950462962962895,0.1
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),"4-shot, 6-cat mean",-0.4179629629629638,-1.1804166666666647,0.34242592592592763,0.287
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),"8-shot, 6-cat mean",-0.5640740740740755,-1.3606018518518508,0.20945833333333377,0.17
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),"all shots, 6-cat mean",-0.6313425925925934,-1.3745624999999988,0.08766087962962942,0.093
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),candle (all shots),-0.36333333333333306,-1.7834999999999996,0.9792291666666685,0.579
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),capsules (all shots),-0.9597222222222238,-2.0083333333333324,-0.011006944444446576,0.046
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),cashew (all shots),-1.1449999999999996,-3.203624999999999,0.908499999999998,0.237
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),chewinggum (all shots),-0.22666666666666668,-0.8901666666666667,0.2634166666666668,0.44
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),fryum (all shots),2.9883333333333306,1.0099166666666664,5.228416666666665,0.001
+(anomalydino_A_rob_blur vs anomalydino_A_res448_672) - (anomalydino_rob_blur vs anomalydino),pipe_fryum (all shots),-4.081666666666668,-6.888375000000001,-1.4948750000000017,0.002
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),"1-shot, 6-cat mean",-0.4931481481481487,-1.025393518518518,0.021574074074074284,0.064
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),"2-shot, 6-cat mean",-0.4279629629629621,-0.9961388888888885,0.12917129629629534,0.119
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),"4-shot, 6-cat mean",-0.14166666666666838,-0.700004629629629,0.392787037037037,0.618
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),"8-shot, 6-cat mean",-0.3557407407407423,-0.8744583333333333,0.15613888888888933,0.17
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),"all shots, 6-cat mean",-0.35462962962963035,-0.8435405092592579,0.11779282407407524,0.148
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),candle (all shots),-0.8533333333333346,-2.674333333333334,0.9121458333333274,0.336
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),capsules (all shots),-0.36944444444444724,-1.002881944444446,0.1209722222222229,0.137
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),cashew (all shots),-1.0633333333333337,-2.4666666666666655,0.175374999999999,0.101
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),chewinggum (all shots),-0.9416666666666675,-2.0784166666666617,0.048708333333333256,0.063
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),fryum (all shots),0.6733333333333351,-0.47833333333333444,1.9934166666666648,0.278
+(anomalydino_A_rob_noise vs anomalydino_A_res448_672) - (anomalydino_rob_noise vs anomalydino),pipe_fryum (all shots),0.4266666666666659,-0.3567500000000032,1.3316666666666663,0.295
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),"1-shot, 6-cat mean",-0.1512962962962981,-0.6098287037037038,0.3312962962962953,0.537
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),"2-shot, 6-cat mean",-0.06851851851851898,-0.5783564814814807,0.4329722222222196,0.776
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),"4-shot, 6-cat mean",0.024999999999997854,-0.477782407407406,0.52411111111111,0.937
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),"8-shot, 6-cat mean",0.1294444444444444,-0.37562499999999877,0.6347731481481482,0.631
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),"all shots, 6-cat mean",-0.016342592592593713,-0.46796180555555555,0.43506828703703876,0.937
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),candle (all shots),-1.846666666666667,-3.6184791666666682,-0.2066666666666688,0.022
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),capsules (all shots),-0.3013888888888936,-0.7084375000000006,0.04031250000000004,0.09
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),cashew (all shots),1.2733333333333328,-0.2321249999999986,2.8602083333333326,0.096
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),chewinggum (all shots),0.6349999999999995,-0.2355833333333333,1.6053749999999989,0.147
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),fryum (all shots),0.3616666666666666,-0.3568749999999987,1.2555000000000005,0.361
+(anomalydino_A_rob_jpeg vs anomalydino_A_res448_672) - (anomalydino_rob_jpeg vs anomalydino),pipe_fryum (all shots),-0.22000000000000075,-1.0284583333333348,0.5534166666666637,0.579
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),"1-shot, 6-cat mean",-0.4355555555555545,-0.9205000000000003,0.027069444444443175,0.067
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),"2-shot, 6-cat mean",-0.24962962962962867,-0.6504768518518542,0.15245370370370093,0.231
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),"4-shot, 6-cat mean",-0.13666666666666827,-0.5148379629629625,0.23520370370370422,0.488
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),"8-shot, 6-cat mean",-0.06962962962963305,-0.42888888888888915,0.2968611111111123,0.738
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),"all shots, 6-cat mean",-0.2228703703703711,-0.5768993055555536,0.1375034722222223,0.228
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),candle (all shots),-0.5349999999999994,-1.6102500000000013,0.5242083333333336,0.32
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),capsules (all shots),-0.1972222222222255,-0.9611458333333338,0.5194791666666648,0.589
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),cashew (all shots),-0.07666666666666563,-0.9651666666666704,0.8649999999999973,0.916
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),chewinggum (all shots),-0.12666666666666754,-0.5684166666666678,0.23333333333333448,0.554
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),fryum (all shots),0.08499999999999897,-0.8686666666666673,1.0052499999999982,0.872
+(anomalydino_A_rob_rotate vs anomalydino_A_res448_672) - (anomalydino_rob_rotate vs anomalydino),pipe_fryum (all shots),-0.48666666666666764,-1.673416666666664,0.5549999999999999,0.381

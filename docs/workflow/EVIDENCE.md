@@ -58,3 +58,10 @@ python scripts/verify_published_results.py --data-root ../data/VisA_pytorch/1cls
 - 当前结果只覆盖六类；E 的随机对照/预算曲线、十二类、鲁棒性和报告仍有缺项。C/D/F 经团队决定不做。
 - 已有静态 Demo 输出不等于录像或可运行 ZIP；当前真实异常样例中的漏检必须保留在报告中。
 - 不安排 ArXiv，不重新引入 MVTec 或 wild set 任务。
+
+## Part 1 敏感性实验（2026-12-02 核对）
+
+- 归档：`experiments/visa6_template_sensitivity_2026-11-13/`，42 组（7 种设置 × 6 类，4-shot、seed 0），Windows 11 CPU，OpenCV 4.11。
+- 逐图预测重算的 image AUROC 与 `summary_by_category.csv` 一致（最大差 6e-17）。
+- `manifest.json` 的哈希是在 Windows 上按 CRLF 换行计算的；仓库里存的是 LF。把文本文件转回 CRLF 后哈希全部一致，内容没有变化。清单里的 `__pycache__/analyze.cpython-311.pyc` 没有提交，可忽略。
+- 基线（32 px、等权）与第一轮同配置差 0.05 pp：逐图比较，差异几乎全部来自 capsules（59 张图分数差超过 1e-3，最大 0.027），其余五类在 1e-3 以内，推测是两台机器上 ECC 收敛不同。因此该实验只做内部比较，不与第一轮的数字混用。

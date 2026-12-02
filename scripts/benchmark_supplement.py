@@ -39,6 +39,15 @@ VARIANTS = [
     ('anomalydino_A_norot672_half', 'anomalydino',
      {'resolutions': [448, 672], 'extra_res_rotation': False, 'half': True}),
     ('anomalydino_A_coreset10', 'anomalydino', {'resolutions': [448, 672], 'coreset': 0.1}),
+    # round 3: coreset budget curve and the equal-budget random control (direction E)
+    ('anomalydino_A_coreset25', 'anomalydino', {'resolutions': [448, 672], 'coreset': 0.25}),
+    ('anomalydino_A_coreset50', 'anomalydino', {'resolutions': [448, 672], 'coreset': 0.5}),
+    ('anomalydino_A_random10', 'anomalydino',
+     {'resolutions': [448, 672], 'coreset': 0.1, 'coreset_method': 'random'}),
+    ('anomalydino_A_random25', 'anomalydino',
+     {'resolutions': [448, 672], 'coreset': 0.25, 'coreset_method': 'random'}),
+    ('anomalydino_A_random50', 'anomalydino',
+     {'resolutions': [448, 672], 'coreset': 0.5, 'coreset_method': 'random'}),
 ]
 
 
@@ -136,7 +145,7 @@ def main():
         sampling='First five sorted normal and five sorted anomalous test samples in each category; speed sample, not accuracy evaluation',
         timed_scope='predict() including preprocessing, extraction, scoring, full-resolution map; disk decoding excluded',
         initialization_and_fit='Measured separately; caches disabled for both fit and prediction',
-        matrix_timing_caveat='Matrix timings include competing jobs and a 60-second scheduling diagnostic; use this independent benchmark for efficiency claims'
+        matrix_timing_caveat='Accuracy-matrix timings may include concurrent jobs and cached extraction-time replay; use this independent benchmark for efficiency claims'
     ), indent=2))
     summary = args.results / 'summary'
     summary.mkdir(parents=True, exist_ok=True)
@@ -161,7 +170,7 @@ def main():
     lines += ['', 'CUDA peak is the PyTorch allocator peak after warmup, including model and bank. '
               'CPU RSS in the detailed benchmark is a process-wide upper bound.', '',
               'Original matrix timing is retained as `matrix_efficiency_uncontrolled.csv/.md`. '
-              'It includes concurrent workers, cached-time replay and a scheduling pause; '
+              'It may include concurrent workers and cached-time replay; '
               'use the independent benchmark above for efficiency comparisons.']
     (summary / 'efficiency.md').write_text('\n'.join(lines) + '\n')
     with (summary / 'efficiency_cold.csv').open('w', newline='') as f:

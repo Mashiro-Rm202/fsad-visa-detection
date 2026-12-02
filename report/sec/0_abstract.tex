@@ -1,0 +1,21 @@
+\begin{abstract}
+We study industrial anomaly detection when only one to eight defect-free reference
+images of a product are available. Under one fixed protocol on six VisA categories
+(identical references, calibration images and evaluation code) we compare a classical
+template-difference baseline, the official AnomalyDINO, and one improvement of it:
+a second memory bank at 672\,px whose patch distances and image score are averaged
+with those of the 448\,px model. Our re-implementation reproduces the official image
+AUROC on all 72 configurations exactly. The fusion raises image AUROC from 95.67 to
+96.39 (+0.71 percentage points, 95\,\% paired-bootstrap interval $[+0.41, +1.04]$),
+whereas 672\,px alone does not improve significantly. On six further VisA categories
+that were never used to choose the method, the gain is larger (+2.18,
+$[+1.61, +2.77]$). A greedy k-centre coreset that keeps 10\,\% of the memory bank
+retains the accuracy with 77\,\% less GPU memory, and an equal-budget random subset
+shows that the selection, not the smaller bank, is responsible. We also report what
+does not work: multi-layer features, max aggregation and a reference-fitted
+foreground mask do not help, and the fixed OK/NG threshold is unreliable. Its test
+false-positive rate is about 15\,\% instead of the nominal 5\,\%, which we trace to
+order-statistic bias and the fixed choice of calibration images, and it rises to
+30--79\,\% under mild blur, noise or JPEG compression although image AUROC drops by at
+most 4.1 points. Code and all results: \url{\repo}.
+\end{abstract}

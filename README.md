@@ -14,8 +14,14 @@ Given 1, 2, 4 or 8 defect-free reference images, decide whether a test image is 
 with identical references, calibration images and evaluation code. Parts 1 and 2
 use 448 px; Part 3 adds a 672 px branch and is compared with a 672-only control.
 
-> Report: *TBD* · Demo video: *TBD* · Full experiment record:
-> [`experiments/visa6_userplan_2026-11-04/`](experiments/visa6_userplan_2026-11-04/README.md)
+> **Report (draft):** [`report/main.pdf`](report/main.pdf) ·
+> **Demo:** video and outputs in `anomaly_demo.zip` (submitted with the report; result
+> stills and the 24 output panels are in [`experiments/demo_and_reproduction_2026-12/`](experiments/demo_and_reproduction_2026-12/README.md),
+> which also holds the RTX 4060 reproduction) ·
+> **Experiment records:** [round 1](experiments/visa6_userplan_2026-11-04/README.md) (main results),
+> [round 2](experiments/visa6_round2_2026-11-06/README.md) (ablations, calibration),
+> [round 3](experiments/visa6_round3_2026-11-13/README.md) (coreset control, twelve categories, robustness),
+> [Part 1 design choices](experiments/visa6_template_sensitivity_2026-11-13/README.md)
 
 For contributors, start with the [23-step workflow](docs/workflow/README.md), then check
 the [current progress](docs/workflow/STATUS.md) and [evidence boundaries](docs/workflow/EVIDENCE.md).
@@ -23,6 +29,9 @@ The workflow keeps completed work visible and labels extensions that still need 
 
 ## Results
 
+In total 2,790 evaluated configurations. No setting was tuned on test labels: the Part 3
+direction, the ablations, the coreset budget, the held-out test and the perturbation strengths
+were written down before their runs. The main comparison uses
 504 audited configurations (6 categories × k ∈ {1, 2, 4, 8} × seeds {0, 1, 2} per method).
 Image AUROC (%), unweighted mean over the six categories, mean ± std over seeds:
 
@@ -67,10 +76,12 @@ The 448 timing above comes from the matching local re-implementation. The 72 ups
 outputs were reused and re-evaluated with the shared metrics; upstream inference was
 not repeated for this supplement.
 
-Verify the published hashes, scores and reference lists without a GPU:
+Verify all four published archives (file hashes, run matrices, reference and calibration
+lists, image AUROC/AP recomputed from per-image predictions, OK/NG decisions and thresholds)
+without data, weights or a GPU; it finishes in under a minute:
 
 ```bash
-python scripts/verify_published_results.py
+python scripts/verify_all_archives.py
 ```
 
 ![Few-shot curves of Part 2, Part 3 and the 672 px control](experiments/visa6_userplan_2026-11-04/summary/part3_focused.png)
@@ -78,6 +89,29 @@ python scripts/verify_published_results.py
 Five difficult examples (input, ground truth, heatmaps of every method, full image + zoom):
 [`difficult_examples.png`](experiments/visa6_userplan_2026-11-04/figures/difficult_examples.png),
 explanations in [`difficult_examples.csv`](experiments/visa6_userplan_2026-11-04/figures/difficult_examples.csv).
+
+### Further experiments (rounds 2 and 3)
+
+Δ is the paired-bootstrap difference in image AUROC (percentage points, 95 % CI) over all
+shots and seeds of the six course categories unless stated otherwise.
+
+| Question | Result |
+|---|---|
+| Is it only the higher resolution? | 672 px alone vs. 448: +0.28 [−0.37, +0.93], not significant; fusion vs. 672 alone: +0.43 [+0.05, +0.80] |
+| Multiple layers instead of scales? | blocks 8 + 11 at 448 px: +0.20, interval contains 0; significantly worse than fusion (−0.51) |
+| Max instead of top-1 % mean? | −1.10 at 448 px; helps pipe_fryum, hurts candle and cashew |
+| Cheaper fusion | half precision −0.01 and 30 % faster; k-centre coreset with 10 % of both banks +0.15 [+0.05, +0.26] at 273 instead of 1196 MiB |
+| Does the coreset selection matter? | k-centre vs. a random subset of the same size: +0.57 [+0.30, +0.85] at 10 %; indistinguishable at 50 % |
+| Held-out categories (macaroni1/2, pcb1–4, evaluated once with unchanged settings) | fusion vs. 448: **+2.18 [+1.61, +2.77]**, 67 of 72 configurations improve; all twelve categories +1.45 [+1.12, +1.78] |
+| Why is the false-positive rate 14–16 % instead of 5 %? | 95th percentile of 20 values (≈ 8 % in theory) plus the fixed choice of the first 20 files; with 100 other normals the FPR is 6.3–6.4 % |
+| Perturbed test images (darker, rotation 5°, noise, blur, JPEG 30) | the DINOv2 models lose 0–4 points of image AUROC (the template baseline loses 5.8 under darker lighting), but their FPR at the clean threshold rises to 30–79 % under noise, blur and JPEG; fusion is not more robust |
+| Part 1 design choices (4-shot, seed 0) | thumbnail size 16/32/64 px makes no significant difference; RGB-only weights +1.94 [+0.28, +3.68] I-AUROC and 79.9 vs. 64.0 % pixel AUROC; the pre-specified baseline is kept |
+
+Sources: [round 2 results](experiments/visa6_round2_2026-11-06/README.md),
+[round 3 results](experiments/visa6_round3_2026-11-13/README.md),
+[Part 1 sensitivity](experiments/visa6_template_sensitivity_2026-11-13/README.md). The report
+discusses all of them; its tables are generated from these archives by
+[`report/make_assets.py`](report/make_assets.py).
 
 ## Method summary
 
@@ -109,9 +143,15 @@ Other switches of `--method anomalydino` (`--opt key=value`, all off by default)
 
 ```bash
 conda create -n fsad python=3.11 -y && conda activate fsad
-# install the CUDA build of torch + torchvision from https://pytorch.org first
-pip install -r requirements.txt
+# exact versions of the published runs (CUDA 13.0 build; use .../whl/cpu for a CPU-only machine)
+pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cu130
+pip install -r requirements-lock.txt
 ```
+
+`requirements-lock.txt` pins the versions behind the results; `requirements.txt` has loose
+ranges for a quick install. A clean Python 3.11 install from the lock file was checked on
+2026-12-02: unit tests, `scripts/verify_all_archives.py`, a CPU run of Part 1 and Part 3 on
+synthetic data, the demo export and the demo app all work.
 
 Download VisA (~1.9 GB) from [spot-diff](https://github.com/amazon-science/spot-diff), extract it
 to `data/VisA` and convert it with the official 1cls split, either with our offline script
@@ -135,13 +175,10 @@ python utils/prepare_data.py --split-type 1cls --data-folder ./VisA --save-folde
 | fryum | 450 | 50 | 100 |
 | pipe_fryum | 450 | 50 | 100 |
 
-DINOv2 ViT-S/14 weights (~85 MB) are fetched by `torch.hub`; to run offline set
+DINOv2 ViT-S/14 weights (~85 MB, `dinov2_vits14_pretrain.pth`, SHA-256 `b938bf1b…f29aef60cd9`) are fetched by `torch.hub`; to run offline set
 `FSAD_DINOV2_HUB` to a local hub directory (or pass `--opt hub_repo=...` / `--hub-repo`). The official
 AnomalyDINO code needs CUDA; neighbour search runs on the CPU (`--faiss_on_cpu`).
 
-Follow-up experiments on the weak points (score aggregation, calibration gap, cheaper Part 3,
-coreset, multi-layer features, template alignment) are planned in
-[`docs/round2_plan.md`](docs/round2_plan.md) and run by `scripts/run_round2.sh`.
 **Before running anything on a machine, read the operations guide
 [`docs/RUNBOOK_zh.md`](docs/RUNBOOK_zh.md)** (Chinese; machine settings, the original vs. a new
 machine, smoke test, checks, what to commit).
@@ -178,6 +215,23 @@ The exact matrix behind the published numbers (sequential, 8 GB GPU) is
 `benchmark_supplement.py` (cache-disabled timing) and `package_supplement.py` produce the
 audit, the paired analyses, the efficiency table and the archived evidence.
 
+Later rounds, each pre-registered in a plan and restartable step by step:
+
+| Round | Plan | Runner | Contents |
+|---|---|---|---|
+| 2 | [`docs/round2_plan.md`](docs/round2_plan.md) | `scripts/run_round2.sh` | aggregation, calibration gap, half precision, coreset, multi-layer features, ORB alignment |
+| 3 | [`docs/round3_plan.md`](docs/round3_plan.md) | `scripts/run_round3.sh` | coreset random control and budget curve, six held-out categories, test-image perturbations |
+| Part 1 | [archive README](experiments/visa6_template_sensitivity_2026-11-13/README.md) | `scripts/run_template_sensitivity.py` | thumbnail size and RGB/SSIM weights of the template baseline |
+
+Examples of the switches they use:
+
+```bash
+$RUN --method anomalydino --tag A_coreset10 --opt "resolutions=[448,672]" coreset=0.1          # k-centre 10 %
+$RUN --method anomalydino --tag A_random10  --opt "resolutions=[448,672]" coreset=0.1 coreset_method=random
+$RUN --method anomalydino --tag A_rob_jpeg --opt "resolutions=[448,672]" --perturb jpeg       # perturbs test images only
+python scripts/paired_bootstrap.py --help                                                     # paired CIs (--pair), difference of differences (--did)
+```
+
 ## Demo
 
 ```bash
@@ -188,10 +242,19 @@ Upload a product image (or press *Random test image of the category*); the demo 
 image-level anomaly score, the OK/NG decision at the calibrated threshold, the heatmap and the
 predicted defect region. Methods: Part 3 (default), Part 2, Part 1. References come from a
 dataset category (same protocol as the experiments) or from uploaded normal images.
-Representative outputs and the submission archive:
+Representative outputs, the demo video and the submission archive (the full procedure,
+including a reproduction check, is in [`docs/FINAL_4060_zh.md`](docs/FINAL_4060_zh.md)):
 
 ```bash
-python demo/export_examples.py --shots 4 --video demo.mp4 --zip anomaly_demo.zip
+# 1. outputs need a finished run with saved maps
+python scripts/run.py --method anomalydino --tag A_res448_672 --opt "resolutions=[448,672]" \
+    --refs-from splits/visa --shots 4 --seeds 0 --save-maps --out results/repro
+# 2. with demo/app.py running: scripted recording of four fixed cases (needs playwright, ffmpeg);
+#    --check compares the scores on screen with the archived ones
+python demo/record_demo.py --out results/demo_video/demo.mp4 --check
+# 3. panels + video -> anomaly_demo.zip
+python demo/export_examples.py --results results/repro/visa --shots 4 --seed 0 \
+    --out results/anomaly_demo --video results/demo_video/demo.mp4 --zip results/anomaly_demo.zip
 ```
 
 ## Repository layout
@@ -201,15 +264,21 @@ fsad/                    data protocol, shared evaluation, metrics, visualisatio
   methods/anomalydino.py   AnomalyDINO re-implementation + Part 3 switches
   methods/template_diff.py Part 1 baseline
   methods/anomalyclip.py, autoencoder.py   optional extensions
-scripts/                 experiment runners, official-code patch and import, aggregation, figures
+scripts/                 experiment runners, official-code patch and import, aggregation, figures,
+                         archive verification (verify_all_archives.py), reproduction check
 docs/workflow/           23 task prompts, progress tracker, protocol and handoffs
 splits/visa/             calibration and reference file lists used by every method
-demo/                    Gradio demo and demo-output export
+splits/visa_extra/       the same lists for the six held-out categories
+report/                  CVPR report: LaTeX sources, generated tables and figures, main.pdf
+demo/                    Gradio demo, demo-output export, scripted demo recording
 experiments/
-  visa6_userplan_2026-11-04/       current results (runs, predictions, summaries, figures, audit)
+  visa6_userplan_2026-11-04/       round 1: main results (runs, predictions, summaries, figures, audit)
+  visa6_round2_2026-11-06/         round 2: ablations, calibration analysis, timing
+  visa6_round3_2026-11-13/         round 3: coreset control, twelve categories, robustness
+  visa6_template_sensitivity_2026-11-13/  Part 1 design choices (Windows CPU run)
   history/main_ca0abb9_2026-11-04/ earlier implementation, kept for the record (incl. the
                                    optional autoencoder and AnomalyCLIP runs)
-tests/                   AUPRO vs. brute force; calibration / reference protocol
+tests/                   AUPRO vs. brute force; calibration / reference protocol; round-3 switches
 TASKS_zh.md, NOTES_zh.md team task list and notes (Chinese)
 ```
 
@@ -223,3 +292,12 @@ CVPR 2021) · EfficientAD (Batzner et al., WACV 2024) · MVTec AD 2 (Heckler-Kra
 Code: [AnomalyDINO](https://github.com/dammsi/AnomalyDINO) (Apache-2.0; pinned and patched at
 run time, not vendored), [spot-diff](https://github.com/amazon-science/spot-diff),
 [AnomalyCLIP](https://github.com/zqhang/AnomalyCLIP), [DINOv2](https://github.com/facebookresearch/dinov2).
+
+## License
+
+Our code and documentation are released under the [MIT License](LICENSE). Third-party parts
+keep their own licences: `scripts/patches/anomalydino_visa_course.patch` modifies the official
+[AnomalyDINO](https://github.com/dammsi/AnomalyDINO) code (Apache-2.0), and `report/cvpr.sty`
+and `report/ieeenat_fullname.bst` come unchanged from the
+[CVPR author kit](https://github.com/cvpr-org/author-kit). The VisA images and the DINOv2
+weights are not included in this repository; obtain them from their sources under their own terms.

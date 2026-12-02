@@ -4,7 +4,7 @@
 
 ## 已有成果与接续点
 
-configs含visa_all、读取器支持12类，现有发布结果只有规定六类；尚无十二类完整矩阵。
+configs 含 visa_all / visa_extra，读取器支持12类。第三轮（`docs/round3_plan.md`，`scripts/run_round3.sh` 的 T0/T1/T1t）在其余 6 类上运行模板、448 和 A，六类复用已发布结果；待运行。
 
 ## 工作提示词
 

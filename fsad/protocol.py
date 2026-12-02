@@ -37,12 +37,17 @@ def calibration_thresholds(calib_scores: Sequence[float], calib_pixels: Optional
 
 def evaluate_and_save(cfg: Dict, test: List[Sample], scores: Sequence[float], maps: np.ndarray,
                       calib_scores: Sequence[float], calib_pixels: Optional[np.ndarray],
-                      out_dir: Path, save_maps: bool = False, save_panels: int = 0) -> Dict:
+                      out_dir: Path, save_maps: bool = False, save_panels: int = 0,
+                      masks: Optional[np.ndarray] = None) -> Dict:
     """cfg must hold dataset, category, method, tag, shots, seed, eval_size,
     calib_percentile, pixel_fpr, pro_limit, references, calibration, efficiency,
-    model_info, opts. `maps` are already at the metric resolution."""
+    model_info, opts (optional: perturbation). `maps` are already at the metric
+    resolution; `masks` (same shape) replaces the ground truth read from disk, e.g.
+    after a geometric test perturbation."""
     labels = np.array([s.label for s in test])
-    masks = np.stack([load_mask(s, maps.shape[1:]) for s in test])
+    if masks is None:
+        masks = np.stack([load_mask(s, maps.shape[1:]) for s in test])
+    assert masks.shape == maps.shape, (masks.shape, maps.shape)
     img_thr, pix_thr, vmin = calibration_thresholds(calib_scores, calib_pixels,
                                                     cfg["calib_percentile"], cfg["pixel_fpr"])
 
@@ -66,6 +71,8 @@ def evaluate_and_save(cfg: Dict, test: List[Sample], scores: Sequence[float], ma
         "calibration_scores": [float(x) for x in calib_scores],
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
+    if cfg.get("perturbation"):
+        result["perturbation"] = cfg["perturbation"]
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "references.txt").write_text("".join(Path(p).name + "\n" for p in cfg["references"]))
     with open(out_dir / "scores.csv", "w", newline="") as f:

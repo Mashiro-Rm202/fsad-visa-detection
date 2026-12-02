@@ -1,0 +1,55 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Benchmarks.}
+MVTec~AD~\cite{bergmann2019mvtec} established the normal-only setting with
+pixel-accurate defect masks for fifteen object and texture categories. VisA
+\cite{zou2022visa} adds twelve categories with multiple instances per image,
+complex structures such as printed circuit boards, and loosely placed objects; we
+use its official one-class split. MVTec~AD~2~\cite{hecklerkram2026mvtecad2} targets
+what earlier benchmarks leave out, for example transparent or overlapping objects
+and changed lighting at test time. Its emphasis on distribution shift motivates our
+robustness and calibration analysis.
+
+\paragraph{Embedding-based methods.}
+PaDiM~\cite{defard2021padim} fits a Gaussian to pretrained CNN features at every
+patch position and scores patches by Mahalanobis distance, which assumes aligned
+objects. PatchCore~\cite{roth2022patchcore} instead stores locally aggregated patch
+features in a memory bank, scores a test patch by its nearest neighbour, and
+reduces the bank with greedy k-centre coreset selection~\cite{sener2018coreset};
+our lightweight variant borrows this selection. EfficientAD
+\cite{batzner2024efficientad} distils a pretrained network into a small patch
+descriptor and combines a student--teacher pair with an autoencoder to reach
+millisecond latencies. These methods are trained or fitted on the full normal
+training set, whereas we use at most eight images.
+
+\paragraph{Reconstruction and synthetic defects.}
+DR{\AE}M~\cite{zavrtanik2021draem} pastes synthetic anomalies onto normal images
+and trains a reconstruction network together with a segmentation network.
+CutPaste~\cite{li2021cutpaste} learns representations by classifying images in
+which a patch was cut and pasted elsewhere. Both need training per product and
+their transfer depends on how well synthetic defects resemble real ones. We keep
+the backbone frozen and train nothing.
+
+\paragraph{Foundation models.}
+DINOv2~\cite{oquab2024dinov2} provides self-supervised
+ViT~\cite{dosovitskiy2021vit} patch features that are usable for dense tasks
+without fine-tuning. AnomalyDINO~\cite{damm2025anomalydino} builds a patch memory
+bank from few reference images, augments it with rotations, removes background
+patches with a PCA mask, and scores by nearest-neighbour cosine distance; it is our
+Part~2 method. A second line uses vision-language models:
+WinCLIP~\cite{jeong2023winclip} compares windowed CLIP~\cite{radford2021clip}
+features with text prompts for normal and anomalous states, and AnomalyCLIP
+\cite{zhou2024anomalyclip} learns object-agnostic prompts on an auxiliary dataset
+for zero-shot transfer. Segment Anything~\cite{kirillov2023sam} could replace the
+PCA mask by a promptable foreground segmentation; we evaluated a cheaper
+reference-fitted PCA mask instead (\cref{sec:ablation}).
+
+\paragraph{Classical components.}
+Our baseline uses the structural similarity index~\cite{wang2004ssim} and
+alignment by enhanced-correlation-coefficient (ECC) maximisation
+\cite{evangelidis2008ecc}, with ORB feature matching~\cite{rublee2011orb} as a
+control. The per-region-overlap metric follows~\cite{bergmann2020uninformed}, the
+perturbation types follow common-corruption benchmarks
+\cite{hendrycks2019corruptions}, and significance is assessed with the
+bootstrap~\cite{efron1993bootstrap}.

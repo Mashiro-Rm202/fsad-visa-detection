@@ -1,0 +1,7 @@
+[run] method=template_diff_sensitivity_thumb16 device=cpu shots=[4] seeds=[0] refs=official rule
+[run] method=template_diff_sensitivity_thumb32 device=cpu shots=[4] seeds=[0] refs=official rule
+[run] method=template_diff_sensitivity_thumb64 device=cpu shots=[4] seeds=[0] refs=official rule
+[run] method=template_diff_sensitivity_rgb_only device=cpu shots=[4] seeds=[0] refs=official rule
+[run] method=template_diff_sensitivity_rgb75_ssim25 device=cpu shots=[4] seeds=[0] refs=official rule
+[run] method=template_diff_sensitivity_rgb25_ssim75 device=cpu shots=[4] seeds=[0] refs=official rule
+[run] method=template_diff_sensitivity_ssim_only device=cpu shots=[4] seeds=[0] refs=official rule

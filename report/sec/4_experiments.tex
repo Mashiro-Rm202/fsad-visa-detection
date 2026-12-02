@@ -1,0 +1,311 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup}
+\paragraph{Data.}
+We use the six VisA categories required by the brief (candle, capsules, cashew,
+chewinggum, fryum, pipe\_fryum) in the official one-class split: 960 test images,
+of which 600 are anomalous. Each method is run for $k\in\{1,2,4,8\}$ and seeds
+$0,1,2$, i.e.\ 72 configurations. \Cref{sec:heldout} adds the other six categories.
+
+\paragraph{Metrics.}
+Image AUROC (I-AUROC) is the main metric. Pixel AUROC (P-AUROC) uses all test
+images including normal ones; we also report pixel average precision (P-AP) and
+AUPRO with the 0.30 false-positive limit~\cite{bergmann2020uninformed}. Maps are
+resized to $256{\times}256$ for evaluation (bilinear; masks nearest-neighbour) and
+never rescaled per image. Tables give the unweighted mean over categories and,
+per $k$, mean $\pm$ standard deviation over the three seeds. FPR and FNR are
+measured on the test set at the calibration threshold $\tau$ of \cref{sec:protocol}.
+
+\paragraph{Significance.}
+The 72 configurations of a method share test images, so they are not independent
+samples. We use a paired bootstrap~\cite{efron1993bootstrap} over test images:
+2000 resamples, stratified by label, with the same resample applied to both
+methods and to all shots and seeds. We report the difference in I-AUROC in
+percentage points (pp) with its 95\,\% interval. Intervals are not corrected for
+multiple comparisons and condition on the fixed reference draws.
+
+\paragraph{Implementation.}
+All runs use one laptop GPU (NVIDIA RTX~4060 Laptop, 8\,GB) and PyTorch. Efficiency is
+measured separately from the accuracy runs, with the feature cache disabled and no
+other job on the GPU: 4-shot, seed~0, ten test images per category after two
+warm-up images. The time covers preprocessing, feature extraction, scoring and the
+full-resolution map, and excludes image decoding. Memory is the peak of the PyTorch
+CUDA allocator during inference, including model and memory bank. The study of
+\cref{tab:sensitivity} ran on a second, CPU-only machine; its baseline differs by
+0.05\pp{} (ECC on capsules), so it is compared only within itself.
+
+\paragraph{Pre-registration.}
+The Part~3 direction, all ablation settings, the coreset fraction, the held-out
+test and the perturbation strengths were written down with decision rules before
+the corresponding runs. No setting was chosen using test labels. In total the
+study comprises 2{,}790 evaluated configurations.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\begin{minipage}[t]{0.665\linewidth}
+\centering
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tab/ablation}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\centering
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tab/efficiency}}
+\end{minipage}
+\caption{\textbf{Left:} controls and ablations (six categories, all shots and
+seeds). $\Delta$: paired-bootstrap difference in I-AUROC with 95\,\% interval; bold
+if the interval excludes zero. MiB: peak GPU memory at inference (4-shot).
+\textbf{Right:} latency per image and peak GPU memory. The three timing sessions
+were run on the same machine on different days; compare rows within a session.}
+\label{tab:ablation}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/fewshot.pdf}
+\caption{Few-shot behaviour on the six course categories (mean over categories;
+bars: standard deviation over the three reference draws).}
+\label{fig:fewshot}
+\end{figure*}
+
+\subsection{Main results}
+\label{sec:main}
+\Cref{tab:main} compares the three systems per category and
+\cref{tab:overall} summarises all metrics.
+
+\paragraph{Part 1.}
+Template differencing reaches 63.4\,\% I-AUROC and misses 72\,\% of the anomalous
+images at its calibrated threshold. It detects gross changes such as missing
+material (\cref{fig:difficult}c) but responds to object rims, shadows and
+texture wherever the product is not placed exactly like the reference
+(\cref{fig:difficult}a). ECC alignment is worth +6.77\pp{} I-AUROC $[+3.71,+9.80]$
+over no alignment, yet it lowers P-AUROC by 1.99\pp{} and does not help every
+category, so alignment trades one error for another instead of removing the
+sensitivity to pose. More references do not help either: P-AUROC falls from 64.4
+to 63.5 between $k=1$ and $k=8$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tab/sensitivity}}
+\caption{Design choices of the Part~1 baseline (six categories, 4-shot, seed~0,
+identical references). $\Delta$: paired bootstrap against the fixed baseline
+(32\,px, equal weights); bold if the interval excludes zero. Exploratory: one
+seed, six comparisons, no multiplicity correction.}
+\label{tab:sensitivity}
+\end{table}
+
+\paragraph{Part 1 design choices.}
+We checked the two free choices of the baseline afterwards, with one seed
+(\cref{tab:sensitivity}). The thumbnail size hardly matters. Equal weights are not
+an optimum: colour alone raises I-AUROC by 1.94\pp{} and P-AUROC from 64.0 to
+79.9\,\%, while SSIM alone localises worst, which suggests that SSIM reacts to
+texture differences between normal products. With one seed and disagreeing
+categories we keep the pre-specified baseline instead of choosing on test labels;
+even the best setting stays about 30 points below AnomalyDINO.
+
+\paragraph{Part 2.}
+AnomalyDINO is far stronger: 95.67\,\% I-AUROC and 98.01\,\% P-AUROC, improving
+monotonically with $k$. Our re-implementation gives exactly the I-AUROC of the
+official code on all 72 configurations (\cref{tab:overall}), so later differences
+are due to the method and not to the implementation.
+
+\paragraph{Part 3.}
+Fusion improves the mean I-AUROC at every $k$ (\cref{fig:fewshot}): by +0.89,
++0.80, +0.59 and +0.57\pp{} for $k=1,2,4,8$, each with an interval above zero, and
+by +0.71\pp{} $[+0.41,+1.04]$ overall. The gain is largest when references are
+scarce. It is significant for candle (+1.26), capsules (+1.08) and cashew
+(+1.24), while the intervals of chewinggum, fryum and pipe\_fryum contain zero.
+Localisation improves as well: AUPRO by 1.23\pp{} and P-AP from 46.9 to 51.0. At
+the fixed threshold the fusion model misses fewer defects (FNR 12.5 $\to$ 10.2\,\%)
+but raises slightly more false alarms (FPR 14.4 $\to$ 15.8\,\%), so not every
+operating point improves.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tab/overall}}
+\caption{All metrics, mean over six categories, four shot counts and three seeds
+(\%). FPR/FNR: test set at the calibrated threshold; the imported official outputs
+contain no calibration scores.}
+\label{tab:overall}
+\end{table}
+
+\subsection{Controls and ablations}
+\label{sec:ablation}
+\Cref{tab:ablation} (left) lists every variant we ran; none was dropped.
+
+\paragraph{Is it just the higher resolution?}
+No. The 672\,px model alone is not significantly better than 448\,px (+0.28\pp,
+interval $[-0.37,+0.93]$), and the fusion is better than 672\,px alone
+(+0.43\pp{} $[+0.05,+0.80]$). Per category, the second scale tends to help on candle (+1.5\pp) and to hurt on
+pipe\_fryum ($-1.1$\pp); averaging keeps most of the benefit and little of the harm.
+The evidence for fusion over 672\,px is weaker than for fusion over 448\,px (at
+$k=2$ its interval contains zero), which we state as a limitation.
+
+\paragraph{Other ways to add detail.}
+Concatenating the tokens of blocks 8 and 11 at 448\,px, the other half of the
+``multi-scale'' direction, gives +0.20\pp{} with an interval containing zero and
+is significantly worse than fusion ($-0.51$\pp). Multiple scales are more
+effective than multiple layers here.
+
+\paragraph{Aggregation.}
+Replacing the top-1\,\% mean by the maximum patch distance was our test of the
+``localised but under-scored'' hypothesis. It is worse overall ($-1.10$\pp{} at
+448\,px). It helps pipe\_fryum (+2.6\pp{} on the fusion model) but hurts candle and
+cashew, so the average over the top patches is what suppresses single noisy
+patches.
+
+\paragraph{Background suppression.}
+Fitting the PCA foreground model once on the references instead of on every test
+image (direction~B of the brief) changes I-AUROC by $-0.06$\pp. The per-image mask
+of AnomalyDINO is already adequate on these categories.
+
+\subsection{Efficiency and the coreset}
+\label{sec:efficiency}
+Fusion is expensive: about three times the latency of the 448\,px model (212 vs.\
+64\,ms in session~1, 231 vs.\ 79\,ms in session~2) and 2.6 times the GPU memory (\cref{tab:ablation}, right).
+Three measures reduce the cost. Half precision changes I-AUROC by $-0.01$\pp{}
+(all 72 configurations within $\pm0.1$) and saves 30\,\% of the time. Dropping the
+rotations from the 672\,px bank costs 0.14\pp. The k-centre coreset with 10\,\% of
+both banks has slightly \emph{higher} I-AUROC than the full model (+0.15\pp{}
+$[+0.05,+0.26]$) at 273 instead of 1196\,MiB and 26\,\% less latency; its AUPRO is
+0.25\pp{} lower and building it takes 12\,s instead of 4\,s.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/coreset.pdf}
+\caption{Memory-bank compression of the fusion model: greedy k-centre selection
+vs.\ a random subset of the same size.}
+\label{fig:coreset}
+\end{figure}
+
+The random control shows that the selection matters (\cref{fig:coreset}). With
+10\,\% of the bank, a random subset loses 0.42\pp{} against the full model, and
+k-centre beats it by +0.57\pp{} $[+0.30,+0.85]$. At 50\,\% the two are
+indistinguishable (+0.02\pp). The harder the compression, the more it matters to
+keep rare normal patches, which k-centre selection does by construction. The
+advantage is not uniform: it is large for candle (+1.75) and cashew (+1.30) and
+reversed for pipe\_fryum ($-0.54$).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab/twelve}
+\caption{Held-out test. The course six were used to choose the method; the other
+six VisA categories were evaluated once, afterwards, with unchanged settings.}
+\label{tab:twelve}
+\end{table}
+
+\subsection{Held-out categories}
+\label{sec:heldout}
+The fusion direction was chosen after looking at failures on the six course
+categories. To test whether the gain is specific to them, we ran the three
+unchanged systems on the remaining six VisA categories (macaroni1/2, pcb1--4),
+which had not been used in any way (\cref{tab:twelve}). These categories are
+harder for every method, and the fusion gain is larger: +2.18\pp{}
+$[+1.61,+2.77]$, with 67 of 72 configurations improving. It is clear for pcb1--3
+and macaroni1 (+2.8 to +3.3\pp) and small for pcb4 and macaroni2. Over all twelve
+categories fusion gains +1.45\pp{} $[+1.12,+1.78]$. AUPRO on the held-out
+categories rises from 89.8 to 93.1.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.83\linewidth]{fig/difficult.png}
+\caption{Five difficult examples (4-shot, seed~0), chosen by the difficulty rank of
+the Part~2 model, not by the outcome of Part~3. Green contour: ground truth.
+Numbers: image score and decision; red marks a wrong decision. The fusion model
+still misclassifies all five.}
+\label{fig:difficult}
+\end{figure*}
+
+\subsection{Reliability of the OK/NG threshold}
+\label{sec:reliability}
+AUROC ignores the threshold, but an inspection system must output a decision.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\input{tab/calibration}
+\caption{Test false-positive rate (\%) for different calibration sets; nominal
+value 5\,\%. Theory: median for exchangeable scores.}
+\label{tab:calibration}
+\end{table}
+
+\paragraph{Clean data.}
+The protocol threshold gives a test FPR of 14--16\,\% instead of 5\,\%
+(\cref{tab:calibration}). We scored 100 further training normals per
+configuration, never test images, to separate three causes. (i)~\emph{Estimator
+bias}: the 95th percentile of 20 values lies between the 19th and 20th order
+statistic, which has a median exceedance of 8.0\,\% even for identically
+distributed data; thresholds from 20 random other training normals indeed give
+8.1--8.4\,\%. (ii)~\emph{The fixed choice of images}: the first twenty files give
+six to eight points more than random twenty. For pipe\_fryum their scores differ
+significantly from the other training normals (Kolmogorov--Smirnov, median
+$p=0.003$; $p<0.05$ in 23 of 24 configurations), and
+its FPR reaches 31--35\,\%. (iii)~\emph{Train--test shift}: with 100 calibration
+images the FPR is 6.3--6.4\,\% against 5.6\,\% in theory, so less than one point
+remains. Most of the gap is therefore a property of the calibration rule, not of
+the detector.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\input{tab/robustness}
+\caption{Fixed perturbations of the test images only; references, calibration
+images and threshold stay clean. Left: change of I-AUROC (bold: interval excludes
+zero). Middle: FPR at the clean threshold. Right: advantage of fusion over 448\,px
+under the perturbation.}
+\label{tab:robustness}
+\end{table}
+
+\paragraph{Perturbed test images.}
+We applied five perturbations to the test images, each at one strength fixed in
+advance: intensity $\times0.7$, Gaussian blur ($\sigma=2$\,px at the 448\,px
+input), Gaussian noise ($\sigma=0.08$ per original pixel), JPEG quality 30 and a
+$5^\circ$ rotation with the mask rotated accordingly (\cref{tab:robustness}). Two
+patterns emerge. First, the two families fail on complementary changes. Template
+differencing loses 5.8 and 3.4\pp{} under darker lighting and rotation, which
+DINOv2 features and the rotated bank absorb, while blur, noise and JPEG change the
+template baseline by less than one point and cost the DINOv2 models 1--4\pp. JPEG compression,
+the least visible perturbation (SSIM 0.98 to the clean image), causes the largest
+drop. Second, ranking degrades gracefully but the decision does not: under blur
+the FPR at the clean threshold rises from 14 to 52\,\% for 448\,px and from 16 to
+79\,\% for fusion, because all scores shift upwards.
+
+Fusion keeps a significant advantage under darker lighting, rotation and JPEG,
+but not under blur and noise, and the difference-of-differences intervals contain
+zero for all five perturbations. We therefore do not claim that fusion is more
+robust; at a fixed threshold it is \emph{more} affected by blur and noise.
+
+\subsection{Qualitative analysis and failure cases}
+\label{sec:qualitative}
+\Cref{fig:difficult} shows the five hardest images of the Part~2 model, spread
+over categories. They fall into three types.
+
+\emph{Small, low-contrast defects} (a, b). The thin mark on the candle and the
+dark spot on the cashew produce no response above the surrounding normal texture
+at either scale. On the cohort of small defects (ground-truth area at most
+$14{\times}14$ pixels at 448\,px; 163 images at 4-shot, seed~0) fusion reduces the
+missed detections from 53 to 35, so it helps this type on average, but not these
+two extreme cases.
+
+\emph{Localised but under-scored} (c). The chipped corner of the pipe fryum is
+highlighted by both DINOv2 models and even by the template baseline, yet the image
+score stays below the threshold, because the response covers few patches. Max
+aggregation fixes this type (\cref{sec:ablation}) at the price of more errors
+elsewhere.
+
+\emph{False alarms on normal variation} (d, e). Both normal images contain
+appearance that the few references do not cover (a surface mark on the candle,
+glossy texture on the cashew). Fusion lowers the scores slightly but not below the
+threshold. Adding references is the direct remedy: the error rates fall with $k$.
+
+Fusion corrects none of these five decisions. The mean improvement comes from
+many moderate cases, not from the hardest ones.

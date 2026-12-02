@@ -2,6 +2,10 @@
 # `course_subset` = the six VisA categories required by the project brief (Section 6.1).
 course_subset: [candle, capsules, cashew, chewinggum, fryum, pipe_fryum]
 
+# The other six VisA categories (round 3, twelve-category extension); never used to develop
+# or select the Part 3 method, so they are a held-out check of it.
+visa_extra: [macaroni1, macaroni2, pcb1, pcb2, pcb3, pcb4]
+
 visa_all: [candle, capsules, cashew, chewinggum, fryum, macaroni1, macaroni2, pcb1, pcb2, pcb3,
            pcb4, pipe_fryum]
 

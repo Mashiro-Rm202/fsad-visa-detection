@@ -1,0 +1,27 @@
+# Exact versions behind the published results (RTX 4060 laptop, WSL2 Debian 13, Python 3.11.15),
+# recorded in experiments/visa6_userplan_2026-11-04/environment.json; the round 2 and 3
+# archives record the same torch build (2.12.1+cu130). gradio, pyyaml, tifffile and tqdm were
+# not recorded there: the versions below are the ones verified in a clean Python 3.11 install
+# on 2026-12-02 (tests, all archive checks and a CPU smoke run of Part 1, Part 3 and the demo
+# export passed).
+#
+# Install torch and torchvision first, with the build that matches your machine:
+#   GPU (as used for the results):  pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cu130
+#   CPU only:                       pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cpu
+# then:
+#   pip install -r requirements-lock.txt
+#
+# requirements.txt keeps the loose ranges for a quick install.
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.0
+opencv-python==5.0.0.93
+Pillow==11.3.0
+matplotlib==3.11.0
+pandas==2.3.3
+pyyaml==6.0.4
+gradio==6.33.0
+# official AnomalyDINO code only
+faiss-cpu==1.15.1
+tifffile==2026.3.3
+tqdm==4.70.1

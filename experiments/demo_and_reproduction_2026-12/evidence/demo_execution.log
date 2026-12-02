@@ -1,0 +1,12 @@
+[2026-12-02T16:10:48+08:00] Start and check the local Gradio server
+[2026-12-02T16:10:53+08:00] Record and check the four fixed cases
+chewinggum/035.JPG: score 0.3069 thr 0.1480 -> NG
+candle/0869.JPG: score 0.1325 thr 0.1617 -> OK
+pipe_fryum/027.JPG: score 0.1450 thr 0.1833 -> OK
+candle/0400.JPG: score 0.2469 thr 0.1617 -> NG
+wrote results/demo_video/demo.mp4 and results/demo_video/demo.json
+[2026-12-02T16:12:21+08:00] Package recorded video and representative outputs
+24 outputs written to results/anomaly_demo
+Packed results/anomaly_demo.zip
+Done testing
+[2026-12-02T16:12:24+08:00] Demo recording and packaging complete

@@ -1,0 +1,29 @@
+{
+  "source_commit": "9b9bccf64224c47113ce8ffa0e100e93215b0afc",
+  "branch": "claude/nice-dirac-z091c9",
+  "model_and_protocol_parameters_changed": false,
+  "preflight": "9 pytest tests passed; split lists regenerated and matched; full smoke test passed; C0 12 configurations exact score match",
+  "matrix_scheduling": "Initially one then two GPU workers plus one CPU template worker. Later three GPU workers for one full-bank A plus lighter variants; two full-bank A variants never ran with a third GPU worker.",
+  "interruption": "Paused at user-requested 2026-11-13 18:30 China time, 1630/1668 configurations retained; resumed remaining38 after explicit user authorization. Completed configurations skipped.",
+  "benchmark": "E5 executed after all accuracy workers exited, seven variants, four-shot seed0, ten images per category and two warmups, cache disabled.",
+  "cpu_threads": {
+    "initial_CPU_template": 2,
+    "GPU_matrix": 4,
+    "independent_E5": 4,
+    "statistics_packaging": 2
+  },
+  "timing_caveat": "Accuracy-matrix inference timings include cached-time replay, concurrency and interrupted/resumed scheduling; only independent E5 is used for latency claims.",
+  "runtime_fixes": "paired_bootstrap.py builds identical label/basename keys with string replace/rsplit, a Python list and an index-aligned Series. This avoids repeated pathlib construction/native callbacks that failed on large prediction frames under this WSL environment. No prediction, formula or random-seed change. Original E/heldout-six tables (121 rows) were recomputed and compared byte-for-byte. Orchestration and UI remain outside the repository.",
+  "source_files_sha256_lf": {
+    "scripts/run_round3.sh": "eb21fbfafefb61d82622cff4ffb06acdb1321c188731008ed7339784e550d8e4",
+    "scripts/run.py": "57d29d4ac4e2b5a51bb0a63385c1dbd746cd0850edafa269d27ebd18011e8f6d",
+    "scripts/paired_bootstrap.py": "4952cd0d6ff1a286dc506c54ff7ea604161c13dc0eeeac3c3ba7a547f8c663b6",
+    "scripts/round3_summary.py": "4d4cfc2274c0b3c25ed92c9700a9ad915e3140ee0cf2f5bea8a86da439d36e26",
+    "fsad/methods/anomalydino.py": "69f100826a0b2d741d3bcc0979d1a93ece94d0b1ca0d2c753d4cfb6b3e553643",
+    "fsad/methods/template_diff.py": "f4432bf9b1287b5cce0a4058d35419a82e831abbd62396bc0df7ef4395aed039",
+    "fsad/perturb.py": "95c3cb05c96bccec7dac063bd0b5b3ec27bb6d31eb5eb2077507d5f63906748e",
+    "fsad/data.py": "d117c9210c805f48099898e65f3790580c1a5d1997e2fe3830aec007ed2908a7",
+    "fsad/protocol.py": "ebbcc992934f65a3701443591ebc677271c62fe996610dd636b2773a5ce3d8ef",
+    "fsad/metrics.py": "6e31fc288ed43f4d6114e3758c72df6eb7cb0a4c1c59752b74fd90555580ca01"
+  }
+}

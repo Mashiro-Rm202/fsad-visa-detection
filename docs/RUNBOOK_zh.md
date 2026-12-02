@@ -241,3 +241,87 @@ git push origin claude/nice-dirac-z091c9
 | `scripts/score_aggregation.py` | 图像分数聚合方式的消融（基于已保存的热力图） |
 | `scripts/package_round2.py` | 打包可提交的结果记录 |
 | `experiments/visa6_userplan_2026-11-04/` | 第一轮已发布的结果（只读） |
+| `scripts/run_round3.sh`、`docs/round3_plan.md` | 第三轮（E 完整、十二类、鲁棒性）的步骤和判读规则，见第 8 节 |
+| `fsad/perturb.py` | 鲁棒性实验的 5 种固定扰动 |
+| `scripts/check_consistency.py` | 当前代码能否复现已发布分数（第三轮 C0） |
+| `scripts/round3_summary.py`、`scripts/robustness_devcheck.py` | 第三轮的汇总表和扰动强度说明 |
+| `experiments/visa6_round2_2026-11-06/` | 第二轮已发布的结果（只读） |
+
+---
+
+## 8. 第三轮（E 完整、十二类、鲁棒性）
+
+方案和判读规则见 [`docs/round3_plan.md`](round3_plan.md)，运行前已经固定。第 0 节的硬性规则同样适用；另外：
+
+- `experiments/visa6_round2_2026-11-06/` 和第一轮一样只读。
+- 第三轮会新建 `splits/visa_extra/`（其余 6 类的参考图和校准图列表），这个目录要和结果一起提交。`splits/visa/` 仍然不能修改。
+- 第三轮的结果只和已发布的第一、二轮结果比较，所以**必须在原来那台 4060 上运行**。在新电脑上运行时，C0 会报告差异；这时要先按第 4 节在本机重跑基线，并且不要把新电脑的结果和已发布结果混在一张表里。
+
+### 8.1 先拉取最新代码并自检
+
+```bash
+git pull origin claude/nice-dirac-z091c9
+python -m pytest -q tests
+```
+
+### 8.2 冒烟测试（几分钟，确认流程能跑通）
+
+```bash
+FSAD_ROUND3_RESULTS=results/round3_smoke FSAD_SHOTS=1 FSAD_SEEDS=0 FSAD_CATEGORIES=candle FSAD_EXTRA_CATEGORIES=pcb1 FSAD_PERTURB="blur rotate" FSAD_EXTRA_SPLITS=results/round3_smoke/splits_extra bash scripts/run_round3.sh E1 T0 T1 R1 S
+```
+
+看到 `Round 3 done` 即可（统计步骤会因为配置不全而跳过一些比较，这是正常的）。冒烟测试不包含 C0，C0 是正式运行的第一步。然后删掉冒烟结果，不要提交：
+
+```bash
+rm -rf results/round3_smoke
+```
+
+### 8.3 正式运行
+
+建议分批运行，每批都放到后台并保存日志。GPU 步骤一次只跑一批；只用 CPU 的模板步骤（`T1t`、`R1t`）可以同时在另一个终端运行。
+
+```bash
+nohup bash scripts/run_round3.sh C0 E1 E2 > round3_E.log 2>&1 &
+```
+
+```bash
+nohup bash scripts/run_round3.sh T0 T1 R0 R1 > round3_TR.log 2>&1 &
+```
+
+```bash
+nohup bash scripts/run_round3.sh T1t R1t > round3_cpu.log 2>&1 &
+```
+
+所有 GPU 步骤都结束、没有其他 GPU 任务时，再测速：
+
+```bash
+bash scripts/run_round3.sh E5
+```
+
+最后统计和打包：
+
+```bash
+bash scripts/run_round3.sh S P
+```
+
+注意：
+- **C0 失败（打印 `DIFFERENT`，脚本停止）时，不要继续**。先看 `results/round3/summary/consistency_check.md`，把差异发给维护代码的人排查。
+- `T0` 第一次运行时会生成 `splits/visa_extra/`；以后再运行，会用本机数据重新生成并比对，必须打印 `matches the data`。
+- 耗时和中断续跑与第 5 节相同：已完成的配置会被跳过。
+
+### 8.4 跑完之后
+
+1. `P` 会生成 `experiments/visa6_round3_<日期>/`。和第 6 节一样，检查没有大文件和本机绝对路径。
+2. 按 `docs/round3_plan.md` 每一项的判读规则，在这个目录的 `README.md` 中填写结论：结果、95% 置信区间、结论。数字只能来自 `summary/` 中的文件：
+   - E：`round3_bootstrap_E.md`、`coreset_budget.md`、`efficiency.md`；
+   - 十二类：`round3_bootstrap_twelve_other6.md`、`round3_bootstrap_twelve_all12.md`、`twelve_categories.md`；
+   - 鲁棒性：`round3_bootstrap_robustness.md`、`robustness.md`、`robustness_devcheck.md`；
+   - C0：`consistency_check.md`。
+3. 提交结果目录和 `splits/visa_extra/`，推送到工作分支：
+
+```bash
+git add experiments/visa6_round3_* splits/visa_extra
+git commit -m "Round 3 results on <机器名>"
+git push origin claude/nice-dirac-z091c9
+```
+
