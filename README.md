@@ -73,10 +73,12 @@ The 448 timing above comes from the matching local re-implementation. The 72 ups
 outputs were reused and re-evaluated with the shared metrics; upstream inference was
 not repeated for this supplement.
 
-Verify the published hashes, scores and reference lists of round 1 without a GPU:
+Verify all four published archives (file hashes, run matrices, reference and calibration
+lists, image AUROC/AP recomputed from per-image predictions, OK/NG decisions and thresholds)
+without data, weights or a GPU; it finishes in under a minute:
 
 ```bash
-python scripts/verify_published_results.py
+python scripts/verify_all_archives.py
 ```
 
 ![Few-shot curves of Part 2, Part 3 and the 672 px control](experiments/visa6_userplan_2026-11-04/summary/part3_focused.png)
