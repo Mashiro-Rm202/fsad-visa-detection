@@ -14,7 +14,10 @@ Given 1, 2, 4 or 8 defect-free reference images, decide whether a test image is 
 with identical references, calibration images and evaluation code. Parts 1 and 2
 use 448 px; Part 3 adds a 672 px branch and is compared with a 672-only control.
 
-> **Report (draft):** [`report/main.pdf`](report/main.pdf) · **Demo video:** *to be added* ·
+> **Report (draft):** [`report/main.pdf`](report/main.pdf) ·
+> **Demo:** [video](experiments/demo_and_reproduction_2026-12/artifacts/demo.mp4) ·
+> [ZIP bundle](experiments/demo_and_reproduction_2026-12/artifacts/anomaly_demo.zip) ·
+> [RTX 4060 reproduction](experiments/demo_and_reproduction_2026-12/README.md)
 > **Experiment records:** [round 1](experiments/visa6_userplan_2026-11-04/README.md) (main results),
 > [round 2](experiments/visa6_round2_2026-11-06/README.md) (ablations, calibration),
 > [round 3](experiments/visa6_round3_2026-11-13/README.md) (coreset control, twelve categories, robustness),

@@ -29,6 +29,13 @@ The comparison used the original script with repeated filename parsing cached.
 | `anomalydino_A_res448_672` | 6 | 0.000 | 0.000 | 0.00e+00 | 0.00e+00 | 0/960 |
 | `template_diff` | 6 | 0.000 | 0.000 | 0.00e+00 | 0.00e+00 | 0/960 |
 
+The [18 run records](evidence/runs.jsonl) include the full metric values, model
+settings, timings, reference and calibration image IDs, and 360 calibration scores.
+The [2,880 image predictions](evidence/predictions.csv) use dataset-relative IDs.
+Each test label, score and OK/NG decision was matched exactly to the round‑1
+archive. The [execution log](evidence/reproduction_execution.log) records the
+method start times and per-category results.
+
 ## Demo
 
 Playwright recorded the live Gradio app. All four shown scores and thresholds
@@ -45,9 +52,14 @@ The fixed caption was made click-through to keep it from blocking the Detect but
 
 The H.264 video is 86.0 seconds at 1440 × 900. The ZIP was verified and
 contains the same video, a usage guide, a manifest and 24 representative panels.
-The MP4 and ZIP are delivered separately.
+The [recording log](evidence/demo_execution.log) and [video metadata](evidence/video_metadata.json)
+document the recording. The result screens for all four cases are also available
+as stills: [defect detected](evidence/01-chewinggum-detected.jpg),
+[normal product accepted](evidence/02-candle-normal.jpg),
+[missed defect](evidence/03-pipe-fryum-missed.jpg), and
+[false alarm](evidence/04-candle-false-alarm.jpg).
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `demo.mp4` | 1,437,053 | `c26095d6eadc6cebed397bc7c6e0da3301f199ca94d15f3b742db6d98de825e9` |
-| `anomaly_demo.zip` | 5,763,059 | `6e1fa98d2904d393e6acf9fbd6b8bcdc473d241b1df31d29c517ee2deb4726bb` |
+| [demo.mp4](artifacts/demo.mp4) | 1,437,053 | `c26095d6eadc6cebed397bc7c6e0da3301f199ca94d15f3b742db6d98de825e9` |
+| [anomaly_demo.zip](artifacts/anomaly_demo.zip) | 5,763,059 | `6e1fa98d2904d393e6acf9fbd6b8bcdc473d241b1df31d29c517ee2deb4726bb` |

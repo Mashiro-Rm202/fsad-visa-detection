@@ -1,0 +1,24 @@
+[2026-12-02T15:50:35+08:00] Part 3: 448+672 fusion, six categories
+[run] method=anomalydino_A_res448_672 device=cuda shots=[4] seeds=[0] refs=file splits/visa
+[      candle] shot=4   seed=0  I-AUROC= 93.4  P-AUROC= 99.3  AUPRO= 97.2  FPR@thr= 18.0  fit=3.8s  infer=177.8ms
+[    capsules] shot=4   seed=0  I-AUROC= 98.9  P-AUROC= 95.8  AUPRO= 95.1  FPR@thr=  5.0  fit=5.1s  infer=272.8ms
+[      cashew] shot=4   seed=0  I-AUROC= 96.6  P-AUROC= 99.4  AUPRO= 97.3  FPR@thr=  2.0  fit=3.4s  infer=175.5ms
+[  chewinggum] shot=4   seed=0  I-AUROC= 98.7  P-AUROC= 99.6  AUPRO= 96.0  FPR@thr= 24.0  fit=3.9s  infer=197.6ms
+[       fryum] shot=4   seed=0  I-AUROC= 97.7  P-AUROC= 97.5  AUPRO= 95.3  FPR@thr=  8.0  fit=5.1s  infer=275.7ms
+[  pipe_fryum] shot=4   seed=0  I-AUROC= 93.9  P-AUROC= 99.3  AUPRO= 97.4  FPR@thr= 26.0  fit=3.7s  infer=190.0ms
+[2026-12-02T15:56:09+08:00] Part 2: local AnomalyDINO, six categories
+[run] method=anomalydino device=cuda shots=[4] seeds=[0] refs=file splits/visa
+[      candle] shot=4   seed=0  I-AUROC= 91.7  P-AUROC= 98.5  AUPRO= 95.5  FPR@thr= 16.0  fit=1.2s  infer=62.4ms
+[    capsules] shot=4   seed=0  I-AUROC= 97.8  P-AUROC= 95.3  AUPRO= 93.3  FPR@thr=  1.7  fit=1.7s  infer=80.5ms
+[      cashew] shot=4   seed=0  I-AUROC= 94.8  P-AUROC= 99.2  AUPRO= 96.3  FPR@thr=  2.0  fit=1.3s  infer=61.1ms
+[  chewinggum] shot=4   seed=0  I-AUROC= 98.8  P-AUROC= 99.6  AUPRO= 95.4  FPR@thr= 14.0  fit=1.2s  infer=64.9ms
+[       fryum] shot=4   seed=0  I-AUROC= 97.0  P-AUROC= 97.1  AUPRO= 93.7  FPR@thr= 10.0  fit=1.6s  infer=80.4ms
+[  pipe_fryum] shot=4   seed=0  I-AUROC= 94.8  P-AUROC= 99.2  AUPRO= 96.7  FPR@thr= 20.0  fit=1.2s  infer=62.8ms
+[2026-12-02T15:58:09+08:00] Part 1: template difference, six categories
+[run] method=template_diff device=cuda shots=[4] seeds=[0] refs=file splits/visa
+[      candle] shot=4   seed=0  I-AUROC= 44.3  P-AUROC= 69.9  AUPRO= 65.8  FPR@thr= 17.0  fit=0.2s  infer=32.3ms
+[    capsules] shot=4   seed=0  I-AUROC= 58.4  P-AUROC= 76.1  AUPRO= 39.8  FPR@thr= 10.0  fit=0.0s  infer=224.3ms
+[      cashew] shot=4   seed=0  I-AUROC= 67.2  P-AUROC= 34.3  AUPRO= 20.3  FPR@thr= 10.0  fit=0.0s  infer=210.0ms
+[  chewinggum] shot=4   seed=0  I-AUROC= 71.0  P-AUROC= 48.7  AUPRO=  4.8  FPR@thr=  8.0  fit=0.0s  infer=114.9ms
+[       fryum] shot=4   seed=0  I-AUROC= 66.0  P-AUROC= 59.5  AUPRO= 52.5  FPR@thr= 16.0  fit=0.0s  infer=119.5ms
+[  pipe_fryum] shot=4   seed=0  I-AUROC= 64.3  P-AUROC= 95.6  AUPRO= 92.2  FPR@thr= 14.0  fit=0.0s  infer=37.0ms
