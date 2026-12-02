@@ -2,7 +2,7 @@
 
 Start the app first (python demo/app.py), then:
 
-    python demo/record_demo.py --data-root $FSAD_DATA_ROOT --out demo.mp4
+    python demo/record_demo.py --out demo.mp4 --check     # data root from configs/local.env
 
 For every case the script uploads one VisA test image, selects the Part 3 model,
 4 references (seed 0) from the image's category, presses Detect and holds the result
@@ -21,6 +21,9 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fsad import settings  # noqa: E402  (reads configs/local.env, like the app)
 
 PART3 = "Part 3: AnomalyDINO + 448/672 fusion"
 # category, test file, defect folder kind, caption, archived Part 3 score and threshold
@@ -79,7 +82,8 @@ def choose(page, label, option):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default="http://127.0.0.1:7860/")
-    ap.add_argument("--data-root", required=True, help="VisA 1cls folder (the app must use the same one)")
+    ap.add_argument("--data-root", default=settings.DATA_ROOT,
+                    help="VisA 1cls folder, the same one the app uses (default: FSAD_DATA_ROOT)")
     ap.add_argument("--out", default="demo.mp4")
     ap.add_argument("--method", default=PART3, help="method label in the app (default: Part 3)")
     ap.add_argument("--hold", type=float, default=6.0, help="seconds each result stays on screen")
@@ -90,6 +94,8 @@ def main():
                     help="fail if a shown score/threshold differs from the archived value by more than 1e-3")
     ap.add_argument("--chromium", default=None, help="path of a Chromium binary (optional)")
     args = ap.parse_args()
+    if not args.data_root:
+        sys.exit("No data root: pass --data-root or set FSAD_DATA_ROOT in configs/local.env")
     cases = [tuple(c) + (None, None) for c in json.loads(args.cases)] if args.cases else CASES
 
     from playwright.sync_api import sync_playwright
