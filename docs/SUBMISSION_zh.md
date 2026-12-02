@@ -30,7 +30,7 @@
 - [x] 仓库里没有数据集图片、模型权重、本机绝对路径或密钥：
       `git grep -n -I -E "/home/[a-z]+/|C:\\\\Users" -- ':!experiments' ':!docs'` 的输出应为空或只有示例路径。
 - [x] README 链接了复现记录；视频和 zip 不在 `main` 上（在开发分支，可选上传到 GitHub Release 后在 README 加下载链接）。
-- [ ] 删除已合并的旧分支（`codex/workflow-refresh-20261104` 已删；`codex/template-sensitivity-20261113`、`claude/submission-main`、`claude/readme-polish` 可删）。
+- [ ] 删除已合并的旧分支：远端现在只剩 `main`、`claude/nice-dirac-z091c9`（保存视频和 zip，保留）和 `codex/template-sensitivity-20261113`（已合并，可删）。
 
 ### Demo
 - [x] `anomaly_demo.zip` 里有 `demo.mp4`、`summary.csv`、`README.md` 和 24 张 `outputs/*.jpg`。

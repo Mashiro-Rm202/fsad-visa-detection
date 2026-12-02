@@ -77,7 +77,7 @@ def main():
     import AnomalyCLIP_lib
     import dataset
     AnomalyCLIP_lib.load = functools.partial(AnomalyCLIP_lib.load,
-                                             download_root=os.path.expanduser("~/.cache/clip"))
+                                             download_root=str(Path(settings.CLIP_CACHE).expanduser()))
     original_init = dataset.Dataset.__init__
 
     def init(self, *a, **k):

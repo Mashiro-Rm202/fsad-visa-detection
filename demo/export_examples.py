@@ -31,7 +31,7 @@ def dataset_relative(path: str) -> str:
     """<category>/test/<kind>/<file> from an absolute path, so summary.csv holds no local paths."""
     parts = str(path).replace("\\", "/").split("/")
     if "test" in parts[:-1]:
-        i = len(parts) - 1 - parts[::-1].index("test")
+        i = len(parts) - 2 - parts[:-1][::-1].index("test")  # last "test" folder, never the file name
         return "/".join(parts[max(i - 1, 0):])
     return parts[-1]
 

@@ -28,6 +28,7 @@ from fsad.metrics import threshold_at_fpr  # noqa: E402
 from fsad.viz import binarize, colorize, draw_contours, overlay  # noqa: E402
 
 ARGS = None
+LAST_CATEGORY = {}  # method label -> category whose features the method has cached
 # label -> (method, options); the same presets as the reported experiments
 DEMO_METHODS = {
     "Part 3: AnomalyDINO + 448/672 fusion": ("anomalydino", {"resolutions": [448, 672]}),
@@ -72,6 +73,10 @@ def analyze(test_image, method_name, source, category, shots, seed, uploads, per
     if test_image is None:
         raise gr.Error("Please upload a test image.")
     method = get_method(method_name)
+    key = category if source == "Dataset category" else "custom"
+    if LAST_CATEGORY.get(method_name) != key:  # features are cached per image; keep one category
+        method.clear_cache()
+        LAST_CATEGORY[method_name] = key
 
     if source == "Dataset category":
         if not ARGS.data_root:
@@ -140,6 +145,7 @@ def build_ui():
                     mask = gr.Image(label="Predicted defect region")
         pick.click(random_test_image, [category], [test_image, truth])
         test_image.upload(lambda: "", None, truth)  # a new upload has no known ground truth
+        test_image.clear(lambda: "", None, truth)
         run.click(analyze, [test_image, method, source, category, shots, seed, uploads, percentile, manual_thr],
                   [summary, over, heat, mask])
     return demo

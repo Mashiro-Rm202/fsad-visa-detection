@@ -28,7 +28,8 @@ def obj(rng, size):
     angle = rng.uniform(-10, 10)
     dx, dy = np.cos(np.deg2rad(angle)) * r * 0.6, np.sin(np.deg2rad(angle)) * r * 0.6
     cv2.line(img, (int(c[0] - dx), int(c[1] - dy)), (int(c[0] + dx), int(c[1] + dy)), (90, 90, 100), 6, cv2.LINE_AA)
-    img = cv2.add(img, rng.normal(0, 3, img.shape).astype(np.int16).clip(0, 255).astype(np.uint8))
+    noise = rng.normal(0, 3, img.shape)  # zero-mean: add in a signed type, then clip
+    img = np.clip(img.astype(np.int16) + noise.round().astype(np.int16), 0, 255).astype(np.uint8)
     return img, c, r
 
 

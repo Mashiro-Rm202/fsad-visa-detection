@@ -145,7 +145,8 @@ if want S; then
       --pair anomalydino_A_random50:anomalydino_A_res448_672 \
       --pair anomalydino_A_random25:anomalydino_A_res448_672
   for scope in "${EXTRA[*]}:other6" "visa_all:all12"; do
-    "${boot[@]}" --categories ${scope%%:*} --out "$OUT/summary/round3_bootstrap_twelve_${scope##*:}" \
+    read -r -a cats <<< "${scope%%:*}"   # space-separated category list -> array
+    "${boot[@]}" --categories "${cats[@]}" --out "$OUT/summary/round3_bootstrap_twelve_${scope##*:}" \
         --pair anomalydino_A_res448_672:anomalydino \
         --pair anomalydino:template_diff \
         --pair anomalydino_A_res448_672:template_diff

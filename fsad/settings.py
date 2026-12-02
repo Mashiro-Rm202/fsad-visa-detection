@@ -23,7 +23,7 @@ LOCAL_ENV = ROOT / "configs" / "local.env"
 def _load_local_env(path: Path = LOCAL_ENV) -> None:
     if not path.exists():
         return
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue

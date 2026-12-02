@@ -25,7 +25,9 @@ PUBLISHED = ROOT / "experiments/visa6_userplan_2026-11-04"
 
 
 def image_key(df):
-    return df["label"].astype(str) + "/" + df["path"].map(lambda p: Path(str(p).replace("\\", "/")).name)
+    # plain string split: Path() on every row is slow and depends on the OS that runs the check
+    names = df["path"].astype(str).str.replace("\\", "/", regex=False).str.rsplit("/", n=1).str[-1]
+    return df["label"].astype(str) + "/" + names
 
 
 def main():

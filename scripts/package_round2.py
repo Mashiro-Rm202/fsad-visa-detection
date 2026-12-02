@@ -101,13 +101,14 @@ def main():
         c["run_folder"] = str(cfile.parent.relative_to(res))
         calib.append(c)
 
-    with open(dest / "runs.jsonl", "w") as f:
+    # UTF-8 and LF on every OS, so the manifest hashes do not depend on the machine
+    with open(dest / "runs.jsonl", "w", encoding="utf-8", newline="\n") as f:
         f.writelines(json.dumps(r) + "\n" for r in runs)
     if preds:
-        with gzip.open(dest / "predictions.csv.gz", "wt") as f:
-            pd.concat(preds, ignore_index=True).to_csv(f, index=False)
+        with gzip.open(dest / "predictions.csv.gz", "wt", encoding="utf-8", newline="") as f:
+            pd.concat(preds, ignore_index=True).to_csv(f, index=False, lineterminator="\n")
     if calib:
-        with open(dest / "calibration_scores.jsonl", "w") as f:
+        with open(dest / "calibration_scores.jsonl", "w", encoding="utf-8", newline="\n") as f:
             f.writelines(json.dumps(c) + "\n" for c in calib)
     copied = []
     for pattern in ("*.md", "*.csv", "summary_tables/*.md", "summary_tables/*.csv", "summary_tables/*.png",

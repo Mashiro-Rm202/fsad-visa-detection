@@ -46,7 +46,8 @@ def test_make_assets_reproduces_committed_tables(tmp_path, monkeypatch):
     generated = sorted(p.name for p in (tmp_path / "tab").glob("*.tex"))
     assert generated == committed
     for name in committed:
-        assert (tmp_path / "tab" / name).read_text() == (ROOT / "report/tab" / name).read_text(), name
+        generated_text = (tmp_path / "tab" / name).read_text(encoding="utf-8")
+        assert generated_text == (ROOT / "report/tab" / name).read_text(encoding="utf-8"), name
     for name in ("fewshot.pdf", "coreset.pdf", "pipeline.pdf", "difficult.png"):
         assert (tmp_path / "fig" / name).stat().st_size > 0, name
 

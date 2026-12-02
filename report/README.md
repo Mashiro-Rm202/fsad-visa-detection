@@ -41,16 +41,15 @@ re-check them if an archive changes.
   [CVPR author kit](https://github.com/cvpr-org/author-kit).
 - `fig/pipeline.pdf` is drawn by `make_assets.py` (`fig_pipeline`); edit it there.
 
-## Open items before submission
+## Status (2026-12-02)
 
-1. **Authors**: filled in on 2026-12-02 (Zhixuan XU, Zichun ZHOU, HKUST (Guangzhou)). The main
-   text now ends exactly at the bottom of page 8; any addition needs an equal cut.
+1. **Authors**: filled in (Zhixuan XU, Zichun ZHOU, HKUST (Guangzhou)). The main text ends
+   exactly at the bottom of page 8; any addition needs an equal cut.
 2. **References**: checked on 2026-12-02 against Crossref, PMLR, OpenReview and Semantic
    Scholar (three corrections; `docs/literature.md`, section 3).
-3. **Repository link**: the abstract ends with the GitHub URL; the repository must be
-   public when the report is submitted.
+3. **Repository link**: the abstract ends with the GitHub URL; the repository is public.
 4. **Style option**: the draft uses `\usepackage[pagenumbers]{cvpr}` (author names shown).
    For an optional arXiv upload the brief asks for the camera-ready style, `\usepackage{cvpr}`.
-5. **Proofreading** by both authors; the text is a first draft written from the result
-   archives and has not been reviewed by the team.
-6. Optional: a figure with Demo screenshots once the Demo video is recorded.
+5. **Open: proofreading** by both authors before the Canvas upload.
+6. No Demo screenshots in the report: the brief does not ask for them and page 8 is full; the
+   video and representative outputs are in `anomaly_demo.zip`.
