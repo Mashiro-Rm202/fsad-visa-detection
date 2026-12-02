@@ -6,9 +6,9 @@
 
 | 步骤 | 状态 | 已有成果 | 剩余任务 |
 | --- | --- | --- | --- |
-| 01 | 部分完成 | WSL2 正式运行环境快照、权重指纹；`configs/local.env` 统一本机设置；`requirements-lock.txt` 锁定版本，并在云端干净的 Python 3.11 环境中验证（测试、归档校验、Part 1/3 CPU 运行、Demo 导出和 Demo 应用均通过；下载的 DINOv2 权重 SHA-256 与 4060 记录一致） | 4060 上用 CUDA 新建环境复现（[FINAL_4060_zh.md](../FINAL_4060_zh.md) 第 2–3 步） |
+| 01 | 已完成 | `requirements-lock.txt`；云端干净 Python 3.11 环境验证；4060 上新建 `fsad-clean` 环境（CUDA）复现通过，见 [demo_and_reproduction_2026-12](../../experiments/demo_and_reproduction_2026-12/README.md)；DINOv2 权重 SHA-256 一致 | — |
 | 02 | 已完成 | [docs/literature.md](../literature.md)：十篇推荐论文及 VisA、SAM 的笔记，概念说明，贡献边界；[report/references.bib](../../report/references.bib) 24 条全部引用，并已对照 Crossref、PMLR、OpenReview、Semantic Scholar 核对（2026-12-02，改正三处） | — |
-| 03 | 部分完成 | `splits/visa/` 已公开 78 份名单，1080 组运行与之对应；R1 的 100 张额外训练图与参考/校准无重叠 | 清单哈希、完整 train/test 数据清单；为 17 步鲁棒性预先固定正常开发图 |
+| 03 | 已完成 | `splits/visa/`、`splits/visa_extra/` 公开参考/校准名单；测试图名单固定在各归档的逐图预测里，由 `verify_all_archives.py` 校验；鲁棒性的正常开发图在第三轮预先固定 | — |
 | 04 | 已完成 | 统一图像/像素评价；image AP、pixel AP、AUPRO@0.30 覆盖两轮全部运行 | 新扩展继续走公共入口 |
 | 05 | 已完成 | 官方 AnomalyDINO 72 组 + 本地复现，image AUROC 一致 | 跨机器重新推理归 22 步 |
 | 06 | 已完成 | ECC、不对齐 opening=3、ECC 接受检查、ORB 单应性各 72 组；配准接受/拒绝/失败计数；缩略图尺寸与 RGB/SSIM 权重敏感性 42 组（4-shot、seed 0，已写入报告） | 报告里展示对齐帮助与损害的实际样本 |
@@ -21,23 +21,23 @@
 | 13–15 | 不做 | C 合成缺陷、D 文本/视觉融合、F 选择性预测：团队决定不做（2026-11-09） | F 的动机由第二轮 R1 校准分析在讨论中覆盖 |
 | 16 | 已完成 | 新六类Part1/2/3共216组；新增78份参考/校准清单；六类、留出六类、十二类分开汇总及成对bootstrap | 见第三轮Conclusions；课程六类主表保留 |
 | 17 | 已完成 | 五种固定测试扰动×三方法×72配置，共1080组；干净阈值不变、旋转同步掩码、正常开发图强度说明、配对差值及差中差CI | 见第三轮Conclusions；未做十二类鲁棒性或扰动调参 |
-| 18 | 部分完成 | 两轮聚合、成对 bootstrap、small-area 分析、两次独立 cache-disabled 测速、精度-延迟权衡图 | 第三轮消融、成本表及CI已完成；将三轮证据整合进报告 |
-| 19 | 部分完成 | Gradio（Part 1/2/3 三个预设）、阈值校准、代表性输出导出（已修复旧文件混入 zip 的问题）；`demo/record_demo.py` 自动录制四个固定案例并与归档分数核对；在合成数据上测试通过 | 在 4060 上运行并打包 `anomaly_demo.zip`（[FINAL_4060_zh.md](../FINAL_4060_zh.md) 第 4–6 步） |
-| 20 | 部分完成 | few-shot 曲线、A 对照图、五个固定困难案例、30 个 FP/FN 面板 | 可编辑主流程图、报告排版 |
+| 18 | 已完成 | 三轮聚合、成对 bootstrap、small-area 分析、独立测速、精度-延迟权衡；全部整合进报告（表由 `report/make_assets.py` 生成） | — |
+| 19 | 已完成 | Gradio Demo；4060 上自动录制的 86 秒视频（四个固定案例，分数与归档一致）和 `anomaly_demo.zip`（视频、24 张代表性输出、索引和说明），见 [demo_and_reproduction_2026-12](../../experiments/demo_and_reproduction_2026-12/README.md) | — |
+| 20 | 已完成 | few-shot 曲线、coreset 曲线、流程图（`report/fig/pipeline.pdf`，由脚本生成）、五个困难案例、FP/FN 面板、Demo 截图 | — |
 | 21 | 部分完成 | [report/](../../report/README.md)：CVPR 模板初稿 `main.pdf`（正文到第 8 页），8 张表和 4 张图由 `report/make_assets.py` 从四个归档生成；正文数字已逐条对照归档核对（2026-12-02，改正两处） | 作者信息；两位作者通读；核对引用；仓库公开后确认摘要里的链接 |
-| 22 | 部分完成 | 四个归档的离线校验 `scripts/verify_all_archives.py`（哈希、运行矩阵、参考/校准名单、逐图重算 AUROC/AP、OK/NG、阈值）；依赖锁；复现比对脚本 `scripts/check_reproduction.py` | 4060 上的干净环境复现结果；许可证（需团队决定） |
-| 23 | 部分完成 | 交付清单 [SUBMISSION_zh.md](../SUBMISSION_zh.md) | 最终 PDF、`anomaly_demo.zip`、仓库公开并合并到 `main` |
+| 22 | 部分完成 | `verify_all_archives.py`（四个归档，兼容 Windows 换行）；依赖锁；`check_reproduction.py`；4060 干净环境复现 18 组与归档逐图完全一致 | 许可证（需团队决定） |
+| 23 | 部分完成 | 交付清单 [SUBMISSION_zh.md](../SUBMISSION_zh.md)；`anomaly_demo.zip` 已生成 | 最终 PDF（作者信息、通读）；合并到 `main`；仓库公开 |
 
 ## 数量汇总
 
-- 已完成：12 步（02、04、05、06、07、08、09、10、11、12、16、17）。
-- 部分完成：8 步（01、03、18、19、20、21、22、23）。
+- 已完成：17 步（01、02、03、04、05、06、07、08、09、10、11、12、16、17、18、19、20）。
+- 部分完成：3 步（21、22、23）。
 - 进行中：0 步。
 - 待开始：0 步。
 - 不做：3 步（13、14、15）。
 
 ## 当前优先顺序
 
-1. 4060：按 [FINAL_4060_zh.md](../FINAL_4060_zh.md) 完成干净环境复现、Demo 视频和 `anomaly_demo.zip`。
-2. 报告：作者信息、两人通读。
-3. 提交前：按 [SUBMISSION_zh.md](../SUBMISSION_zh.md) 逐项检查，合并到 `main`，仓库公开。项目明确不做 ArXiv。
+1. 报告：作者信息、两人通读（21）。
+2. 许可证（22）。
+3. 提交前按 [SUBMISSION_zh.md](../SUBMISSION_zh.md) 逐项检查，合并到 `main`，仓库公开（23）。项目明确不做 ArXiv。

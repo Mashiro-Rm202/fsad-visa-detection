@@ -20,7 +20,7 @@ import gzip
 import json
 import sys
 from collections import defaultdict
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import numpy as np
 from sklearn.metrics import roc_auc_score
@@ -33,8 +33,8 @@ def key_of(method, tag, category, shots, seed):
 
 
 def image_id(path):
-    p = PurePosixPath(str(path).replace("\\", "/"))
-    return f"{p.parent.name}/{p.name}"  # e.g. anomaly/027.JPG (bad/ and anomaly/ are treated alike below)
+    parts = str(path).replace("\\", "/").rsplit("/", 2)  # plain string ops: called for every archived row
+    return f"{parts[-2]}/{parts[-1]}"  # e.g. anomaly/027.JPG (bad/ and anomaly/ are treated alike below)
 
 
 def norm(identifier):

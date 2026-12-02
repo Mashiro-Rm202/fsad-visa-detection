@@ -7,8 +7,8 @@
 | 交付物 | 任务书要求 | 位置 | 状态 |
 |---|---|---|---|
 | PDF 报告 | CVPR 模板，正文 6–8 页（不含参考文献）；摘要末尾放公开仓库链接；相关工作引用推荐阅读列表的全部论文；方法有流程图；实验有表格、定性对比、消融和失败案例分类；结论写局限和后续方向 | `report/main.pdf`（源文件 `report/`） | 初稿完成，正文到第 8 页，引用已核对；待作者信息、通读 |
-| 公开 GitHub 仓库 | README 写清依赖、数据准备、模型权重、训练和评测命令、代表性结果 | `README.md` | README 已更新；**仓库仍为 private**；尚未合并到 `main` |
-| `anomaly_demo.zip` | Demo 视频 + 代表性输出；Demo 接收一张产品图，显示图像级分数、OK/NG 判定和像素级热图 | 4060 上生成（`docs/FINAL_4060_zh.md`） | 脚本已就绪并在合成数据上测试；待 4060 运行 |
+| 公开 GitHub 仓库 | README 写清依赖、数据准备、模型权重、训练和评测命令、代表性结果 | `README.md` | README 已更新（含 Demo 链接）；**仓库仍为 private**；尚未合并到 `main` |
+| `anomaly_demo.zip` | Demo 视频 + 代表性输出；Demo 接收一张产品图，显示图像级分数、OK/NG 判定和像素级热图 | `experiments/demo_and_reproduction_2026-12/artifacts/anomaly_demo.zip` | 已完成（2026-12-02，4060） |
 | arXiv（可选） | 改为 camera-ready 样式，在 Canvas 首页注明 arXiv ID | — | 团队决定不做 |
 
 ## 2. 提交前检查
@@ -29,14 +29,14 @@
 - [ ] 选定并添加 LICENSE（我们只以补丁形式使用 AnomalyDINO，Apache-2.0，不影响我们自己的许可证选择）。
 - [ ] 仓库里没有数据集图片、模型权重、本机绝对路径或密钥：
       `git grep -n -I -E "/home/[a-z]+/|C:\\\\Users" -- ':!experiments' ':!docs'` 的输出应为空或只有示例路径。
-- [ ] README 顶部的 “Demo video: to be added” 换成视频的实际位置（zip 内或网盘链接）。
+- [x] README 顶部已链接视频、zip 和复现记录。
 - [ ] 已合并的旧分支 `codex/workflow-refresh-20261104`、`codex/template-sensitivity-20261113` 是否删除（需团队决定）。
 
 ### Demo
-- [ ] `anomaly_demo.zip` 里有 `demo.mp4`、`summary.csv` 和 24 张 `outputs/*.jpg`。
-- [ ] 视频能在普通播放器里打开，分数、OK/NG 和热图清晰可读。
-- [ ] 视频里四个案例的分数与归档一致（`record_demo.py --check` 通过，或人工对照 `docs/FINAL_4060_zh.md` 第 5 步的表）。
-- [ ] 复现检查结果已提交到 `experiments/demo_and_reproduction_2026-12/`。
+- [x] `anomaly_demo.zip` 里有 `demo.mp4`、`summary.csv`、`README.md` 和 24 张 `outputs/*.jpg`。
+- [x] 视频为 H.264、1440×900、86 秒，分数、OK/NG 和热图清晰可读（已抽帧检查）。
+- [x] 视频里四个案例的分数与归档一致（`record_demo.py --check` 通过）。
+- [x] 复现检查结果已提交到 `experiments/demo_and_reproduction_2026-12/`（18 组与归档逐图完全一致）。
 
 ## 3. 一句话总结各部分在哪里
 

@@ -3,9 +3,10 @@
 Round 1 is checked by `verify_published_results.py` (called from here). Rounds 2 and 3
 and the Part 1 sensitivity study are checked here:
 
-* every file listed in the archive manifest has the recorded SHA-256. The sensitivity
-  manifest was written on Windows with CRLF line endings while git stores LF, so a text
-  file also passes if its CRLF form has the recorded hash;
+* every file listed in the archive manifest has the recorded SHA-256. A text file also
+  passes if its LF or CRLF form has the recorded hash: the sensitivity manifest was
+  written on Windows with CRLF line endings while git stores LF, and a Windows checkout
+  (core.autocrlf) turns LF into CRLF;
 * the run matrix is complete and has no duplicates; every run uses the published
   reference and calibration lists (``splits/visa`` or ``splits/visa_extra``) and no
   reference is a calibration image;
@@ -27,6 +28,7 @@ import json
 import subprocess
 import sys
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
 import numpy as np
@@ -53,17 +55,19 @@ def name(p):
     return PurePosixPath(str(p).replace("\\", "/")).name
 
 
+@lru_cache(maxsize=None)
 def split_list(category, k, seed):
     base = ROOT / ("splits/visa" if category in COURSE else "splits/visa_extra")
     return (base / f"shot{k}_seed{seed}" / f"{category}.txt").read_text(encoding="utf-8").splitlines()
 
 
+@lru_cache(maxsize=None)
 def calib_list(category):
     base = ROOT / ("splits/visa" if category in COURSE else "splits/visa_extra")
     return (base / "calibration" / f"{category}.txt").read_text(encoding="utf-8").splitlines()
 
 
-def check_hashes(folder, table, crlf_ok=False, optional=()):
+def check_hashes(folder, table, optional=()):
     n = 0
     for rel, expected in table.items():
         expected = expected["sha256"] if isinstance(expected, dict) else expected
@@ -73,18 +77,24 @@ def check_hashes(folder, table, crlf_ok=False, optional=()):
         require(path.exists(), f"{folder.name}: listed file missing: {rel}")
         data = path.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
-        if digest != expected and crlf_ok and b"\0" not in data[:4096]:
-            digest = hashlib.sha256(data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest()
+        if digest != expected and b"\0" not in data[:4096]:  # text file: try the other line ending
+            lf = data.replace(b"\r\n", b"\n")
+            if hashlib.sha256(lf).hexdigest() == expected:
+                digest = expected
+            else:
+                digest = hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()
         require(digest == expected, f"{folder.name}: hash mismatch: {rel}")
         n += 1
     return n
 
 
 def read_predictions(folder):
+    """Groups the per-image predictions by run as compact (file name, label, score, pred) tuples."""
     groups = defaultdict(list)
     with gzip.open(folder / "predictions.csv.gz", "rt", encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
-            groups[(row["method"], row["category"], int(row["shots"]), int(row["seed"]))].append(row)
+            groups[(row["method"], row["category"], int(row["shots"]), int(row["seed"]))].append(
+                (name(row["path"]), int(row["label"]), float(row["score"]), int(row["pred"])))
     return groups
 
 
@@ -114,17 +124,17 @@ def check_runs(folder, expected_counts):
     n_pred, test_ids = 0, {}
     for key, rows in groups.items():
         r = records[key]
-        ids = [(name(x["path"]), int(x["label"])) for x in rows]
+        ids = [(x[0], x[1]) for x in rows]
         require(len(ids) == len(set(ids)) == r["n_test"], f"{folder.name}: test set size {key}")
         test_ids.setdefault(key[1], set(ids))
         require(set(ids) == test_ids[key[1]], f"{folder.name}: test images differ {key}")
         y = np.array([i[1] for i in ids])
-        s = np.array([float(x["score"]) for x in rows])
+        s = np.array([x[2] for x in rows])
         require(np.isfinite(s).all(), f"{folder.name}: non-finite score {key}")
         require(abs(roc_auc_score(y, s) - r["metrics"]["image_auroc"]) < TOL, f"{folder.name}: AUROC {key}")
         require(abs(average_precision_score(y, s) - r["metrics"]["image_ap"]) < TOL, f"{folder.name}: AP {key}")
         t = r["image_threshold"]
-        require(all(int(x["pred"]) == int(float(x["score"]) > t) for x in rows), f"{folder.name}: OK/NG {key}")
+        require(all(x[3] == int(x[2] > t) for x in rows), f"{folder.name}: OK/NG {key}")
         n_pred += len(rows)
     return records, n_pred
 
@@ -184,8 +194,7 @@ def round3():
 def sensitivity():
     folder = EXP / "visa6_template_sensitivity_2026-11-13"
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-    n_files = check_hashes(folder, manifest["files_sha256"], crlf_ok=True,
-                           optional={"__pycache__/analyze.cpython-311.pyc"})
+    n_files = check_hashes(folder, manifest["files_sha256"], optional={"__pycache__/analyze.cpython-311.pyc"})
     runs = [json.loads(l) for l in (folder / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
     variants = {"thumb16", "thumb32", "thumb64", "rgb_only", "rgb75_ssim25", "rgb25_ssim75", "ssim_only"}
     keys = {(r["variant"], r["category"]) for r in runs}
