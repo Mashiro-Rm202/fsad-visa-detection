@@ -14,8 +14,11 @@ Given 1, 2, 4 or 8 defect-free reference images, decide whether a test image is 
 with identical references, calibration images and evaluation code. Parts 1 and 2
 use 448 px; Part 3 adds a 672 px branch and is compared with a 672-only control.
 
-> Report: *TBD* · Demo video: *TBD* · Full experiment record:
-> [`experiments/visa6_userplan_2026-11-04/`](experiments/visa6_userplan_2026-11-04/README.md)
+> **Report (draft):** [`report/main.pdf`](report/main.pdf) · **Demo video:** *to be added* ·
+> **Experiment records:** [round 1](experiments/visa6_userplan_2026-11-04/README.md) (main results),
+> [round 2](experiments/visa6_round2_2026-11-06/README.md) (ablations, calibration),
+> [round 3](experiments/visa6_round3_2026-11-13/README.md) (coreset control, twelve categories, robustness),
+> [Part 1 design choices](experiments/visa6_template_sensitivity_2026-11-13/README.md)
 
 For contributors, start with the [23-step workflow](docs/workflow/README.md), then check
 the [current progress](docs/workflow/STATUS.md) and [evidence boundaries](docs/workflow/EVIDENCE.md).
@@ -23,6 +26,9 @@ The workflow keeps completed work visible and labels extensions that still need 
 
 ## Results
 
+In total 2,790 evaluated configurations. No setting was tuned on test labels: the Part 3
+direction, the ablations, the coreset budget, the held-out test and the perturbation strengths
+were written down before their runs. The main comparison uses
 504 audited configurations (6 categories × k ∈ {1, 2, 4, 8} × seeds {0, 1, 2} per method).
 Image AUROC (%), unweighted mean over the six categories, mean ± std over seeds:
 
@@ -67,7 +73,7 @@ The 448 timing above comes from the matching local re-implementation. The 72 ups
 outputs were reused and re-evaluated with the shared metrics; upstream inference was
 not repeated for this supplement.
 
-Verify the published hashes, scores and reference lists without a GPU:
+Verify the published hashes, scores and reference lists of round 1 without a GPU:
 
 ```bash
 python scripts/verify_published_results.py
@@ -78,6 +84,29 @@ python scripts/verify_published_results.py
 Five difficult examples (input, ground truth, heatmaps of every method, full image + zoom):
 [`difficult_examples.png`](experiments/visa6_userplan_2026-11-04/figures/difficult_examples.png),
 explanations in [`difficult_examples.csv`](experiments/visa6_userplan_2026-11-04/figures/difficult_examples.csv).
+
+### Further experiments (rounds 2 and 3)
+
+Δ is the paired-bootstrap difference in image AUROC (percentage points, 95 % CI) over all
+shots and seeds of the six course categories unless stated otherwise.
+
+| Question | Result |
+|---|---|
+| Is it only the higher resolution? | 672 px alone vs. 448: +0.28 [−0.37, +0.93], not significant; fusion vs. 672 alone: +0.43 [+0.05, +0.80] |
+| Multiple layers instead of scales? | blocks 8 + 11 at 448 px: +0.20, interval contains 0; significantly worse than fusion (−0.51) |
+| Max instead of top-1 % mean? | −1.10 at 448 px; helps pipe_fryum, hurts candle and cashew |
+| Cheaper fusion | half precision −0.01 and 30 % faster; k-centre coreset with 10 % of both banks +0.15 [+0.05, +0.26] at 273 instead of 1196 MiB |
+| Does the coreset selection matter? | k-centre vs. a random subset of the same size: +0.57 [+0.30, +0.85] at 10 %; indistinguishable at 50 % |
+| Held-out categories (macaroni1/2, pcb1–4, evaluated once with unchanged settings) | fusion vs. 448: **+2.18 [+1.61, +2.77]**, 67 of 72 configurations improve; all twelve categories +1.45 [+1.12, +1.78] |
+| Why is the false-positive rate 14–16 % instead of 5 %? | 95th percentile of 20 values (≈ 8 % in theory) plus the fixed choice of the first 20 files; with 100 other normals the FPR is 6.3–6.4 % |
+| Perturbed test images (darker, rotation 5°, noise, blur, JPEG 30) | the DINOv2 models lose 0–4 points of image AUROC (the template baseline loses 5.8 under darker lighting), but their FPR at the clean threshold rises to 30–79 % under noise, blur and JPEG; fusion is not more robust |
+| Part 1 design choices (4-shot, seed 0) | thumbnail size 16/32/64 px makes no significant difference; RGB-only weights +1.94 [+0.28, +3.68] I-AUROC and 79.9 vs. 64.0 % pixel AUROC; the pre-specified baseline is kept |
+
+Sources: [round 2 results](experiments/visa6_round2_2026-11-06/README.md),
+[round 3 results](experiments/visa6_round3_2026-11-13/README.md),
+[Part 1 sensitivity](experiments/visa6_template_sensitivity_2026-11-13/README.md). The report
+discusses all of them; its tables are generated from these archives by
+[`report/make_assets.py`](report/make_assets.py).
 
 ## Method summary
 
@@ -139,9 +168,6 @@ DINOv2 ViT-S/14 weights (~85 MB) are fetched by `torch.hub`; to run offline set
 `FSAD_DINOV2_HUB` to a local hub directory (or pass `--opt hub_repo=...` / `--hub-repo`). The official
 AnomalyDINO code needs CUDA; neighbour search runs on the CPU (`--faiss_on_cpu`).
 
-Follow-up experiments on the weak points (score aggregation, calibration gap, cheaper Part 3,
-coreset, multi-layer features, template alignment) are planned in
-[`docs/round2_plan.md`](docs/round2_plan.md) and run by `scripts/run_round2.sh`.
 **Before running anything on a machine, read the operations guide
 [`docs/RUNBOOK_zh.md`](docs/RUNBOOK_zh.md)** (Chinese; machine settings, the original vs. a new
 machine, smoke test, checks, what to commit).
@@ -178,6 +204,23 @@ The exact matrix behind the published numbers (sequential, 8 GB GPU) is
 `benchmark_supplement.py` (cache-disabled timing) and `package_supplement.py` produce the
 audit, the paired analyses, the efficiency table and the archived evidence.
 
+Later rounds, each pre-registered in a plan and restartable step by step:
+
+| Round | Plan | Runner | Contents |
+|---|---|---|---|
+| 2 | [`docs/round2_plan.md`](docs/round2_plan.md) | `scripts/run_round2.sh` | aggregation, calibration gap, half precision, coreset, multi-layer features, ORB alignment |
+| 3 | [`docs/round3_plan.md`](docs/round3_plan.md) | `scripts/run_round3.sh` | coreset random control and budget curve, six held-out categories, test-image perturbations |
+| Part 1 | [archive README](experiments/visa6_template_sensitivity_2026-11-13/README.md) | `scripts/run_template_sensitivity.py` | thumbnail size and RGB/SSIM weights of the template baseline |
+
+Examples of the switches they use:
+
+```bash
+$RUN --method anomalydino --tag A_coreset10 --opt "resolutions=[448,672]" coreset=0.1          # k-centre 10 %
+$RUN --method anomalydino --tag A_random10  --opt "resolutions=[448,672]" coreset=0.1 coreset_method=random
+$RUN --method anomalydino --tag A_rob_jpeg --opt "resolutions=[448,672]" --perturb jpeg       # perturbs test images only
+python scripts/paired_bootstrap.py --help                                                     # paired CIs (--pair), difference of differences (--did)
+```
+
 ## Demo
 
 ```bash
@@ -204,12 +247,18 @@ fsad/                    data protocol, shared evaluation, metrics, visualisatio
 scripts/                 experiment runners, official-code patch and import, aggregation, figures
 docs/workflow/           23 task prompts, progress tracker, protocol and handoffs
 splits/visa/             calibration and reference file lists used by every method
+splits/visa_extra/       the same lists for the six held-out categories
+report/                  CVPR report: LaTeX sources, generated tables and figures, main.pdf
+presentation/midterm/    progress-presentation slides and video script
 demo/                    Gradio demo and demo-output export
 experiments/
-  visa6_userplan_2026-11-04/       current results (runs, predictions, summaries, figures, audit)
+  visa6_userplan_2026-11-04/       round 1: main results (runs, predictions, summaries, figures, audit)
+  visa6_round2_2026-11-06/         round 2: ablations, calibration analysis, timing
+  visa6_round3_2026-11-13/         round 3: coreset control, twelve categories, robustness
+  visa6_template_sensitivity_2026-11-13/  Part 1 design choices (Windows CPU run)
   history/main_ca0abb9_2026-11-04/ earlier implementation, kept for the record (incl. the
                                    optional autoencoder and AnomalyCLIP runs)
-tests/                   AUPRO vs. brute force; calibration / reference protocol
+tests/                   AUPRO vs. brute force; calibration / reference protocol; round-3 switches
 TASKS_zh.md, NOTES_zh.md team task list and notes (Chinese)
 ```
 
