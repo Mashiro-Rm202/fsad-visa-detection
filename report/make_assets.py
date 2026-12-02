@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 R1 = ROOT / "experiments/visa6_userplan_2026-11-04"
 R2 = ROOT / "experiments/visa6_round2_2026-11-06"
 R3 = ROOT / "experiments/visa6_round3_2026-11-13"
+RS = ROOT / "experiments/visa6_template_sensitivity_2026-11-13"  # Part 1 design choices
 TAB, FIG = ROOT / "report/tab", ROOT / "report/fig"
 COURSE = ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]
 EXTRA = ["macaroni1", "macaroni2", "pcb1", "pcb2", "pcb3", "pcb4"]
@@ -402,6 +403,34 @@ def fig_difficult():
     print("fig/difficult.png")
 
 
+def table_sensitivity():
+    """Part 1 design choices (4-shot, seed 0): thumbnail size and RGB/SSIM weights."""
+    s = pd.read_csv(RS / "summary_by_category.csv")
+    m = s.groupby("variant")[["image_auroc", "pixel_auroc", "aupro_030"]].mean() * 100
+    b = pd.read_csv(RS / "paired_bootstrap.csv").set_index("comparison")
+    order = [("thumb16", "16", "0.5/0.5"), ("thumb32", "32", "0.5/0.5"), ("thumb64", "64", "0.5/0.5"),
+             ("rgb_only", "32", "1/0"), ("rgb75_ssim25", "32", "0.75/0.25"),
+             ("rgb25_ssim75", "32", "0.25/0.75"), ("ssim_only", "32", "0/1")]
+    lines = []
+    for v, th, w in order:
+        r = m.loc[v]
+        if v == "thumb32":
+            d = "\\multicolumn{1}{c}{--} & \\multicolumn{1}{c}{--}"
+        else:
+            x = b.loc[f"{v} vs thumb32"]
+            delta = f"{x.delta_pp:+.2f}"
+            if not (x.ci95_low_pp <= 0 <= x.ci95_high_pp):
+                delta = f"\\textbf{{{delta}}}"
+            d = f"{delta} & [{x.ci95_low_pp:+.2f}, {x.ci95_high_pp:+.2f}]"
+        name = f"{th}\\,px, {w}" + (" (Part 1)" if v == "thumb32" else "")
+        lines.append(f"{name} & {r.image_auroc:.2f} & {r.pixel_auroc:.2f} & {r.aupro_030:.2f} & {d} \\\\")
+        if v == "thumb64":
+            lines.append("\\midrule")
+    write("sensitivity.tex", "\\begin{tabular}{@{}lccc r@{\\,}l@{}}\n\\toprule\n"
+          "Thumbnail, RGB/SSIM & I-AUROC & P-AUROC & AUPRO & \\multicolumn{2}{c}{$\\Delta$ I-AUROC [95\\,\\% CI]} \\\\\n\\midrule\n"
+          + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def main():
     TAB.mkdir(parents=True, exist_ok=True)
     FIG.mkdir(parents=True, exist_ok=True)
@@ -413,6 +442,7 @@ def main():
     table_twelve(df, boot)
     table_robustness(boot)
     table_calibration()
+    table_sensitivity()
     fig_fewshot(df)
     fig_tradeoff(df)
     fig_pipeline()

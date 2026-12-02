@@ -24,9 +24,10 @@ packages of `requirements.txt`. No GPU, data or model weights are needed.
 
 | Source | Used for |
 |---|---|
-| `experiments/visa6_userplan_2026-11-04/` | Tables 1 and 3, controls, few-shot curves, difficult examples |
+| `experiments/visa6_userplan_2026-11-04/` | main per-category table (`tab/main.tex`), all-metrics table (`tab/overall.tex`), controls, few-shot curves, difficult examples |
 | `experiments/visa6_round2_2026-11-06/` | ablations, session-2 timing, calibration analysis |
 | `experiments/visa6_round3_2026-11-13/` | coreset control and budget curve, held-out six categories, robustness |
+| `experiments/visa6_template_sensitivity_2026-11-13/` | Part 1 design choices (`tab/sensitivity.tex`); run on a separate Windows CPU machine, see that archive's README |
 | `report/data/bootstrap_672_vs_448.csv` | one extra paired bootstrap (672 px vs. 448 px), same script and seed |
 
 Do not type numbers into the tables by hand: change the script and rebuild. Numbers quoted

@@ -31,13 +31,16 @@ measured separately from the accuracy runs, with the feature cache disabled and 
 other job on the GPU: 4-shot, seed~0, ten test images per category after two
 warm-up images. The time covers preprocessing, feature extraction, scoring and the
 full-resolution map, and excludes image decoding. Memory is the peak of the PyTorch
-CUDA allocator during inference, including model and memory bank.
+CUDA allocator during inference, including model and memory bank. The Part~1
+design-choice study (\cref{tab:sensitivity}) ran on a second machine (Windows,
+CPU); its baseline differs from the main run by 0.05\pp{}, almost entirely through
+ECC alignment on capsules, so it is compared only within itself.
 
 \paragraph{Pre-registration.}
 The Part~3 direction, all ablation settings, the coreset fraction, the held-out
 test and the perturbation strengths were written down with decision rules before
 the corresponding runs. No setting was chosen using test labels. In total the
-study comprises 2{,}748 evaluated configurations.
+study comprises 2{,}790 evaluated configurations.
 
 \begin{table*}[t]
 \centering
@@ -83,6 +86,30 @@ over no alignment, yet it lowers P-AUROC by 1.99\pp{} and does not help every
 category, so alignment trades one error for another instead of removing the
 sensitivity to pose. More references do not help either: P-AUROC falls from 64.4
 to 63.5 between $k=1$ and $k=8$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tab/sensitivity}}
+\caption{Design choices of the Part~1 baseline (six categories, 4-shot, seed~0,
+identical references). $\Delta$: paired bootstrap against the fixed baseline
+(32\,px, equal weights); bold if the interval excludes zero. Exploratory: one
+seed, six comparisons, no multiplicity correction.}
+\label{tab:sensitivity}
+\end{table}
+
+\paragraph{Part 1 design choices.}
+The two free choices of the baseline were fixed before any evaluation, so we
+checked them afterwards with one seed (\cref{tab:sensitivity}). The thumbnail size
+used to pick the reference hardly matters (both intervals contain zero). The
+equal weighting of colour and structure is not an optimum: the colour term alone
+raises I-AUROC by 1.94\pp{} and P-AUROC from 64.0 to 79.9\,\%, while SSIM alone
+is the weakest localiser, which suggests that SSIM reacts to texture differences
+between normal products more than to defects. Because the effect rests on one seed
+and the categories disagree, we keep the pre-specified baseline rather than pick a
+new one on test labels. Even the best setting remains about 30 points below
+AnomalyDINO, so the conclusion of Part~1 does not depend on this choice.
 
 \paragraph{Part 2.}
 AnomalyDINO is far stronger: 95.67\,\% I-AUROC and 98.01\,\% P-AUROC, improving
