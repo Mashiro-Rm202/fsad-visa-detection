@@ -66,7 +66,7 @@ CAPTION_JS = """(text) => {
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'demo-caption';
-    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:14px 24px;' +
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;pointer-events:none;padding:14px 24px;' +
       'background:rgba(19,35,63,0.92);color:#fff;font:600 22px/1.35 Arial,sans-serif;';
     document.body.appendChild(bar);
   }

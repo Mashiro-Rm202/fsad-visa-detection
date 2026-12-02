@@ -1,0 +1,21 @@
+method                       category    k s  I-AUROC  dI-AUROC dP-AUROC  d-thr     max|d-score| flips
+anomalydino                  candle      4 0    91.66    +0.000   +0.000  +0.00e+00  0.00e+00    0/200
+anomalydino                  capsules    4 0    97.82    +0.000   +0.000  +0.00e+00  0.00e+00    0/160
+anomalydino                  cashew      4 0    94.80    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+anomalydino                  chewinggum  4 0    98.82    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+anomalydino                  fryum       4 0    96.98    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+anomalydino                  pipe_fryum  4 0    94.82    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+anomalydino_A_res448_672     candle      4 0    93.44    +0.000   +0.000  +0.00e+00  0.00e+00    0/200
+anomalydino_A_res448_672     capsules    4 0    98.92    +0.000   +0.000  +0.00e+00  0.00e+00    0/160
+anomalydino_A_res448_672     cashew      4 0    96.60    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+anomalydino_A_res448_672     chewinggum  4 0    98.74    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+anomalydino_A_res448_672     fryum       4 0    97.68    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+anomalydino_A_res448_672     pipe_fryum  4 0    93.94    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+template_diff                candle      4 0    44.28    +0.000   +0.000  +0.00e+00  0.00e+00    0/200
+template_diff                capsules    4 0    58.43    +0.000   +0.000  +0.00e+00  0.00e+00    0/160
+template_diff                cashew      4 0    67.23    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+template_diff                chewinggum  4 0    71.04    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+template_diff                fryum       4 0    65.96    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+template_diff                pipe_fryum  4 0    64.34    +0.000   +0.000  +0.00e+00  0.00e+00    0/150
+
+18 runs compared; largest image-AUROC difference 0.000 points (tolerance 0.1).

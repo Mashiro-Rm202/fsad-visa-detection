@@ -1,0 +1,38 @@
+[
+  {
+    "category": "chewinggum",
+    "image": "chewinggum/test/anomaly/035.JPG",
+    "score": 0.3069,
+    "threshold": 0.148,
+    "decision": "NG",
+    "archived_score": 0.3069,
+    "archived_threshold": 0.148
+  },
+  {
+    "category": "candle",
+    "image": "candle/test/good/0869.JPG",
+    "score": 0.1325,
+    "threshold": 0.1617,
+    "decision": "OK",
+    "archived_score": 0.1325,
+    "archived_threshold": 0.1617
+  },
+  {
+    "category": "pipe_fryum",
+    "image": "pipe_fryum/test/anomaly/027.JPG",
+    "score": 0.145,
+    "threshold": 0.1833,
+    "decision": "OK",
+    "archived_score": 0.145,
+    "archived_threshold": 0.1833
+  },
+  {
+    "category": "candle",
+    "image": "candle/test/good/0400.JPG",
+    "score": 0.2469,
+    "threshold": 0.1617,
+    "decision": "NG",
+    "archived_score": 0.2469,
+    "archived_threshold": 0.1617
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "round1": {
+    "runs": 504,
+    "predictions": 80640,
+    "file_hashes": 97,
+    "source_hashes": 4,
+    "split_lists": 78,
+    "image_auroc_and_ap": "verified",
+    "calibrated_decisions": "verified (432 runs)",
+    "local_ids_labels_masks_and_splits": false,
+    "pixel_metrics": "range checked; no full maps in public evidence",
+    "methods": {
+      "anomalydino": 72,
+      "anomalydino_A_res448_672": 72,
+      "anomalydino_A_res672": 72,
+      "anomalydino_B_refpca": 72,
+      "anomalydino_official": 72,
+      "template_diff": 72,
+      "template_diff_noalign_open3": 72
+    }
+  },
+  "round2": {
+    "runs": 576,
+    "predictions": 92160,
+    "file_hashes": 43,
+    "thresholds_recomputed": 144
+  },
+  "round3": {
+    "runs": 1668,
+    "predictions": 276072,
+    "file_hashes": 40,
+    "held_out_runs": 216
+  },
+  "template_sensitivity": {
+    "runs": 42,
+    "predictions": 6720,
+    "file_hashes": 11
+  }
+}
