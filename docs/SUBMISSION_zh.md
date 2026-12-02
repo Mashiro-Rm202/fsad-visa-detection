@@ -8,7 +8,7 @@
 |---|---|---|---|
 | PDF 报告 | CVPR 模板，正文 6–8 页（不含参考文献）；摘要末尾放公开仓库链接；相关工作引用推荐阅读列表的全部论文；方法有流程图；实验有表格、定性对比、消融和失败案例分类；结论写局限和后续方向 | `report/main.pdf`（源文件 `report/`） | 初稿完成，正文到第 8 页，引用已核对；待作者信息、通读 |
 | 公开 GitHub 仓库 | README 写清依赖、数据准备、模型权重、训练和评测命令、代表性结果 | `README.md` | README 已更新（含 Demo 链接）；**仓库仍为 private**；尚未合并到 `main` |
-| `anomaly_demo.zip` | Demo 视频 + 代表性输出；Demo 接收一张产品图，显示图像级分数、OK/NG 判定和像素级热图 | `experiments/demo_and_reproduction_2026-12/artifacts/anomaly_demo.zip` | 已完成（2026-12-02，4060） |
+| `anomaly_demo.zip` | Demo 视频 + 代表性输出；Demo 接收一张产品图，显示图像级分数、OK/NG 判定和像素级热图 | 开发分支 `claude/nice-dirac-z091c9` 的 `experiments/demo_and_reproduction_2026-12/artifacts/`（`main` 上不保存） | 已完成（2026-12-02，4060） |
 | arXiv（可选） | 改为 camera-ready 样式，在 Canvas 首页注明 arXiv ID | — | 团队决定不做 |
 
 ## 2. 提交前检查

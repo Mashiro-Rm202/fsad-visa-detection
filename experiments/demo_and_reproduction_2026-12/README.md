@@ -61,5 +61,9 @@ as stills: [defect detected](evidence/01-chewinggum-detected.jpg),
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [demo.mp4](artifacts/demo.mp4) | 1,437,053 | `c26095d6eadc6cebed397bc7c6e0da3301f199ca94d15f3b742db6d98de825e9` |
-| [anomaly_demo.zip](artifacts/anomaly_demo.zip) | 5,763,059 | `6e1fa98d2904d393e6acf9fbd6b8bcdc473d241b1df31d29c517ee2deb4726bb` |
+| demo.mp4 | 1,437,053 | `c26095d6eadc6cebed397bc7c6e0da3301f199ca94d15f3b742db6d98de825e9` |
+| anomaly_demo.zip | 5,763,059 | `6e1fa98d2904d393e6acf9fbd6b8bcdc473d241b1df31d29c517ee2deb4726bb` |
+
+The video and the ZIP are submitted with the report and kept on the development branch
+`claude/nice-dirac-z091c9`; they are not stored on `main`. The hashes above identify the
+submitted files.
