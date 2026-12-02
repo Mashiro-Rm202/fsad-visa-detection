@@ -1,6 +1,6 @@
 # 工作进度
 
-核对日期 **2026-11-13**。第一轮证据来自 `aa9b546`（[结果](../../experiments/visa6_userplan_2026-11-04/README.md)），第二轮来自 `00bb91a`（[结果](../../experiments/visa6_round2_2026-11-06/README.md)），第三轮来自 `9b9bccf`（[结果](../../experiments/visa6_round3_2026-11-13/README.md)），三轮都在同一台 RTX 4060 上运行；第三轮边界和判读以该结果目录为准。详细边界见 [证据核对](EVIDENCE.md)，运行方式见 [操作指南](../RUNBOOK_zh.md)。
+核对日期 **2026-12-02**。第一轮证据来自 `aa9b546`（[结果](../../experiments/visa6_userplan_2026-11-04/README.md)），第二轮来自 `00bb91a`（[结果](../../experiments/visa6_round2_2026-11-06/README.md)），第三轮来自 `9b9bccf`（[结果](../../experiments/visa6_round3_2026-11-13/README.md)），三轮都在同一台 RTX 4060 上运行；Part 1 敏感性实验（[结果](../../experiments/visa6_template_sensitivity_2026-11-13/README.md)，队友分支 `972b73c`，已合并）在另一台 Windows CPU 机器上运行；第三轮边界和判读以该结果目录为准。详细边界见 [证据核对](EVIDENCE.md)，运行方式见 [操作指南](../RUNBOOK_zh.md)。
 
 **已完成**表示该研究范围有实际配置、结果和验收证据。**部分完成**表示已经有可复用代码或部分结果，但仍缺一个或多个交付验收项。**不做**表示团队已决定不纳入本项目。
 
@@ -11,7 +11,7 @@
 | 03 | 部分完成 | `splits/visa/` 已公开 78 份名单，1080 组运行与之对应；R1 的 100 张额外训练图与参考/校准无重叠 | 清单哈希、完整 train/test 数据清单；为 17 步鲁棒性预先固定正常开发图 |
 | 04 | 已完成 | 统一图像/像素评价；image AP、pixel AP、AUPRO@0.30 覆盖两轮全部运行 | 新扩展继续走公共入口 |
 | 05 | 已完成 | 官方 AnomalyDINO 72 组 + 本地复现，image AUROC 一致 | 跨机器重新推理归 22 步 |
-| 06 | 已完成 | ECC、不对齐 opening=3、ECC 接受检查、ORB 单应性各 72 组；配准接受/拒绝/失败计数 | 报告里展示对齐帮助与损害的实际样本 |
+| 06 | 已完成 | ECC、不对齐 opening=3、ECC 接受检查、ORB 单应性各 72 组；配准接受/拒绝/失败计数；缩略图尺寸与 RGB/SSIM 权重敏感性 42 组（4-shot、seed 0，已写入报告） | 报告里展示对齐帮助与损害的实际样本 |
 | 07 | 已完成 | 六类、4 个 shot、3 个 seed 的模板/官方/本地/主改进完整矩阵 | 主结果直接复用 |
 | 08 | 已完成 | B 用参考特征拟合 PCA、筛选测试图前景，72 组负结果和成本 | — |
 | 09 | 已完成（历史归档） | 六类 AE 12 组，位于 `experiments/history/main_ca0abb9_2026-11-04/` | 报告单列训练条件 |
@@ -24,7 +24,7 @@
 | 18 | 部分完成 | 两轮聚合、成对 bootstrap、small-area 分析、两次独立 cache-disabled 测速、精度-延迟权衡图 | 第三轮消融、成本表及CI已完成；将三轮证据整合进报告 |
 | 19 | 部分完成 | Gradio（Part 1/2/3 三个预设）、阈值校准、24 张代表性输出和真实 FN | 录像、可运行 `anomaly_demo.zip` |
 | 20 | 部分完成 | few-shot 曲线、A 对照图、五个固定困难案例、30 个 FP/FN 面板 | 可编辑主流程图、报告排版 |
-| 21 | 部分完成 | [report/](../../report/README.md)：CVPR 模板初稿 `main.pdf`（共 9 页，正文到第 8 页），7 张表和 4 张图全部由 `report/make_assets.py` 从三轮归档生成，可编译 | 作者信息；两位作者通读修改；核对引用；仓库公开后确认摘要里的链接 |
+| 21 | 部分完成 | [report/](../../report/README.md)：CVPR 模板初稿 `main.pdf`（共 9 页，正文到第 8 页），8 张表和 4 张图全部由 `report/make_assets.py` 从四个归档生成，可编译；README 已补第二、三轮和 Part 1 敏感性结论 | 作者信息；两位作者通读修改；核对引用；仓库公开后确认摘要里的链接 |
 | 22 | 部分完成 | 两轮审计和哈希清单；操作指南；路径重映射；离线校验脚本（第一轮） | 干净环境运行；`verify_published_results.py` 覆盖第二轮；依赖锁、许可 |
 | 23 | 部分完成 | 两轮轻量证据已提交 | 最终 PDF、录像、`anomaly_demo.zip`、交付清单 |
 
