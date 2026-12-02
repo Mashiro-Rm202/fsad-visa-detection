@@ -1,0 +1,16 @@
+{
+  "files_sha256": {
+    "__pycache__/analyze.cpython-311.pyc": "3215d93161bb6395f0c2f09896e7e1c3d5fc23cdc108ebaf476cabe196d4a5b6",
+    "analyze.py": "3530468fd29e2ae99d2bcd95b90be7dda51c422e561b81621e9879b49db9a1b4",
+    "calibration_scores.csv": "5e88eeba50b295a3a773c20ab766764c7a02b0a3e1069b5a26a13b0fa4abb3e5",
+    "environment.json": "86e181d9d23938125fa8552721ed0a2019b25193ee3fa54fd4c65df58813b431",
+    "execution.log": "1b0c5a6693e60e9be08a120898e71a77d796c1895ee1747fb7c2dae76334ba8c",
+    "overall_summary.csv": "34e5bd2abb0f719f87b7423d2acc2d53df4314264d19df5af4e1feac101c6253",
+    "paired_bootstrap.csv": "5d6a623167066c7c03b7db16b4212246252663d90c19f927cd44ed8c380c7a7a",
+    "predictions.csv.gz": "dd2cbf35887de9e79c329af82f67b3ff2e61226359750bf3fd27892f9fd24d8a",
+    "README.md": "51843f55d38a7ea11b7d312f28ca071265e7f77889c3a0db02b3eafba002ba7a",
+    "runs.jsonl": "156770ee33dfea7f7f37181d60866db88f8789a3a67b2a905545e70ad9a887c6",
+    "sensitivity_image_auroc.png": "bddff069b9d46ce4f514bb001b46943918c21a5bea37f909910915a33f93d8a5",
+    "summary_by_category.csv": "c1ce0be9bb6e242f22ae16881d0c53ae3988e600804310da091048f64f73a047"
+  }
+}

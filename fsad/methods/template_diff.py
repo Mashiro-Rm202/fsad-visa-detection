@@ -6,7 +6,7 @@ SSIM / gradient differences, and use smoothing and morphology to get regions.
 
   * every image is resized like AnomalyDINO's input: shorter edge = `resolution`
     (448), aspect ratio kept; test images take the size of the first reference;
-  * the `n_templates` (default 1) closest references by 32x32 thumbnail L2 are
+  * the `n_templates` (default 1) closest references by grayscale-thumbnail L2 are
     aligned to the test image with ECC (default affine) or ORB + RANSAC homography;
   * difference = w_abs * |dRGB| + w_ssim * (1 - SSIM) [+ w_grad * |d gradient|];
     with several templates, the pixel-wise minimum is kept (a pixel is anomalous
@@ -55,7 +55,7 @@ class TemplateDiff(AnomalyDetector):
     def __init__(self, device: str = "auto", resolution: int = 448, align: str = "ecc",
                  motion: str = "affine", n_templates: int = 1, w_abs: float = 0.5,
                  w_ssim: float = 0.5, w_grad: float = 0.0, open_size: int = 3, sigma: float = 4.0,
-                 ecc_iters: int = 100, align_check: bool = False):
+                 ecc_iters: int = 100, align_check: bool = False, thumbnail_size: int = 32):
         super().__init__(device)
         assert align in ("ecc", "orb", "none")
         self.resolution, self.align, self.n_templates = resolution, align, n_templates
@@ -68,6 +68,9 @@ class TemplateDiff(AnomalyDetector):
         self.open_size = open_size
         self.sigma = sigma * resolution / 1024  # sigma is given at ~1024 px, like the other methods
         self.ecc_iters = ecc_iters
+        if thumbnail_size < 1:
+            raise ValueError("thumbnail_size must be positive")
+        self.thumbnail_size = int(thumbnail_size)
         self.refs = []
         self.size_wh = None
 
@@ -81,7 +84,7 @@ class TemplateDiff(AnomalyDetector):
         rgb = cv2.resize(image, self.size_wh, interpolation=cv2.INTER_AREA)
         rgb = rgb.astype(np.float32) / 255.0
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-        thumb = cv2.resize(gray, (32, 32), interpolation=cv2.INTER_AREA).ravel()
+        thumb = cv2.resize(gray, (self.thumbnail_size, self.thumbnail_size), interpolation=cv2.INTER_AREA).ravel()
         return rgb, gray, thumb
 
     def fit(self, ref_images, category="", dataset="", ref_keys=None):
@@ -172,4 +175,5 @@ class TemplateDiff(AnomalyDetector):
         return {"n_templates_stored": len(self.refs), "align": self.align,
                 "n_templates": self.n_templates, "work_size_wh": list(self.size_wh or ()),
                 "open_size": self.open_size, "align_check": self.align_check,
-                "align_stats": dict(self.align_stats)}
+                "align_stats": dict(self.align_stats), "thumbnail_size": self.thumbnail_size,
+                "w_abs": self.w_abs, "w_ssim": self.w_ssim, "w_grad": self.w_grad}
