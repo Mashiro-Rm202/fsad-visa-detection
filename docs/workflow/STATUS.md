@@ -7,7 +7,7 @@
 | 步骤 | 状态 | 已有成果 | 剩余任务 |
 | --- | --- | --- | --- |
 | 01 | 部分完成 | WSL2 正式运行环境快照、权重指纹；`configs/local.env` 统一本机设置；`requirements-lock.txt` 锁定版本，并在云端干净的 Python 3.11 环境中验证（测试、归档校验、Part 1/3 CPU 运行、Demo 导出和 Demo 应用均通过；下载的 DINOv2 权重 SHA-256 与 4060 记录一致） | 4060 上用 CUDA 新建环境复现（[FINAL_4060_zh.md](../FINAL_4060_zh.md) 第 2–3 步） |
-| 02 | 部分完成 | [docs/literature.md](../literature.md)：十篇推荐论文及 VisA、SAM 的笔记，概念说明，贡献边界；[report/references.bib](../../report/references.bib) 24 条，正文已全部引用（含 FAISS） | 逐条对照出版方页面核对元数据：云端会话访问 DBLP 等网站被拦截，尚未完成（清单见 literature.md 第 3 节） |
+| 02 | 已完成 | [docs/literature.md](../literature.md)：十篇推荐论文及 VisA、SAM 的笔记，概念说明，贡献边界；[report/references.bib](../../report/references.bib) 24 条全部引用，并已对照 Crossref、PMLR、OpenReview、Semantic Scholar 核对（2026-12-02，改正三处） | — |
 | 03 | 部分完成 | `splits/visa/` 已公开 78 份名单，1080 组运行与之对应；R1 的 100 张额外训练图与参考/校准无重叠 | 清单哈希、完整 train/test 数据清单；为 17 步鲁棒性预先固定正常开发图 |
 | 04 | 已完成 | 统一图像/像素评价；image AP、pixel AP、AUPRO@0.30 覆盖两轮全部运行 | 新扩展继续走公共入口 |
 | 05 | 已完成 | 官方 AnomalyDINO 72 组 + 本地复现，image AUROC 一致 | 跨机器重新推理归 22 步 |
@@ -30,8 +30,8 @@
 
 ## 数量汇总
 
-- 已完成：11 步（04、05、06、07、08、09、10、11、12、16、17）。
-- 部分完成：9 步（01、02、03、18、19、20、21、22、23）。
+- 已完成：12 步（02、04、05、06、07、08、09、10、11、12、16、17）。
+- 部分完成：8 步（01、03、18、19、20、21、22、23）。
 - 进行中：0 步。
 - 待开始：0 步。
 - 不做：3 步（13、14、15）。
@@ -39,5 +39,5 @@
 ## 当前优先顺序
 
 1. 4060：按 [FINAL_4060_zh.md](../FINAL_4060_zh.md) 完成干净环境复现、Demo 视频和 `anomaly_demo.zip`。
-2. 报告：作者信息、两人通读、参考文献核对。
+2. 报告：作者信息、两人通读。
 3. 提交前：按 [SUBMISSION_zh.md](../SUBMISSION_zh.md) 逐项检查，合并到 `main`，仓库公开。项目明确不做 ArXiv。

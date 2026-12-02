@@ -2,55 +2,62 @@
 
 报告的引用库是 [`report/references.bib`](../report/references.bib)。前 12 条是任务书（`docs/project_brief.pdf` 第 4 节和参考文献）列出的论文；任务书要求“相关工作至少引用推荐阅读列表的全部论文”，即第 1–10 条，报告已全部引用。其余条目是项目里实际用到或讨论到的组件。
 
-> **提交前必须核对**：下面的元数据（作者、会议、年份）是根据任务书的参考文献列表和记忆写的，**没有逐条对照出版方页面**。第 3 节列出了需要重点核对的字段。请对照原文或 DBLP 核实后，把“已核对”一栏打勾。
+> **已核对（2026-12-02）**：24 条全部对照了权威来源——Crossref 的 DOI 记录（会议论文、期刊、LNCS 章节、书）、PMLR 页面（CLIP）、OpenReview 和 Semantic Scholar（ICLR、TMLR 论文）。改正了三处，见第 3 节。
 
 ## 1. 推荐阅读列表（必须引用）
 
 | # | BibTeX key | 论文 | 一句话说明 | 在本项目中的作用 | 已核对 |
 |---|---|---|---|---|---|
-| 1 | `bergmann2019mvtec` | MVTec AD，CVPR 2019 | 第一个带像素级标注的工业异常检测基准，15 个类别，只用正常图训练 | 问题设定的来源；本项目不使用该数据集 | ☐ |
-| 2 | `defard2021padim` | PaDiM，ICPR Workshops 2021 | 对每个 patch 位置的预训练 CNN 特征拟合高斯分布，用马氏距离打分 | 相关工作：按位置建模，要求物体对齐 | ☐ |
-| 3 | `roth2022patchcore` | PatchCore，CVPR 2022 | 把正常 patch 特征存进 memory bank，用最近邻距离打分，并用 greedy k-center coreset 压缩 | E 方向（coreset）的方法来源 | ☐ |
-| 4 | `zavrtanik2021draem` | DRÆM，ICCV 2021 | 在正常图上合成异常，联合训练重建网络和分割网络 | 相关工作：合成缺陷路线（对应 C 方向，本项目不做） | ☐ |
-| 5 | `li2021cutpaste` | CutPaste，CVPR 2021 | 把图像块剪下来贴到别处作为伪异常，做自监督分类 | 同上 | ☐ |
-| 6 | `oquab2024dinov2` | DINOv2，TMLR 2024 | 自监督训练的 ViT，patch 特征不用微调就能用于稠密任务 | Part 2、Part 3 的骨干网络（ViT-S/14，冻结） | ☐ |
-| 7 | `zhou2024anomalyclip` | AnomalyCLIP，ICLR 2024 | 学习与物体无关的“正常/异常”文本提示，零样本迁移 | 相关工作；可选扩展，历史结果在 `experiments/history/` | ☐ |
-| 8 | `damm2025anomalydino` | AnomalyDINO，WACV 2025 | DINOv2 patch 特征 + 少量参考图的 memory bank + 最近邻，无需训练 | **Part 2 复现的方法**，Part 3 在它上面改进 | ☐ |
-| 9 | `batzner2024efficientad` | EfficientAD，WACV 2024 | 蒸馏出的小型 patch 描述网络 + 师生结构 + 自编码器，毫秒级延迟 | 相关工作：效率方向 | ☐ |
-| 10 | `hecklerkram2026mvtecad2` | MVTec AD 2，IJCV 2026（按任务书） | 更难的场景：透明或重叠物体、测试时光照变化等 | 相关工作：分布偏移，是鲁棒性和阈值分析的动机 | ☐ |
+| 1 | `bergmann2019mvtec` | MVTec AD，CVPR 2019 | 第一个带像素级标注的工业异常检测基准，15 个类别，只用正常图训练 | 问题设定的来源；本项目不使用该数据集 | ☑ |
+| 2 | `defard2021padim` | PaDiM，ICPR Workshops 2021 | 对每个 patch 位置的预训练 CNN 特征拟合高斯分布，用马氏距离打分 | 相关工作：按位置建模，要求物体对齐 | ☑ |
+| 3 | `roth2022patchcore` | PatchCore，CVPR 2022 | 把正常 patch 特征存进 memory bank，用最近邻距离打分，并用 greedy k-center coreset 压缩 | E 方向（coreset）的方法来源 | ☑ |
+| 4 | `zavrtanik2021draem` | DRÆM，ICCV 2021 | 在正常图上合成异常，联合训练重建网络和分割网络 | 相关工作：合成缺陷路线（对应 C 方向，本项目不做） | ☑ |
+| 5 | `li2021cutpaste` | CutPaste，CVPR 2021 | 把图像块剪下来贴到别处作为伪异常，做自监督分类 | 同上 | ☑ |
+| 6 | `oquab2024dinov2` | DINOv2，TMLR 2024 | 自监督训练的 ViT，patch 特征不用微调就能用于稠密任务 | Part 2、Part 3 的骨干网络（ViT-S/14，冻结） | ☑ |
+| 7 | `zhou2024anomalyclip` | AnomalyCLIP，ICLR 2024 | 学习与物体无关的“正常/异常”文本提示，零样本迁移 | 相关工作；可选扩展，历史结果在 `experiments/history/` | ☑ |
+| 8 | `damm2025anomalydino` | AnomalyDINO，WACV 2025 | DINOv2 patch 特征 + 少量参考图的 memory bank + 最近邻，无需训练 | **Part 2 复现的方法**，Part 3 在它上面改进 | ☑ |
+| 9 | `batzner2024efficientad` | EfficientAD，WACV 2024 | 蒸馏出的小型 patch 描述网络 + 师生结构 + 自编码器，毫秒级延迟 | 相关工作：效率方向 | ☑ |
+| 10 | `hecklerkram2026mvtecad2` | MVTec AD 2，IJCV 2026（按任务书） | 更难的场景：透明或重叠物体、测试时光照变化等 | 相关工作：分布偏移，是鲁棒性和阈值分析的动机 | ☑ |
 
 任务书参考文献中的另外两条：
 
 | # | BibTeX key | 论文 | 作用 | 已核对 |
 |---|---|---|---|---|
-| 11 | `zou2022visa` | SPot-the-Difference（VisA 数据集），ECCV 2022 | **本项目使用的数据集**和官方 1cls 划分 | ☐ |
-| 12 | `kirillov2023sam` | Segment Anything，ICCV 2023 | 相关工作：可以替代 PCA 做前景分割（本项目没有使用） | ☐ |
+| 11 | `zou2022visa` | SPot-the-Difference（VisA 数据集），ECCV 2022 | **本项目使用的数据集**和官方 1cls 划分 | ☑ |
+| 12 | `kirillov2023sam` | Segment Anything，ICCV 2023 | 相关工作：可以替代 PCA 做前景分割（本项目没有使用） | ☑ |
 
 ## 2. 实际用到或讨论到的组件
 
 | BibTeX key | 内容 | 在报告里的位置 | 已核对 |
 |---|---|---|---|
-| `wang2004ssim` | SSIM | Part 1 的差分图 | ☐ |
-| `evangelidis2008ecc` | ECC 图像配准 | Part 1 的配准 | ☐ |
-| `rublee2011orb` | ORB 特征 | Part 1 的配准对照（第二轮） | ☐ |
-| `radford2021clip` | CLIP | 相关工作 | ☐ |
-| `jeong2023winclip` | WinCLIP | 相关工作 | ☐ |
-| `dosovitskiy2021vit` | ViT | 相关工作 | ☐ |
-| `sener2018coreset` | k-center coreset | E 方向的选择算法 | ☐ |
-| `bergmann2020uninformed` | AUPRO 指标的出处 | 指标定义 | ☐ |
-| `hendrycks2019corruptions` | 常见扰动基准 | 鲁棒性扰动类型的依据 | ☐ |
-| `efron1993bootstrap` | bootstrap | 显著性检验 | ☐ |
-| `vovk2005conformal` | conformal prediction | 结论里的后续方向 | ☐ |
-| `johnson2021faiss` | FAISS | 官方 AnomalyDINO 的近邻搜索；**目前正文没有引用**，写实现细节时可以加上 | ☐ |
+| `wang2004ssim` | SSIM | Part 1 的差分图 | ☑ |
+| `evangelidis2008ecc` | ECC 图像配准 | Part 1 的配准 | ☑ |
+| `rublee2011orb` | ORB 特征 | Part 1 的配准对照（第二轮） | ☑ |
+| `radford2021clip` | CLIP | 相关工作 | ☑ |
+| `jeong2023winclip` | WinCLIP | 相关工作 | ☑ |
+| `dosovitskiy2021vit` | ViT | 相关工作 | ☑ |
+| `sener2018coreset` | k-center coreset | E 方向的选择算法 | ☑ |
+| `bergmann2020uninformed` | AUPRO 指标的出处 | 指标定义 | ☑ |
+| `hendrycks2019corruptions` | 常见扰动基准 | 鲁棒性扰动类型的依据 | ☑ |
+| `efron1993bootstrap` | bootstrap | 显著性检验 | ☑ |
+| `vovk2005conformal` | conformal prediction | 结论里的后续方向 | ☑ |
+| `johnson2021faiss` | FAISS | 官方 AnomalyDINO 的近邻搜索；**目前正文没有引用**，写实现细节时可以加上 | ☑ |
 
-## 3. 需要重点核对的字段
+## 3. 核对结果（2026-12-02）
 
-- **MVTec AD 2**：任务书写的是 “IJCV 2026”。我只确定它有 arXiv 版本，期刊卷期和年份请对照正式出版信息。作者列表也请核对。
-- **PaDiM**：会议名称写的是 “Pattern Recognition. ICPR International Workshops and Challenges, 2021”，与任务书的 “ICPR Workshops 2021” 一致，请核对正式名称。
-- **DINOv2、Segment Anything、CLIP、ViT**：作者很多，BibTeX 里只列了前十位加 `and others`，请确认前几位作者的顺序和拼写。
-- **AUPRO 的出处**：这里引用的是 Bergmann 等人 CVPR 2020 的 “Uninformed Students”。如果课程更希望引用 MVTec AD 的期刊版（IJCV 2021），需要替换。
-- **所有条目**：没有填页码和 DOI。CVPR 模板不强制要求，但如果要补，请以出版方页面为准。
-- **AnomalyDINO 原论文在 VisA 上的数字**：报告里**没有**引用原论文的数值做比较，因为我没有核对过。如果想加上与原论文的对照，请从原文表格抄录，并注明两点差别：我们留出了 20 张校准图，参考图的选法也不同。
+改正的三处：
+- **PaDiM**：第三作者是 Angélique Loesch（原来少了重音）。
+- **Hendrycks & Dietterich**：第二作者写作 Thomas G. Dietterich。
+- **MVTec AD 2**：确认发表在 IJCV 2026，第 134 卷第 4 期，DOI 10.1007/s11263-026-02743-0，作者 Heckler-Kram、Neudeck、Scheler、König、Steger，与原条目一致；补上卷号和期号。
+
+确认无误的要点：
+- MVTec AD：CVPR 2019，pp. 9584–9592。另有期刊版 Bergmann、Batzner、Fauser、Sattlegger、Steger，*The MVTec Anomaly Detection Dataset*，IJCV 129(4):1038–1059，2021。AUPRO 目前引用的是 CVPR 2020 的 Uninformed Students（pp. 4182–4191，AUPRO 的出处），不需要换。
+- PaDiM：Pattern Recognition. ICPR International Workshops and Challenges，LNCS，2021，pp. 475–489，DOI 10.1007/978-3-030-68799-1_35。LNCS 卷号在可访问的记录里没有给出，条目里不写卷号。
+- VisA：ECCV 2022，LNCS，pp. 392–408，DOI 10.1007/978-3-031-20056-4_23。
+- DINOv2（TMLR）、Segment Anything（ICCV 2023）、CLIP（ICML 2021，PMLR 139:8748–8763）、ViT（ICLR 2021）：前十位作者的顺序和拼写都与来源一致。
+- AnomalyDINO（WACV 2025，pp. 1319–1329）、EfficientAD（WACV 2024）、PatchCore（CVPR 2022）、DRÆM（ICCV 2021）、CutPaste（CVPR 2021）、WinCLIP（CVPR 2023）、AnomalyCLIP（ICLR 2024）、SSIM、ECC、ORB、FAISS、coreset（ICLR 2018）、Efron & Tibshirani（1993）、Vovk 等（Springer 2005，第一版）：作者、会议或期刊、年份均正确。
+- 条目统一不写页码和 DOI（CVPR 模板不要求）；如需补充，以上数据可直接使用。
+- **AnomalyDINO 原论文在 VisA 上的数字**：报告里没有引用原论文的数值做比较。如果要加，请从原文表格抄录，并注明两点差别：我们留出了 20 张校准图，参考图的选法也不同。
 
 ## 4. 概念说明（写报告和答辩时用）
 

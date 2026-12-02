@@ -44,8 +44,8 @@ re-check them if an archive changes.
 ## Open items before submission
 
 1. **Authors**: confirm name order, affiliation and e-mail addresses in `main.tex`.
-2. **References**: check every entry against the publisher page (`docs/literature.md`,
-   section 3 lists the uncertain fields, e.g. the venue of MVTec AD 2).
+2. **References**: checked on 2026-12-02 against Crossref, PMLR, OpenReview and Semantic
+   Scholar (three corrections; `docs/literature.md`, section 3).
 3. **Repository link**: the abstract ends with the GitHub URL; the repository must be
    public when the report is submitted.
 4. **Style option**: the draft uses `\usepackage[pagenumbers]{cvpr}` (author names shown).
