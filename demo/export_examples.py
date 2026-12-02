@@ -64,6 +64,11 @@ def main():
     ap.add_argument("--zip", default=None, help="write this zip with the outputs (+ video)")
     args = ap.parse_args()
     out = Path(args.out)
+    # Start from an empty outputs/ folder: panels left over from an earlier export would
+    # otherwise end up in the zip next to the new ones.
+    shutil.rmtree(out / "outputs", ignore_errors=True)
+    for old in out.glob("*.mp4"):
+        old.unlink()
     (out / "outputs").mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)
 
@@ -101,6 +106,9 @@ def main():
             summary.append({"category": cat, "image": path, "ground_truth": "defect" if label else "normal",
                             "score": f"{score:.4f}", "threshold": f"{thr:.4f}", "decision": "NG" if ng else "OK",
                             "correct": ng == bool(label), "output": f"outputs/{name}"})
+    if not summary:
+        sys.exit(f"No outputs: no {args.method}/<category>/shot{args.shots}_seed{args.seed}/maps.npz under "
+                 f"{args.results}. Run scripts/run.py ... --save-maps first.")
     with open(out / "summary.csv", "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(summary[0]) if summary else ["image"])
         writer.writeheader()

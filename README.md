@@ -140,9 +140,15 @@ Other switches of `--method anomalydino` (`--opt key=value`, all off by default)
 
 ```bash
 conda create -n fsad python=3.11 -y && conda activate fsad
-# install the CUDA build of torch + torchvision from https://pytorch.org first
-pip install -r requirements.txt
+# exact versions of the published runs (CUDA 13.0 build; use .../whl/cpu for a CPU-only machine)
+pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cu130
+pip install -r requirements-lock.txt
 ```
+
+`requirements-lock.txt` pins the versions behind the results; `requirements.txt` has loose
+ranges for a quick install. A clean Python 3.11 install from the lock file was checked on
+2026-12-02: unit tests, `scripts/verify_all_archives.py`, a CPU run of Part 1 and Part 3 on
+synthetic data, the demo export and the demo app all work.
 
 Download VisA (~1.9 GB) from [spot-diff](https://github.com/amazon-science/spot-diff), extract it
 to `data/VisA` and convert it with the official 1cls split, either with our offline script
@@ -166,7 +172,7 @@ python utils/prepare_data.py --split-type 1cls --data-folder ./VisA --save-folde
 | fryum | 450 | 50 | 100 |
 | pipe_fryum | 450 | 50 | 100 |
 
-DINOv2 ViT-S/14 weights (~85 MB) are fetched by `torch.hub`; to run offline set
+DINOv2 ViT-S/14 weights (~85 MB, `dinov2_vits14_pretrain.pth`, SHA-256 `b938bf1b…f29aef60cd9`) are fetched by `torch.hub`; to run offline set
 `FSAD_DINOV2_HUB` to a local hub directory (or pass `--opt hub_repo=...` / `--hub-repo`). The official
 AnomalyDINO code needs CUDA; neighbour search runs on the CPU (`--faiss_on_cpu`).
 
