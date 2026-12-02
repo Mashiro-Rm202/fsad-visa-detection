@@ -1,70 +1,100 @@
-# Few-Shot Industrial Visual Anomaly Detection on VisA
+# Few-Shot Industrial Anomaly Detection on VisA
 
-AIAA 3201 (Introduction to Computer Vision, Spring 2027) — Term Project 2
-(brief: [`docs/project_brief.pdf`](docs/project_brief.pdf)).
+[![Report (PDF)](https://img.shields.io/badge/report-PDF-b31b1b.svg)](report/main.pdf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)
+![PyTorch 2.12](https://img.shields.io/badge/pytorch-2.12-ee4c2c.svg)
 
-Given 1, 2, 4 or 8 defect-free reference images, decide whether a test image is anomalous
-(image level) and localise the defect (pixel level) on six VisA categories
-(candle, capsules, cashew, chewinggum, fryum, pipe_fryum). We compare
+**Template differencing, AnomalyDINO and multi-resolution fusion with one to eight normal
+reference images.** Term Project 2 of AIAA 3201 (Introduction to Computer Vision, Spring 2027),
+HKUST (Guangzhou) — Zhixuan XU, Zichun ZHOU.
 
-* **Part 1** — a classical baseline: closest-template difference with ECC alignment;
-* **Part 2** — the official [AnomalyDINO](https://github.com/dammsi/AnomalyDINO) (DINOv2 ViT-S/14, 448 px);
-* **Part 3** — our improvement: AnomalyDINO with **448 + 672 px multi-resolution fusion**,
+Given 1, 2, 4 or 8 defect-free images of a product, the system scores a new image, decides OK
+or NG at a calibrated threshold and produces a heatmap of the suspicious region. All methods
+share the same reference images, calibration images and evaluation code on six VisA
+categories (candle, capsules, cashew, chewinggum, fryum, pipe_fryum).
 
-with identical references, calibration images and evaluation code. Parts 1 and 2
-use 448 px; Part 3 adds a 672 px branch and is compared with a 672-only control.
+![The three systems: Part 1 template difference, Part 2 AnomalyDINO at 448 px, Part 3 adds a 672 px branch and fuses both](docs/assets/pipeline.png)
 
-> **Report (draft):** [`report/main.pdf`](report/main.pdf) ·
-> **Demo:** video and outputs in `anomaly_demo.zip` (submitted with the report; result
-> stills and the 24 output panels are in [`experiments/demo_and_reproduction_2026-12/`](experiments/demo_and_reproduction_2026-12/README.md),
-> which also holds the RTX 4060 reproduction) ·
-> **Experiment records:** [round 1](experiments/visa6_userplan_2026-11-04/README.md) (main results),
-> [round 2](experiments/visa6_round2_2026-11-06/README.md) (ablations, calibration),
-> [round 3](experiments/visa6_round3_2026-11-13/README.md) (coreset control, twelve categories, robustness),
-> [Part 1 design choices](experiments/visa6_template_sensitivity_2026-11-13/README.md)
+**[Report (PDF)](report/main.pdf)** ·
+**[Demo outputs and RTX 4060 reproduction](experiments/demo_and_reproduction_2026-12/README.md)** ·
+**[Results](#results)** · **[Quick start](#quick-start)** ·
+[Project brief](docs/project_brief.pdf)
 
-For contributors, start with the [23-step workflow](docs/workflow/README.md), then check
-the [current progress](docs/workflow/STATUS.md) and [evidence boundaries](docs/workflow/EVIDENCE.md).
-The workflow keeps completed work visible and labels extensions that still need experiments.
+## Highlights
+
+- **Fusion helps, resolution alone does not.** Adding a 672 px memory bank to AnomalyDINO and
+  averaging both branches raises image AUROC from 95.67 to 96.39 % (+0.71 points, 95 % CI
+  [+0.41, +1.04]); 672 px alone is not significantly better than 448 px.
+- **The gain transfers.** On six VisA categories never used to design the method it is
+  +2.18 points [+1.61, +2.77].
+- **The cost can be cut.** A k-centre coreset that keeps 10 % of the memory bank keeps the
+  accuracy at 23 % of the GPU memory; a random subset of the same size does not.
+- **Ranking is robust, the threshold is not.** The nominal 5 % false-alarm rate is about 15 %
+  on clean test data and 30–79 % under mild blur, noise or JPEG compression.
+- **Everything is checkable.** 2,790 evaluated configurations with per-image predictions;
+  `python scripts/verify_all_archives.py` re-checks every published number without data or
+  a GPU, and a clean-environment rerun on the RTX 4060 reproduces the archived scores exactly.
+
+## Contents
+
+[Quick start](#quick-start) · [Results](#results) · [Method](#method-summary) ·
+[Evaluation protocol](#evaluation-protocol) · [Setup and data](#setup-and-data) ·
+[Reproducing the experiments](#reproducing-the-experiments) · [Demo](#demo) ·
+[Repository layout](#repository-layout) · [Citation](#citation) · [License](#license)
+
+## Quick start
+
+```bash
+git clone https://github.com/Mashiro-Rm202/fsad-visa-anomaly.git && cd fsad-visa-anomaly
+conda create -n fsad python=3.11 -y && conda activate fsad
+pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cu130
+pip install -r requirements-lock.txt
+
+# 1. check every published result (no data, no GPU, under a minute)
+python scripts/verify_all_archives.py
+
+# 2. with VisA prepared (see "Setup and data"): Part 3 on one category, 4 references, seed 0
+python scripts/run.py --data-root data/VisA_pytorch/1cls --categories candle \
+    --method anomalydino --opt "resolutions=[448,672]" --shots 4 --seeds 0 --refs-from splits/visa
+#    expected: [candle] shot=4 seed=0 I-AUROC= 93.4 ...
+
+# 3. interactive demo: upload an image, get score, OK/NG and heatmap
+python demo/app.py --data-root data/VisA_pytorch/1cls
+```
 
 ## Results
 
-In total 2,790 evaluated configurations. No setting was tuned on test labels: the Part 3
-direction, the ablations, the coreset budget, the held-out test and the perturbation strengths
-were written down before their runs. The main comparison uses
-504 audited configurations (6 categories × k ∈ {1, 2, 4, 8} × seeds {0, 1, 2} per method).
-Image AUROC (%), unweighted mean over the six categories, mean ± std over seeds:
+Image AUROC (%), unweighted mean over the six categories, mean ± std over three reference
+draws (504 audited configurations: 6 categories × k ∈ {1, 2, 4, 8} × 3 seeds per method).
+Latency and peak GPU memory: RTX 4060 Laptop, 4-shot, feature extraction included.
 
 | Method | 1-shot | 2-shot | 4-shot | 8-shot | ms / image | CUDA peak |
 |---|---:|---:|---:|---:|---:|---:|
 | Part 1: template difference (ECC) | 58.9 ± 2.6 | 63.7 ± 4.6 | 66.2 ± 3.9 | 65.0 ± 3.1 | 156 (CPU) | – |
 | Part 2: official AnomalyDINO (448) | 94.6 ± 1.0 | 95.3 ± 0.6 | 96.1 ± 0.5 | 96.6 ± 0.7 | 64 | 456 MB |
-| **Part 3: 448 + 672 fusion** | **95.5 ± 0.6** | **96.1 ± 0.4** | **96.7 ± 0.3** | **97.2 ± 0.6** | 212 | 1196 MB |
+| **Part 3: 448 + 672 fusion (ours)** | **95.5 ± 0.6** | **96.1 ± 0.4** | **96.7 ± 0.3** | **97.2 ± 0.6** | 212 | 1196 MB |
 
-Pixel AUROC (normal test images included with all-zero masks), same layout:
+Pixel AUROC (normal test images included with all-zero masks):
 
 | Method | 1-shot | 2-shot | 4-shot | 8-shot |
 |---|---:|---:|---:|---:|
 | Part 1: template difference (ECC) | 64.4 ± 0.6 | 64.1 ± 0.3 | 63.8 ± 0.3 | 63.5 ± 0.3 |
 | Part 2: official AnomalyDINO (448) | 97.8 ± 0.1 | 97.9 ± 0.1 | 98.1 ± 0.0 | 98.2 ± 0.0 |
-| **Part 3: 448 + 672 fusion** | **98.2 ± 0.1** | **98.3 ± 0.1** | **98.5 ± 0.1** | **98.6 ± 0.0** |
+| **Part 3: 448 + 672 fusion (ours)** | **98.2 ± 0.1** | **98.3 ± 0.1** | **98.5 ± 0.1** | **98.6 ± 0.0** |
 
-* **Part 3 vs. official** (72 pairs with identical references): image AUROC +0.71, pixel AUROC
-  +0.37, AUPRO +1.23 points; image AUROC improves in 58 of 72 pairs and in every category on
-  average. A paired bootstrap over test images gives +0.71 [95 % CI +0.41, +1.04] overall and a
-  positive lower bound at every shot ([paired_bootstrap.md](experiments/visa6_userplan_2026-11-04/summary/paired_bootstrap.md)). Against a single-scale 672 px control it still gains +0.43, so the fusion matters,
-  not only the higher resolution. The direction was fixed before these runs; no setting was
-  tuned on test labels.
-* **Cost**: 3.3× the latency and 2.6× the GPU memory of the official model
-  (cache-disabled benchmark, RTX 4060 Laptop, 4-shot, feature extraction included,
-  disk decoding excluded).
-* **Negative results kept**: a reference-fitted PCA foreground mask (direction B) changes image
-  AUROC by −0.06; Part 3 still misclassifies all five fixed difficult examples.
-  The 672-only control corrects one of their false positives.
-* **Reproduction**: our re-implementation gives exactly the image AUROC of the official code on
-  all 72 configurations.
-* **Calibration**: the OK/NG threshold (95th percentile of 20 calibration normals) gives a mean
-  test false-positive rate of 13–16 % instead of 5 % (pipe_fryum ≈ 31 %).
+- **Part 3 vs. Part 2** (72 pairs with identical references): image AUROC +0.71, pixel AUROC
+  +0.37, AUPRO +1.23 points; image AUROC improves in 58 of 72 pairs. A paired bootstrap over
+  test images gives +0.71 [95 % CI +0.41, +1.04] and a positive lower bound at every shot
+  ([paired_bootstrap.md](experiments/visa6_userplan_2026-11-04/summary/paired_bootstrap.md)).
+- **Cost**: 3.3× the latency and 2.6× the GPU memory of Part 2 (cache-disabled benchmark,
+  disk decoding excluded). The 448 px timing comes from our re-implementation, which gives
+  exactly the image AUROC of the official code on all 72 configurations.
+- **Negative results are kept**: a reference-fitted PCA foreground mask (direction B) changes
+  image AUROC by −0.06, and Part 3 still misclassifies all five fixed difficult examples.
+- **Pre-registered**: the Part 3 direction, the ablations, the coreset budget, the held-out test
+  and the perturbation strengths were written down before their runs; no setting was tuned on
+  test labels.
 
 Per-category tables: [image](experiments/visa6_userplan_2026-11-04/summary/main_image_auroc.md),
 [pixel](experiments/visa6_userplan_2026-11-04/summary/main_pixel_auroc.md),
@@ -72,25 +102,17 @@ Per-category tables: [image](experiments/visa6_userplan_2026-11-04/summary/main_
 [paired comparisons](experiments/visa6_userplan_2026-11-04/summary/controlled_comparisons.csv),
 [efficiency](experiments/visa6_userplan_2026-11-04/summary/efficiency.md).
 
-The 448 timing above comes from the matching local re-implementation. The 72 upstream
-outputs were reused and re-evaluated with the shared metrics; upstream inference was
-not repeated for this supplement.
-
-Verify all four published archives (file hashes, run matrices, reference and calibration
-lists, image AUROC/AP recomputed from per-image predictions, OK/NG decisions and thresholds)
-without data, weights or a GPU; it finishes in under a minute:
-
-```bash
-python scripts/verify_all_archives.py
-```
-
 ![Few-shot curves of Part 2, Part 3 and the 672 px control](experiments/visa6_userplan_2026-11-04/summary/part3_focused.png)
 
-Five difficult examples (input, ground truth, heatmaps of every method, full image + zoom):
-[`difficult_examples.png`](experiments/visa6_userplan_2026-11-04/figures/difficult_examples.png),
-explanations in [`difficult_examples.csv`](experiments/visa6_userplan_2026-11-04/figures/difficult_examples.csv).
+Demo output of Part 3 on a defective chewing gum (4 references, seed 0): input with the
+ground truth in green, heatmap, predicted region, score and OK/NG decision. More panels,
+including errors, are in [`experiments/demo_and_reproduction_2026-12/outputs/`](experiments/demo_and_reproduction_2026-12/outputs);
+the five hardest cases of every method are in
+[`difficult_examples.png`](experiments/visa6_userplan_2026-11-04/figures/difficult_examples.png).
 
-### Further experiments (rounds 2 and 3)
+![Demo panel: defective chewing gum detected as NG](experiments/demo_and_reproduction_2026-12/outputs/chewinggum_defect_035_NG.jpg)
+
+### Further experiments
 
 Δ is the paired-bootstrap difference in image AUROC (percentage points, 95 % CI) over all
 shots and seeds of the six course categories unless stated otherwise.
@@ -126,7 +148,7 @@ Other switches of `--method anomalydino` (`--opt key=value`, all off by default)
 `layers=[8,11]` (multi-layer features), `ms_fuse=max`, `mask_source=reference`
 (`mask_threshold=otsu`), `mask_ref_images=true`, `mask_min_fg=0.1`, `masking=false`.
 
-## Evaluation protocol (brief, Sections 5–6)
+## Evaluation protocol
 
 * **Calibration**: per category, the first 20 files of `train/good` in sorted order. They only
   set the OK/NG threshold (95th percentile of their image scores) and never enter a memory bank.
@@ -178,10 +200,6 @@ python utils/prepare_data.py --split-type 1cls --data-folder ./VisA --save-folde
 DINOv2 ViT-S/14 weights (~85 MB, `dinov2_vits14_pretrain.pth`, SHA-256 `b938bf1b…f29aef60cd9`) are fetched by `torch.hub`; to run offline set
 `FSAD_DINOV2_HUB` to a local hub directory (or pass `--opt hub_repo=...` / `--hub-repo`). The official
 AnomalyDINO code needs CUDA; neighbour search runs on the CPU (`--faiss_on_cpu`).
-
-**Before running anything on a machine, read the operations guide
-[`docs/RUNBOOK_zh.md`](docs/RUNBOOK_zh.md)** (Chinese; machine settings, the original vs. a new
-machine, smoke test, checks, what to commit).
 
 Machine-specific values (data folder, DINOv2 cache, device, CPU threads, Python) are never
 hard-coded: copy `configs/local.env.example` to `configs/local.env` (git-ignored) or set the
@@ -280,6 +298,28 @@ experiments/
                                    optional autoencoder and AnomalyCLIP runs)
 tests/                   AUPRO vs. brute force; calibration / reference protocol; round-3 switches
 TASKS_zh.md, NOTES_zh.md team task list and notes (Chinese)
+```
+
+## Project documentation
+
+The team worked from a [23-step workflow](docs/workflow/README.md) with a
+[progress tracker](docs/workflow/STATUS.md) and [evidence notes](docs/workflow/EVIDENCE.md)
+(Chinese). Machine set-up and runs are described in the operations guide
+[`docs/RUNBOOK_zh.md`](docs/RUNBOOK_zh.md); the final RTX 4060 reproduction and demo recording in
+[`docs/FINAL_4060_zh.md`](docs/FINAL_4060_zh.md); literature notes in
+[`docs/literature.md`](docs/literature.md).
+
+## Citation
+
+```bibtex
+@misc{xu2026fsadvisa,
+  title        = {Few-Shot Industrial Anomaly Detection on {VisA}: Template Differencing,
+                  {AnomalyDINO}, and Multi-Resolution Fusion},
+  author       = {Xu, Zhixuan and Zhou, Zichun},
+  year         = {2026},
+  howpublished = {AIAA 3201 course project, The Hong Kong University of Science and Technology (Guangzhou)},
+  url          = {https://github.com/Mashiro-Rm202/fsad-visa-anomaly}
+}
 ```
 
 ## References
