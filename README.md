@@ -46,7 +46,7 @@ categories (candle, capsules, cashew, chewinggum, fryum, pipe_fryum).
 ## Quick start
 
 ```bash
-git clone https://github.com/Mashiro-Rm202/fsad-visa-anomaly.git && cd fsad-visa-anomaly
+git clone https://github.com/Mashiro-Rm202/fsad-visa-detection.git && cd fsad-visa-detection
 conda create -n fsad python=3.11 -y && conda activate fsad
 pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cu130
 pip install -r requirements-lock.txt
@@ -318,7 +318,7 @@ The team worked from a [23-step workflow](docs/workflow/README.md) with a
   author       = {Xu, Zhixuan and Zhou, Zichun},
   year         = {2026},
   howpublished = {AIAA 3201 course project, The Hong Kong University of Science and Technology (Guangzhou)},
-  url          = {https://github.com/Mashiro-Rm202/fsad-visa-anomaly}
+  url          = {https://github.com/Mashiro-Rm202/fsad-visa-detection}
 }
 ```
 

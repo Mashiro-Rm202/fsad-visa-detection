@@ -41,8 +41,8 @@
 ### 2.1 代码
 
 ```bash
-git clone https://github.com/Mashiro-Rm202/fsad-visa-anomaly.git
-cd fsad-visa-anomaly
+git clone https://github.com/Mashiro-Rm202/fsad-visa-detection.git
+cd fsad-visa-detection
 git checkout claude/nice-dirac-z091c9 && git pull
 ```
 

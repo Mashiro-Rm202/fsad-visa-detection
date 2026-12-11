@@ -228,7 +228,7 @@ def table_calibration():
     c = pd.read_csv(R2 / "summary/calibration_gap_overall.csv").set_index("method")
     rng = np.random.default_rng(0)
     theory = {}
-    for n in (20, 100):  # FPR of np.percentile(., 95) of n exchangeable normals (order statistics)
+    for n in (20, 100):  # Median exceedance for uniform scores and linear percentile interpolation
         s = np.sort(rng.uniform(size=(200000, n)), axis=1)
         pos = (n - 1) * 0.95
         k, w = int(pos), pos - int(pos)
@@ -236,7 +236,7 @@ def table_calibration():
     lines = [f"Protocol: first 20 sorted & -- & {c.loc['anomalydino'].fpr_first20:.1f} & {c.loc[A].fpr_first20:.1f} \\\\",
              f"Random 20 (median) & {theory[20]:.1f} & {c.loc['anomalydino'].fpr_random20_median:.1f} & {c.loc[A].fpr_random20_median:.1f} \\\\",
              f"100 other normals & {theory[100]:.1f} & {c.loc['anomalydino'].fpr_large_sample:.1f} & {c.loc[A].fpr_large_sample:.1f} \\\\"]
-    write("calibration.tex", "\\begin{tabular}{@{}lccc@{}}\n\\toprule\nCalibration images & Theory & 448 & A \\\\\n\\midrule\n"
+    write("calibration.tex", "\\begin{tabular}{@{}lccc@{}}\n\\toprule\nCalibration images & Uniform ref. & 448 & A \\\\\n\\midrule\n"
           + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -342,7 +342,7 @@ def fig_pipeline():
     box(ax, 13.8, 3.2, 2.6, 1.6, "fusion:\nmean of upsampled\nmaps and of scores", red, fontsize=5.8)
     arrow(ax, (13.5, 5.1), (13.8, 4.45))
     arrow(ax, (13.5, 2.7), (13.8, 3.55), color=CA)
-    box(ax, 16.7, 5.2, 3.2, 1.1, "anomaly map\n(Gaussian blur, $\\sigma$ = 4)", "#ffffff", fontsize=f)
+    box(ax, 16.7, 5.2, 3.2, 1.1, "anomaly map\n(method-specific smoothing)", "#ffffff", fontsize=f)
     box(ax, 16.7, 3.45, 3.2, 1.1, "image score $s$", "#ffffff", fontsize=f)
     box(ax, 16.7, 0.1, 3.2, 1.6, "OK / NG:  $s > \\tau$\n$\\tau$: 95th percentile of\ncalibration scores", "#ffffff", fontsize=f)
     arrow(ax, (16.4, 4.3), (16.7, 5.5))

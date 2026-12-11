@@ -1,7 +1,8 @@
 # Report (CVPR template)
 
 Draft of the term-project report. `main.pdf` is the compiled draft: 9 pages, of which the
-main text ends on page 8 (the brief asks for 6–8 pages excluding references).
+main text ends on page 8 and references begin on page 8 (the brief asks for 6–8
+pages excluding references).
 
 ## Build
 
@@ -44,7 +45,7 @@ re-check them if an archive changes.
 ## Status (2026-12-02)
 
 1. **Authors**: filled in (Zhixuan XU, Zichun ZHOU, HKUST (Guangzhou)). The main text ends
-   exactly at the bottom of page 8; any addition needs an equal cut.
+   on page 8.
 2. **References**: checked on 2026-12-02 against Crossref, PMLR, OpenReview and Semantic
    Scholar (three corrections; `docs/literature.md`, section 3).
 3. **Repository link**: the abstract ends with the GitHub URL; the repository is public.

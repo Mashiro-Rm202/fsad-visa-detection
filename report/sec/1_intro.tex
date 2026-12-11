@@ -3,42 +3,44 @@
 
 Visual inspection systems have to find defects that are rare, varied and usually
 unknown in advance, so anomaly detection is posed as learning what \emph{normal}
-looks like~\cite{bergmann2019mvtec}. Classical pipelines need hundreds of normal
-images per product. Frozen foundation features change this: AnomalyDINO
+looks like~\cite{bergmann2019mvtec}. Many feature-based pipelines fit a model or
+memory bank to a product's normal training set. Frozen foundation features support
+few-shot inspection. AnomalyDINO
 \cite{damm2025anomalydino} compares DINOv2 patch tokens~\cite{oquab2024dinov2} of a
-test image with those of a handful of normal references and needs no training at
-all. This makes few-shot inspection practical, but it also raises concrete
-questions. How much better is such a model than simple image differencing on the
-same references? Where does a 14-pixel patch grid fail? And can a decision
-threshold that is set from twenty normal images be trusted?
+test image with those of a handful of normal references using a pretrained,
+frozen backbone. We compare it with image differencing, examine small-defect
+localisation on the patch grid, and study thresholds calibrated using twenty
+normal images.
 
 We answer these questions on VisA~\cite{zou2022visa} with $k\in\{1,2,4,8\}$
 references and three reference draws per $k$. All methods share the reference
-files, twenty held-out calibration images per category, the input resolution of
-the baseline and one evaluation code path. We built three systems
+files, twenty held-out calibration images per category and one evaluation code
+path. The template baseline and the Part~2 branch use 448\,px inputs. We built three systems
 (\cref{fig:pipeline}): a template-difference baseline (Part~1), the official
-AnomalyDINO together with a re-implementation that matches it exactly (Part~2), and
+AnomalyDINO together with a re-implementation whose image AUROC matches the
+official outputs on all 72 configurations (Part~2), and
 one improvement (Part~3).
 
 The improvement targets a failure mode that we observed in the Part~2 results:
 defects that are small at 448\,px are missed, or are localised but receive an image
 score below the threshold. We add a second memory bank at 672\,px and average the
-two patch-distance maps and the two image scores. The direction and every follow-up
-setting were fixed before the corresponding runs, and negative results are reported
-in full. Our findings are:
+two patch-distance maps and the two image scores. Controls evaluate input
+resolution, feature layers, aggregation and foreground masking, followed by
+memory-bank compression and evaluation on additional categories. We find that
 \begin{itemize}
-\item \textbf{Fusion helps, resolution alone does not.} Image AUROC rises by
+\item \textbf{Multi-resolution fusion improves image ranking.} Image AUROC rises by
 +0.71\pp{} (95\,\% interval $[+0.41,+1.04]$) and AUPRO by +1.23\pp. The 672\,px
 model alone gains +0.28\pp{} with an interval that contains zero.
 \item \textbf{The gain transfers.} On six VisA categories never used to design or
 select the method it is +2.18\pp{} $[+1.61,+2.77]$.
-\item \textbf{The cost can be cut.} A k-centre coreset~\cite{roth2022patchcore}
-with 10\,\% of the bank keeps the accuracy at 23\,\% of the GPU memory; a random
-subset of the same size loses 0.42\pp.
-\item \textbf{Ranking is robust, the threshold is not.} The nominal 5\,\%
-false-positive rate becomes about 15\,\% on clean test data and 30--79\,\% under
-mild blur, noise or JPEG compression. The fusion model is not more robust than the
-baseline.
+\item \textbf{Bank selection reduces inference resources.} A k-centre coreset
+\cite{roth2022patchcore} with 10\,\% of the bank gives +0.15\pp{} image AUROC at
+23\,\% of the full fusion model's peak inference GPU memory. It exceeds a random
+subset of the same size by +0.57\pp.
+\item \textbf{Calibration depends on sample size and imaging conditions.}
+The nominal 5\,\% false-positive rate becomes about 15\,\% on clean test data and
+30--79\,\% under the tested blur, noise and JPEG perturbations. Image AUROC
+decreases by at most 4.1\pp{} under these perturbations.
 \end{itemize}
 
 \begin{figure*}[t]
