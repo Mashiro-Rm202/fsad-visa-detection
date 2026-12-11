@@ -9,6 +9,8 @@ For every case the script uploads one VisA test image, selects the Part 3 model,
 (anomaly score, threshold, OK/NG decision, heatmap, predicted region) on screen. A
 caption bar explains each case. The cases are the fixed 4-shot / seed-0 examples of the
 report, so the scores shown must equal the archived round-1 scores (`--check`).
+While a case is being scored the page stays scrolled to the top, so the recording
+shows the new test image and the panels filling in instead of a blank half-screen.
 
 Needs:  pip install playwright && python -m playwright install chromium
         ffmpeg on PATH (or pip install imageio-ffmpeg) to write MP4.
@@ -116,13 +118,22 @@ def main():
             choose(page, "Method", args.method)
             choose(page, "Category", category)
             page.wait_for_timeout(800)
-            page.get_by_role("button", name="Detect").click()
+            # Show the freshly uploaded test image at the top before triggering Detect.
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(600)
+            # Trigger the button click via DOM so Playwright does not scroll the viewport
+            # down to the below-the-fold Detect button and flash a blank half-screen.
+            page.get_by_role("button", name="Detect").evaluate("el => el.click()")
+            page.evaluate("window.scrollTo(0, 0)")
+            page.evaluate(CAPTION_JS, f"{category}: {caption} \u2014 scoring the test image with "
+                                      "20 calibration normals at 448+672 px \u2026")
             heading = page.locator("h3").filter(has_text="OK (normal)").or_(
                 page.locator("h3").filter(has_text="NG (anomalous)"))
             # wait until the result belongs to this image (the summary table changes)
             start = time.time()
             previous = shown[-1]["summary"] if shown else None
             while True:
+                page.evaluate("window.scrollTo(0, 0)")
                 heading.first.wait_for(timeout=args.timeout * 1000)
                 summary = page.locator("table").filter(has_text="anomaly score").first.inner_text()
                 if summary != previous or time.time() - start > args.timeout:
@@ -137,6 +148,7 @@ def main():
             print(f"{category}/{filename}: score {score:.4f} thr {thr:.4f} -> {decision}")
             if args.check and score_ref is not None and (abs(score - score_ref) > 1e-3 or abs(thr - thr_ref) > 1e-3):
                 failures.append(f"{category}/{filename}: shown {score:.4f}/{thr:.4f}, archived {score_ref}/{thr_ref}")
+            page.evaluate(CAPTION_JS, f"{category}: {caption}")
             page.evaluate("window.scrollTo(0, 0)")
             page.wait_for_timeout(int(args.hold * 1000))
         if not args.cases:
