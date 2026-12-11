@@ -8,7 +8,7 @@
 |---|---|---|---|
 | PDF 报告 | CVPR 模板，正文 6–8 页（不含参考文献）；摘要末尾放公开仓库链接；相关工作引用推荐阅读列表的全部论文；方法有流程图；实验有表格、定性对比、消融和失败案例分类；结论写局限和后续方向 | `report/main.pdf`（源文件 `report/`） | 正文到第 8 页；作者信息已填，引用已核对，外部审查的图文问题已修正；待两位作者通读 |
 | 公开 GitHub 仓库 | README 写清依赖、数据准备、模型权重、训练和评测命令、代表性结果 | `README.md` | 已合并到 `main`，仓库已公开（2026-12-02） |
-| `anomaly_demo.zip` | Demo 视频 + 代表性输出；Demo 接收一张产品图，显示图像级分数、OK/NG 判定和像素级热图 | 开发分支 `claude/nice-dirac-z091c9` 的 `experiments/demo_and_reproduction_2026-12/artifacts/`（`main` 上不保存；可选：再上传到 GitHub Release） | 已完成（2026-12-02，4060） |
+| `anomaly_demo.zip` | Demo 视频 + 代表性输出；Demo 接收一张产品图，显示图像级分数、OK/NG 判定和像素级热图 | 本地打包后直接上传 Canvas（不存入仓库 `main`） | 已完成（2026-12-11 重录，Colab T4，视口置顶修复） |
 | arXiv（可选） | 改为 camera-ready 样式，在 Canvas 首页注明 arXiv ID | — | 团队决定不做 |
 
 ## 2. 提交前检查
@@ -29,12 +29,12 @@
 - [x] LICENSE：MIT（2026-12-02 添加；README 末尾说明了第三方部分各自的许可证）。
 - [x] 仓库里没有数据集图片、模型权重、本机绝对路径或密钥：
       `git grep -n -I -E "/home/[a-z]+/|C:\\\\Users" -- ':!experiments' ':!docs'` 的输出应为空或只有示例路径。
-- [x] README 链接了复现记录；视频和 zip 不在 `main` 上（在开发分支，可选上传到 GitHub Release 后在 README 加下载链接）。
-- [ ] 删除已合并的旧分支：远端现在只剩 `main`、`claude/nice-dirac-z091c9`（保存视频和 zip，保留）和 `codex/template-sensitivity-20261113`（已合并，可删）。
+- [x] README 链接了复现记录；视频和 zip 不在 `main` 上（直接上传 Canvas，可选上传到 GitHub Release）。
+- [x] 公开仓库仅保留干净的 `main` 分支，无冗余开发分支。
 
 ### Demo
 - [x] `anomaly_demo.zip` 里有 `demo.mp4`、`summary.csv`、`README.md` 和 24 张 `outputs/*.jpg`。
-- [x] 视频为 H.264、1440×900、86 秒，分数、OK/NG 和热图清晰可读（已抽帧检查）。
+- [x] 视频为 H.264、1440×900、131.2 秒，分数、OK/NG 和热图清晰可读（已抽帧检查，推理等待全程保持页面顶部视口）。
 - [x] 视频里四个案例的分数与归档一致（`record_demo.py --check` 通过）。
 - [x] 复现检查结果已提交到 `experiments/demo_and_reproduction_2026-12/`（18 组与归档逐图完全一致）。
 

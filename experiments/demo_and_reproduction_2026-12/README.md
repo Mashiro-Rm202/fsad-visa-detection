@@ -50,20 +50,21 @@ The fixed caption was made click-through to keep it from blocking the Detect but
 | `pipe_fryum/test/anomaly/027.JPG` | 0.1450 | 0.1833 | OK |
 | `candle/test/good/0400.JPG` | 0.2469 | 0.1617 | NG |
 
-The H.264 video is 86.0 seconds at 1440 × 900. The ZIP was verified and
-contains the same video, a usage guide, a manifest and 24 representative panels.
-The [recording log](evidence/demo_execution.log) and [video metadata](evidence/video_metadata.json)
-document the recording. The result screens for all four cases are also available
-as stills: [defect detected](evidence/01-chewinggum-detected.jpg),
+The updated H.264 video (re-recorded on 2026-12-11 on a Colab T4 GPU with the
+top-of-page viewport fix in `demo/record_demo.py`, passing `--check` on all four
+cases) is 131.2 seconds at 1440 × 900. The ZIP was verified and contains the same
+video, a usage guide, a manifest and 24 representative panels.
+The original 4060 [recording log](evidence/demo_execution.log) and [video metadata](evidence/video_metadata.json)
+document the initial recording, and stills for all four cases are archived here:
+[defect detected](evidence/01-chewinggum-detected.jpg),
 [normal product accepted](evidence/02-candle-normal.jpg),
 [missed defect](evidence/03-pipe-fryum-missed.jpg), and
 [false alarm](evidence/04-candle-false-alarm.jpg).
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| demo.mp4 | 1,437,053 | `c26095d6eadc6cebed397bc7c6e0da3301f199ca94d15f3b742db6d98de825e9` |
-| anomaly_demo.zip | 5,763,059 | `6e1fa98d2904d393e6acf9fbd6b8bcdc473d241b1df31d29c517ee2deb4726bb` |
+| demo.mp4 | 2,461,845 | `6c736c39afe211e06a3e98705f02bd041b483699454bb128b103dca656fdef3d` |
+| anomaly_demo.zip | 6,765,886 | `6f3c0d3d798a8fd7e6677a181d72cb55ac2ef0e64377083861696573463cca16` |
 
-The video and the ZIP are submitted with the report and kept on the development branch
-`claude/nice-dirac-z091c9`; they are not stored on `main`. The hashes above identify the
-submitted files.
+The video and the ZIP are submitted with the report on Canvas and are not stored
+on `main`. The hashes above identify the submitted files.
